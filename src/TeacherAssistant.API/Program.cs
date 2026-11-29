@@ -334,16 +334,16 @@ static string RateLimitMessage(PathString path)
 
     if (value.EndsWith("/auth/login", StringComparison.OrdinalIgnoreCase))
     {
-        return "تم تجاوز عدد محاولات تسجيل الدخول المسموح بها. يرجى المحاولة مرة أخرى بعد دقيقة.";
+        return "\u062a\u0645 \u062a\u062c\u0627\u0648\u0632 \u0639\u062f\u062f \u0645\u062d\u0627\u0648\u0644\u0627\u062a \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0627\u0644\u0645\u0633\u0645\u0648\u062d \u0628\u0647\u0627. \u064a\u0631\u062c\u0649 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0628\u0639\u062f \u062f\u0642\u064a\u0642\u0629.";
     }
 
     if (value.EndsWith("/auth/register-student", StringComparison.OrdinalIgnoreCase) ||
         value.EndsWith("/groups/join", StringComparison.OrdinalIgnoreCase))
     {
-        return "تم تجاوز عدد محاولات إدخال كود الانضمام المسموح بها. يرجى المحاولة مرة أخرى بعد قليل.";
+        return "\u062a\u0645 \u062a\u062c\u0627\u0648\u0632 \u0639\u062f\u062f \u0645\u062d\u0627\u0648\u0644\u0627\u062a \u0625\u062f\u062e\u0627\u0644 \u0643\u0648\u062f \u0627\u0644\u0627\u0646\u0636\u0645\u0627\u0645 \u0627\u0644\u0645\u0633\u0645\u0648\u062d \u0628\u0647\u0627. \u064a\u0631\u062c\u0649 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0628\u0639\u062f \u0642\u0644\u064a\u0644.";
     }
 
-    return "تم تجاوز عدد الطلبات المسموح بها. يرجى المحاولة مرة أخرى لاحقًا.";
+    return "\u062a\u0645 \u062a\u062c\u0627\u0648\u0632 \u0639\u062f\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0633\u0645\u0648\u062d \u0628\u0647\u0627. \u064a\u0631\u062c\u0649 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0644\u0627\u062d\u0642\u064b\u0627.";
 }
 
 static bool IsTenantManagementUpdateRequest(HttpContext context)

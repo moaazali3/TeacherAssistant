@@ -10,6 +10,7 @@ public class SubjectDetailDto
     public string? GradeLevel { get; set; }
     public string? ThumbnailUrl { get; set; }
     public bool IsPublished { get; set; }
+    public decimal Price { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
 

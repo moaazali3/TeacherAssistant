@@ -9,5 +9,6 @@ public class SubjectSummaryDto
     public string? ThumbnailUrl { get; set; }
     public bool IsPublished { get; set; }
     public int LessonsCount { get; set; }
+    public decimal Price { get; set; }
     public DateTime CreatedAt { get; set; }
 }
