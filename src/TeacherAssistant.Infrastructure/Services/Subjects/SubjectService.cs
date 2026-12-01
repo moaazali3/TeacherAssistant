@@ -51,6 +51,7 @@ public class SubjectService : ISubjectService
                 ThumbnailUrl = s.ThumbnailUrl,
                 IsPublished = s.IsPublished,
                 LessonsCount = s.Lessons.Count,
+                Price = s.Price,
                 CreatedAt = s.CreatedAt
             })
             .ToListAsync(cancellationToken);
@@ -76,7 +77,8 @@ public class SubjectService : ISubjectService
             Description = request.Description?.Trim() ?? string.Empty,
             GradeLevel = NormalizeOptional(request.GradeLevel),
             ThumbnailUrl = NormalizeOptional(request.ThumbnailUrl),
-            IsPublished = request.IsPublished
+            IsPublished = request.IsPublished,
+            Price = request.Price
         };
 
         _context.Subjects.Add(subject);
@@ -113,6 +115,7 @@ public class SubjectService : ISubjectService
         subject.GradeLevel = NormalizeOptional(request.GradeLevel);
         subject.ThumbnailUrl = NormalizeOptional(request.ThumbnailUrl);
         subject.IsPublished = request.IsPublished;
+        subject.Price = request.Price;
         subject.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync(cancellationToken);
@@ -360,6 +363,7 @@ public class SubjectService : ISubjectService
                 ThumbnailUrl = s.ThumbnailUrl,
                 IsPublished = s.IsPublished,
                 LessonsCount = s.Lessons.Count(l => l.IsPublished),
+                Price = s.Price,
                 CreatedAt = s.CreatedAt
             })
             .ToListAsync(cancellationToken);
@@ -407,6 +411,7 @@ public class SubjectService : ISubjectService
                 ThumbnailUrl = s.ThumbnailUrl,
                 IsPublished = s.IsPublished,
                 LessonsCount = s.Lessons.Count(l => l.IsPublished),
+                Price = s.Price,
                 CreatedAt = s.CreatedAt
             })
             .ToListAsync(cancellationToken);
@@ -661,6 +666,7 @@ public class SubjectService : ISubjectService
         ThumbnailUrl = subject.ThumbnailUrl,
         IsPublished = subject.IsPublished,
         LessonsCount = lessonsCount,
+        Price = subject.Price,
         CreatedAt = subject.CreatedAt
     };
 
@@ -814,6 +820,7 @@ public class SubjectService : ISubjectService
             GradeLevel = subject.GradeLevel,
             ThumbnailUrl = subject.ThumbnailUrl,
             IsPublished = subject.IsPublished,
+            Price = subject.Price,
             CreatedAt = subject.CreatedAt,
             UpdatedAt = subject.UpdatedAt,
             Lessons = summaries

@@ -18,4 +18,7 @@ public class UpdateSubjectDto
     public string? ThumbnailUrl { get; set; }
 
     public bool IsPublished { get; set; }
+
+    [Range(0, 100000)]
+    public decimal Price { get; set; }
 }
