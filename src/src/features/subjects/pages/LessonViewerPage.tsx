@@ -91,7 +91,7 @@ export const LessonViewerPage: React.FC = () => {
   const isLoading = isLessonLoading || isSubjectLoading;
   const isStudent = user?.role === 'Student';
 
-  const lessons = subject?.lessons || [];
+  const lessons = useMemo(() => subject?.lessons || [], [subject?.lessons]);
   const currentIndex = lessons.findIndex((l) => l.id === lessonId);
   const prevLesson = currentIndex > 0 ? lessons[currentIndex - 1] : null;
   const nextLesson = currentIndex >= 0 && currentIndex < lessons.length - 1 ? lessons[currentIndex + 1] : null;

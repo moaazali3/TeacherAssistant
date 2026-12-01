@@ -62,12 +62,15 @@ public class QuizzesController : BaseApiController
         CancellationToken cancellationToken)
         => Map(await _quizService.SubmitQuizAnswersAsync(id, request, cancellationToken));
 
+    private const long MaxQuizPdfBytes = 10 * 1024 * 1024; // 10 MB
+
     /// <summary>
     /// POST /api/v1/quizzes/generate-from-pdf - معالجة ملف PDF وتوليد أسئلة ذكاء اصطناعي
     /// </summary>
-    [Authorize(Roles = "Instructor,Admin")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
     [HttpPost("generate-from-pdf")]
     [Consumes("multipart/form-data")]
+    [RequestSizeLimit(10 * 1024 * 1024)]
     public async Task<ActionResult<ApiResponse<QuizDto>>> GenerateFromPdf(
         [FromForm] Guid subjectId,
         [FromForm] Guid? lessonId,
@@ -80,6 +83,17 @@ public class QuizzesController : BaseApiController
         if (pdfFile == null || pdfFile.Length == 0)
         {
             return BadRequest(ApiResponse<QuizDto>.FailureResponse("A valid PDF file is required."));
+        }
+
+        if (pdfFile.Length > MaxQuizPdfBytes)
+        {
+            return BadRequest(ApiResponse<QuizDto>.FailureResponse("PDF file size must not exceed 10 MB."));
+        }
+
+        var ext = Path.GetExtension(pdfFile.FileName)?.ToLowerInvariant();
+        if (ext != ".pdf" || !string.Equals(pdfFile.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(ApiResponse<QuizDto>.FailureResponse("Only PDF files (.pdf / application/pdf) are supported."));
         }
 
         using var memoryStream = new MemoryStream();

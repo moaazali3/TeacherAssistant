@@ -200,7 +200,10 @@ export const LandingEditorPage: React.FC = () => {
   };
 
   // Update theme field
-  const handleThemeChange = (key: keyof LandingTheme, value: any) => {
+  const handleThemeChange = <K extends keyof LandingTheme>(
+    key: K,
+    value: LandingTheme[K]
+  ) => {
     setDraftConfig((prev) => {
       if (!prev) return prev;
       return {

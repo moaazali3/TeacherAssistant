@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useSubjectDetailQuery } from '@/features/subjects/useSubjects';
 import { PageLayout } from '@/components/ui/PageLayout';
@@ -97,7 +97,7 @@ export const SubjectQuizzesPage: React.FC = () => {
   const [quizToDelete, setQuizToDelete] = useState<QuizSummaryItemDto | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const loadQuizzes = async () => {
+  const loadQuizzes = useCallback(async () => {
     if (!subjectId) return;
     try {
       setIsLoading(true);
@@ -109,11 +109,11 @@ export const SubjectQuizzesPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [subjectId]);
 
   useEffect(() => {
     void loadQuizzes();
-  }, [subjectId]);
+  }, [loadQuizzes]);
 
   const resetForm = () => {
     setTitle('');

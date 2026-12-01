@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { GroupDto, GroupMemberDto } from '../types';
 import { groupsApi } from '../api';
 import { MoveStudentModal } from './MoveStudentModal';
@@ -41,7 +41,7 @@ export const GroupStudentsModal: React.FC<GroupStudentsModalProps> = ({
   const [studentToRemove, setStudentToRemove] = useState<GroupMemberDto | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
 
-  const fetchStudents = async () => {
+  const fetchStudents = useCallback(async () => {
     if (!group) return;
     try {
       setIsLoading(true);
@@ -52,7 +52,7 @@ export const GroupStudentsModal: React.FC<GroupStudentsModalProps> = ({
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [group, toastError]);
 
   useEffect(() => {
     if (isOpen && group) {
@@ -61,7 +61,7 @@ export const GroupStudentsModal: React.FC<GroupStudentsModalProps> = ({
       setStudents([]);
       setSearchQuery('');
     }
-  }, [isOpen, group?.id]);
+  }, [isOpen, group, fetchStudents]);
 
   if (!group) return null;
 

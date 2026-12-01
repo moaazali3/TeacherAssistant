@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PageLayout } from '@/components/ui/PageLayout';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -44,7 +44,7 @@ export const QuizTakePage: React.FC = () => {
   const answersRef = useRef(answers);
   answersRef.current = answers;
 
-  const loadQuiz = async () => {
+  const loadQuiz = useCallback(async () => {
     if (!quizId) return;
     try {
       setIsLoading(true);
@@ -64,11 +64,11 @@ export const QuizTakePage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [quizId]);
 
   useEffect(() => {
     void loadQuiz();
-  }, [quizId]);
+  }, [loadQuiz]);
 
   const handleSubmitAnswers = async (autoSubmitted = false) => {
     if (!quiz || quiz.mySubmission || isSubmitting) return;
@@ -93,8 +93,9 @@ export const QuizTakePage: React.FC = () => {
   const submitRef = useRef(handleSubmitAnswers);
   submitRef.current = handleSubmitAnswers;
 
+  const isTimerRunning = secondsLeft !== null && secondsLeft > 0;
   useEffect(() => {
-    if (secondsLeft === null || secondsLeft <= 0 || quiz?.mySubmission) return;
+    if (!isTimerRunning || quiz?.mySubmission) return;
     const timer = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev === null) return null;
@@ -107,7 +108,7 @@ export const QuizTakePage: React.FC = () => {
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [secondsLeft !== null && secondsLeft > 0, quiz?.mySubmission]);
+  }, [isTimerRunning, quiz?.mySubmission]);
 
   const formatTimer = (sec: number) => {
     const mins = Math.floor(sec / 60);

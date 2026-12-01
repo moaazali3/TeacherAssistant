@@ -144,7 +144,7 @@ export function buildTenantFullUrl(slug: string, path: string = '/'): string {
 
   // If already has subdomain, replace it; otherwise prepend slug
   const currentSubdomain = getSubdomainSlug(hostname);
-  let newHostname = hostname;
+  let newHostname: string;
 
   if (currentSubdomain) {
     newHostname = hostname.replace(new RegExp(`^${currentSubdomain}\\.`, 'i'), `${slug}.`);

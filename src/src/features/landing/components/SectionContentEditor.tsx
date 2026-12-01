@@ -1,5 +1,5 @@
 import React from 'react';
-import { LandingSection } from '../types';
+import { FaqItem, LandingSection, StatItem, TestimonialItem } from '../types';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 import { ImageUploadField } from '@/components/ui/ImageUploadField';
@@ -14,9 +14,12 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
   section,
   onChangeContent,
 }) => {
-  const content = (section.content || {}) as Record<string, any>;
+  const content = (section.content || {}) as Record<string, unknown>;
+  const str = (key: string) => (typeof content[key] === 'string' ? (content[key] as string) : '');
+  const num = (key: string, fallback: number) =>
+    typeof content[key] === 'number' ? (content[key] as number) : fallback;
 
-  const updateField = (key: string, value: any) => {
+  const updateField = (key: string, value: unknown) => {
     onChangeContent(section.id, {
       ...content,
       [key]: value,
@@ -29,7 +32,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
       <div className="space-y-4 text-start">
         <Input
           label="العنوان الرئيسي"
-          value={content.title || ''}
+          value={str('title')}
           onChange={(e) => updateField('title', e.target.value)}
           placeholder="مثال: مرحباً بكم في منصة التفوق"
         />
@@ -37,7 +40,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
           <label className="block text-xs font-semibold text-text-main">النص التعريفي الفرعي</label>
           <textarea
             rows={3}
-            value={content.subtitle || ''}
+            value={str('subtitle')}
             onChange={(e) => updateField('subtitle', e.target.value)}
             className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-surface text-text-main focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
             placeholder="وصف مختصر لمميزات المنصة والمنهج..."
@@ -46,13 +49,13 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="نص الزر الأساسي"
-            value={content.primaryButtonText || ''}
+            value={str('primaryButtonText')}
             onChange={(e) => updateField('primaryButtonText', e.target.value)}
             placeholder="مثال: ابدأ الآن"
           />
           <Input
             label="رابط الزر الأساسي"
-            value={content.primaryButtonLink || ''}
+            value={str('primaryButtonLink')}
             onChange={(e) => updateField('primaryButtonLink', e.target.value)}
             placeholder="/register أو رابط كامل"
           />
@@ -60,13 +63,13 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="نص الزر الثانوي"
-            value={content.secondaryButtonText || ''}
+            value={str('secondaryButtonText')}
             onChange={(e) => updateField('secondaryButtonText', e.target.value)}
             placeholder="مثال: استكشف المواد"
           />
           <Input
             label="رابط الزر الثانوي"
-            value={content.secondaryButtonLink || ''}
+            value={str('secondaryButtonLink')}
             onChange={(e) => updateField('secondaryButtonLink', e.target.value)}
             placeholder="/subjects"
           />
@@ -74,7 +77,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
         <ImageUploadField
           label="صورة الهيرو"
           folder="landing"
-          value={content.imageUrl || ''}
+          value={str('imageUrl')}
           onChange={(val) => updateField('imageUrl', val)}
           placeholder="https://example.com/image.jpg أو ارفع صورة"
         />
@@ -84,7 +87,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
 
   // 2. ABOUT CONTENT EDITOR
   if (section.type === 'about') {
-    const features = Array.isArray(content.features) ? content.features : [];
+    const features = Array.isArray(content.features) ? (content.features as string[]) : [];
 
     const handleFeatureChange = (index: number, val: string) => {
       const next = [...features];
@@ -107,7 +110,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
       <div className="space-y-4 text-start">
         <Input
           label="عنوان القسم"
-          value={content.title || ''}
+          value={str('title')}
           onChange={(e) => updateField('title', e.target.value)}
           placeholder="مثال: عن المعلم والمنهج"
         />
@@ -115,7 +118,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
           <label className="block text-xs font-semibold text-text-main">السيرة الذاتية وفلسفة التدريس</label>
           <textarea
             rows={4}
-            value={content.bio || ''}
+            value={str('bio')}
             onChange={(e) => updateField('bio', e.target.value)}
             className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-surface text-text-main focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
             placeholder="اكتب نبذة عن مسيرتك الأكاديمية والمهنية..."
@@ -125,7 +128,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
           label="صورة القسم التعريفي"
           folder="landing"
           previewAspect="square"
-          value={content.imageUrl || ''}
+          value={str('imageUrl')}
           onChange={(val) => updateField('imageUrl', val)}
           placeholder="https://example.com/teacher.jpg أو ارفع صورة"
         />
@@ -164,9 +167,9 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
 
   // 3. STATS CONTENT EDITOR
   if (section.type === 'stats') {
-    const items = Array.isArray(content.items) ? content.items : [];
+    const items = Array.isArray(content.items) ? (content.items as StatItem[]) : [];
 
-    const updateItem = (index: number, key: string, val: string) => {
+    const updateItem = (index: number, key: keyof StatItem, val: string) => {
       const next = [...items];
       next[index] = { ...next[index], [key]: val };
       updateField('items', next);
@@ -187,7 +190,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
       <div className="space-y-4 text-start">
         <Input
           label="عنوان القسم (اختياري)"
-          value={content.title || ''}
+          value={str('title')}
           onChange={(e) => updateField('title', e.target.value)}
           placeholder="مثال: أرقام نفتخر بها"
         />
@@ -199,7 +202,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
             </Button>
           </div>
           <div className="space-y-3">
-            {items.map((stat: any, idx: number) => (
+            {items.map((stat: StatItem, idx: number) => (
               <div key={idx} className="p-3 bg-bg border border-border rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-text-muted">الرقم #{idx + 1}</span>
@@ -255,7 +258,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
       <div className="space-y-4 text-start">
         <Input
           label="عنوان القسم"
-          value={content.title || ''}
+          value={str('title')}
           onChange={(e) => updateField('title', e.target.value)}
           placeholder="مثال: المواد الدراسية المتاحة"
         />
@@ -263,7 +266,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
           <label className="block text-xs font-semibold text-text-main">النص التعريفي الفرعي</label>
           <textarea
             rows={2}
-            value={content.subtitle || ''}
+            value={str('subtitle')}
             onChange={(e) => updateField('subtitle', e.target.value)}
             className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-border bg-surface text-text-main focus:outline-none focus:border-primary resize-none"
             placeholder="استكشف المواد والمناهج..."
@@ -277,7 +280,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
             type="number"
             min={1}
             max={12}
-            value={content.showCount || 6}
+            value={num('showCount', 6)}
             onChange={(e) => updateField('showCount', parseInt(e.target.value) || 6)}
             className="w-32 px-3 py-2 text-sm rounded-xl border border-border bg-surface text-text-main focus:outline-none focus:border-primary"
           />
@@ -291,9 +294,9 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
 
   // 5. TESTIMONIALS CONTENT EDITOR
   if (section.type === 'testimonials') {
-    const items = Array.isArray(content.items) ? content.items : [];
+    const items = Array.isArray(content.items) ? (content.items as TestimonialItem[]) : [];
 
-    const updateItem = (index: number, key: string, val: any) => {
+    const updateItem = (index: number, key: keyof TestimonialItem, val: string | number) => {
       const next = [...items];
       next[index] = { ...next[index], [key]: val };
       updateField('items', next);
@@ -323,13 +326,13 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
       <div className="space-y-4 text-start">
         <Input
           label="عنوان القسم"
-          value={content.title || ''}
+          value={str('title')}
           onChange={(e) => updateField('title', e.target.value)}
           placeholder="مثال: آراء وتجارب طلابنا"
         />
         <Input
           label="النص الفرعي"
-          value={content.subtitle || ''}
+          value={str('subtitle')}
           onChange={(e) => updateField('subtitle', e.target.value)}
           placeholder="قصص نجاح نفتخر بها"
         />
@@ -341,7 +344,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
             </Button>
           </div>
           <div className="space-y-3">
-            {items.map((t: any, idx: number) => (
+            {items.map((t: TestimonialItem, idx: number) => (
               <div key={idx} className="p-3 bg-bg border border-border rounded-xl space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-text-muted">التقييم #{idx + 1}</span>
@@ -404,9 +407,9 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
 
   // 6. FAQ CONTENT EDITOR
   if (section.type === 'faq') {
-    const items = Array.isArray(content.items) ? content.items : [];
+    const items = Array.isArray(content.items) ? (content.items as FaqItem[]) : [];
 
-    const updateItem = (index: number, key: string, val: string) => {
+    const updateItem = (index: number, key: keyof FaqItem, val: string) => {
       const next = [...items];
       next[index] = { ...next[index], [key]: val };
       updateField('items', next);
@@ -430,13 +433,13 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
       <div className="space-y-4 text-start">
         <Input
           label="عنوان القسم"
-          value={content.title || ''}
+          value={str('title')}
           onChange={(e) => updateField('title', e.target.value)}
           placeholder="مثال: الأسئلة الأكثر شيوعاً"
         />
         <Input
           label="النص الفرعي"
-          value={content.subtitle || ''}
+          value={str('subtitle')}
           onChange={(e) => updateField('subtitle', e.target.value)}
           placeholder="إجابات على استفسارات الطلاب"
         />
@@ -448,7 +451,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
             </Button>
           </div>
           <div className="space-y-3">
-            {items.map((item: any, idx: number) => (
+            {items.map((item: FaqItem, idx: number) => (
               <div key={idx} className="p-3 bg-bg border border-border rounded-xl space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-text-muted">السؤال #{idx + 1}</span>
@@ -489,26 +492,26 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
       <div className="space-y-4 text-start">
         <Input
           label="عنوان القسم"
-          value={content.title || ''}
+          value={str('title')}
           onChange={(e) => updateField('title', e.target.value)}
           placeholder="مثال: تواصل معنا"
         />
         <Input
           label="النص الفرعي"
-          value={content.subtitle || ''}
+          value={str('subtitle')}
           onChange={(e) => updateField('subtitle', e.target.value)}
           placeholder="نحن هنا لمساعدتك في أي وقت"
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="رقم الهاتف"
-            value={content.phone || ''}
+            value={str('phone')}
             onChange={(e) => updateField('phone', e.target.value)}
             placeholder="01000000000"
           />
           <Input
             label="رقم الواتساب"
-            value={content.whatsapp || ''}
+            value={str('whatsapp')}
             onChange={(e) => updateField('whatsapp', e.target.value)}
             placeholder="01000000000"
           />
@@ -516,13 +519,13 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Input
             label="البريد الإلكتروني"
-            value={content.email || ''}
+            value={str('email')}
             onChange={(e) => updateField('email', e.target.value)}
             placeholder="info@example.com"
           />
           <Input
             label="العنوان أو المقر"
-            value={content.address || ''}
+            value={str('address')}
             onChange={(e) => updateField('address', e.target.value)}
             placeholder="القاهرة - مصر"
           />
@@ -537,7 +540,7 @@ export const SectionContentEditor: React.FC<SectionContentEditorProps> = ({
       <div className="space-y-4 text-start">
         <Input
           label="نص حقوق النشر (Copyright)"
-          value={content.copyrightText || ''}
+          value={str('copyrightText')}
           onChange={(e) => updateField('copyrightText', e.target.value)}
           placeholder="جميع الحقوق محفوظة © 2026"
         />

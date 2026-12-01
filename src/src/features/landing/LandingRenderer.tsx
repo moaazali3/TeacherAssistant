@@ -1,6 +1,16 @@
 import React from 'react';
 import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
-import { LandingPageConfig } from './types';
+import {
+  AboutContent,
+  ContactContent,
+  FaqContent,
+  FooterContent,
+  HeroContent,
+  LandingPageConfig,
+  StatsContent,
+  SubjectsContent,
+  TestimonialsContent,
+} from './types';
 import { HeroSection } from './sections/HeroSection';
 import { AboutSection } from './sections/AboutSection';
 import { StatsSection } from './sections/StatsSection';
@@ -100,26 +110,26 @@ export const LandingRenderer: React.FC<LandingRendererProps> = ({
             case 'hero':
               return (
                 <div key={key}>
-                  <HeroSection content={content as any} variant={section.variant} theme={theme} />
+                  <HeroSection content={content as unknown as HeroContent} variant={section.variant} theme={theme} />
                 </div>
               );
             case 'about':
               return (
                 <div key={key}>
-                  <AboutSection content={content as any} variant={section.variant} theme={theme} />
+                  <AboutSection content={content as unknown as AboutContent} variant={section.variant} theme={theme} />
                 </div>
               );
             case 'stats':
               return (
                 <div key={key}>
-                  <StatsSection content={content as any} variant={section.variant} theme={theme} />
+                  <StatsSection content={content as unknown as StatsContent} variant={section.variant} theme={theme} />
                 </div>
               );
             case 'subjects':
               return (
                 <div key={key}>
                   <SubjectsSection
-                    content={content as any}
+                    content={content as unknown as SubjectsContent}
                     variant={section.variant}
                     theme={theme}
                     previewSubjects={previewSubjects}
@@ -129,26 +139,26 @@ export const LandingRenderer: React.FC<LandingRendererProps> = ({
             case 'testimonials':
               return (
                 <div key={key}>
-                  <TestimonialsSection content={content as any} variant={section.variant} theme={theme} />
+                  <TestimonialsSection content={content as unknown as TestimonialsContent} variant={section.variant} theme={theme} />
                 </div>
               );
             case 'faq':
               return (
                 <div key={key}>
-                  <FaqSection content={content as any} variant={section.variant} theme={theme} />
+                  <FaqSection content={content as unknown as FaqContent} variant={section.variant} theme={theme} />
                 </div>
               );
             case 'contact':
               return (
                 <div key={key}>
-                  <ContactSection content={content as any} variant={section.variant} theme={theme} />
+                  <ContactSection content={content as unknown as ContactContent} variant={section.variant} theme={theme} />
                 </div>
               );
             case 'footer':
               return (
                 <div key={key}>
                   <FooterSection
-                    content={content as any}
+                    content={content as unknown as FooterContent}
                     variant={section.variant}
                     theme={theme}
                     tenantName={tenantName}
