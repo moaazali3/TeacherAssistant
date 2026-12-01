@@ -15,6 +15,22 @@ export const ASSISTANT_PERMISSIONS = {
 
 export type Gender = 'Male' | 'Female';
 
+/**
+ * Normalizes backend role representation (number or string) to UserRole.
+ */
+export function normalizeUserRole(role: UserRole | number | string | undefined | null): UserRole {
+  if (role === 1 || role === '1' || role === 'Instructor') return 'Instructor';
+  if (role === 2 || role === '2' || role === 'Student') return 'Student';
+  if (role === 3 || role === '3' || role === 'Admin') return 'Admin';
+  if (role === 4 || role === '4' || role === 'Assistant') return 'Assistant';
+  return 'Student';
+}
+
+export function isStaffRole(role: UserRole | number | string | undefined | null): boolean {
+  const normalized = normalizeUserRole(role);
+  return normalized === 'Instructor' || normalized === 'Admin' || normalized === 'Assistant';
+}
+
 export interface User {
   id: string;
   name: string;
@@ -32,6 +48,10 @@ export function hasStaffPermission(user: User | null | undefined, permission: nu
     return ((user.permissions ?? 0) & permission) === permission;
   }
   return false;
+}
+
+export function hasAnyStaffPermission(user: User | null | undefined, permissions: number[]): boolean {
+  return permissions.some((p) => hasStaffPermission(user, p));
 }
 
 export interface AuthResponseDto {

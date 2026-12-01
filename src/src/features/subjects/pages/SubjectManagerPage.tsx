@@ -28,6 +28,7 @@ import { LessonFormData } from '../schemas';
 import { subjectsApi } from '../api';
 import { platformPath, buildTenantFullUrl, useTenantSlug, tenantPath } from '@/lib/tenant';
 import { useAuth } from '@/features/auth/useAuth';
+import { ASSISTANT_PERMISSIONS, hasAnyStaffPermission, hasStaffPermission } from '@/features/auth/types';
 import { PageLayout } from '@/components/ui/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -55,6 +56,12 @@ import {
 export const SubjectManagerPage: React.FC = () => {
   const { subjectId } = useParams<{ subjectId: string }>();
   const { user } = useAuth();
+  const canManageContent = hasStaffPermission(user, ASSISTANT_PERMISSIONS.MANAGE_CONTENT);
+  const canAccessGroups = hasAnyStaffPermission(user, [
+    ASSISTANT_PERMISSIONS.MANAGE_GROUPS,
+    ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS,
+  ]);
+  const canManageAssessments = hasStaffPermission(user, ASSISTANT_PERMISSIONS.MANAGE_ASSESSMENTS);
   const currentSlug = useTenantSlug() || user?.tenantSubdomain;
   const { data: subject, isLoading, error, refetch } = useSubjectDetailQuery(subjectId);
 
@@ -95,6 +102,7 @@ export const SubjectManagerPage: React.FC = () => {
         dto: {
           title: subject.title,
           description: subject.description,
+          gradeLevel: subject.gradeLevel ?? null,
           thumbnailUrl: subject.thumbnailUrl,
           isPublished: !subject.isPublished,
         },
@@ -252,37 +260,43 @@ export const SubjectManagerPage: React.FC = () => {
             </a>
           )}
 
-          <Link to={platformPath(`/dashboard/teacher/subjects/${subjectId}/groups`)}>
-            <Button
-              variant="outline"
-              size="sm"
-              startIcon={<Users className="w-4 h-4" />}
-            >
-              المجموعات والطلاب
-            </Button>
-          </Link>
+          {canAccessGroups && (
+            <Link to={platformPath(`/dashboard/teacher/subjects/${subjectId}/groups`)}>
+              <Button
+                variant="outline"
+                size="sm"
+                startIcon={<Users className="w-4 h-4" />}
+              >
+                المجموعات والطلاب
+              </Button>
+            </Link>
+          )}
 
-          <Link to={platformPath(`/dashboard/teacher/subjects/${subjectId}/quizzes`)}>
-            <Button
-              variant="outline"
-              size="sm"
-              startIcon={<ClipboardList className="w-4 h-4" />}
-            >
-              الواجبات والامتحانات
-            </Button>
-          </Link>
+          {canManageAssessments && (
+            <Link to={platformPath(`/dashboard/teacher/subjects/${subjectId}/quizzes`)}>
+              <Button
+                variant="outline"
+                size="sm"
+                startIcon={<ClipboardList className="w-4 h-4" />}
+              >
+                الواجبات والامتحانات
+              </Button>
+            </Link>
+          )}
 
-          <Link to={platformPath(`/dashboard/teacher/subjects/${subjectId}/edit`)}>
-            <Button
-              variant="secondary"
-              size="sm"
-              startIcon={<Edit2 className="w-4 h-4" />}
-            >
-              تعديل المادة
-            </Button>
-          </Link>
+          {canManageContent && (
+            <Link to={platformPath(`/dashboard/teacher/subjects/${subjectId}/edit`)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                startIcon={<Edit2 className="w-4 h-4" />}
+              >
+                تعديل المادة
+              </Button>
+            </Link>
+          )}
 
-          {subject && (
+          {subject && canManageContent && (
             <Button
               variant={subject.isPublished ? 'outline' : 'primary'}
               size="sm"
@@ -351,18 +365,20 @@ export const SubjectManagerPage: React.FC = () => {
               </p>
             </div>
 
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => {
-                setEditingLesson(null);
-                setIsModalOpen(true);
-              }}
-              startIcon={<Plus className="w-4 h-4" />}
-              className="font-bold shrink-0"
-            >
-              إضافة درس جديد
-            </Button>
+            {canManageContent && (
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => {
+                  setEditingLesson(null);
+                  setIsModalOpen(true);
+                }}
+                startIcon={<Plus className="w-4 h-4" />}
+                className="font-bold shrink-0"
+              >
+                إضافة درس جديد
+              </Button>
+            )}
           </div>
 
           {/* Lessons List with DND Kit */}
@@ -372,16 +388,18 @@ export const SubjectManagerPage: React.FC = () => {
               title="لم تقم بإضافة أي درس لهذا المادة بعد"
               description="أضف محاضرات الفيديو من يوتيوب، مذكرات الشرح من جوجل درايف، أو ملفات الـ PDF لبدء مسار التعلم."
               action={
-                <Button
-                  variant="primary"
-                  startIcon={<Plus className="w-4 h-4" />}
-                  onClick={() => {
-                    setEditingLesson(null);
-                    setIsModalOpen(true);
-                  }}
-                >
-                  إضافة أول درس الآن
-                </Button>
+                canManageContent ? (
+                  <Button
+                    variant="primary"
+                    startIcon={<Plus className="w-4 h-4" />}
+                    onClick={() => {
+                      setEditingLesson(null);
+                      setIsModalOpen(true);
+                    }}
+                  >
+                    إضافة أول درس الآن
+                  </Button>
+                ) : undefined
               }
             />
           ) : (
@@ -401,9 +419,12 @@ export const SubjectManagerPage: React.FC = () => {
                       lesson={lesson}
                       index={idx}
                       totalLessons={subject.lessons.length}
-                      addQuizHref={platformPath(
-                        `/dashboard/teacher/subjects/${subject.id}/quizzes?lessonId=${lesson.id}&new=1`
-                      )}
+                      canManageContent={canManageContent}
+                      addQuizHref={
+                        canManageAssessments
+                          ? platformPath(`/dashboard/teacher/subjects/${subject.id}/quizzes?lessonId=${lesson.id}&new=1`)
+                          : undefined
+                      }
                       onMoveUp={(i) => handleMoveLesson(i, 'up')}
                       onMoveDown={(i) => handleMoveLesson(i, 'down')}
                       onEdit={handleOpenEditModal}

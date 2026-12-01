@@ -57,8 +57,12 @@ public class AuthService : IAuthService
 
         var email = NormalizeEmail(request.Email);
 
-        // Platform accounts (TenantId == null) must not collide with a new teacher account.
-        if (await _context.Users.AnyAsync(u => u.TenantId == null && u.Email == email, cancellationToken))
+        // Platform and staff accounts (Admins, Instructors, Assistants) log in on the
+        // main domain without an X-Tenant header, so their emails must be globally unique.
+        var emailUsedByStaff = await _context.Users
+            .IgnoreQueryFilters()
+            .AnyAsync(u => u.Email == email && (u.TenantId == null || u.Role != UserRole.Student), cancellationToken);
+        if (emailUsedByStaff)
         {
             return ApiResponse<AuthResponseDto>.FailureResponse("An account with this email already exists.");
         }

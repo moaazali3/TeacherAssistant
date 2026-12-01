@@ -25,6 +25,7 @@ interface LessonItemProps {
   lesson: LessonSummary;
   index: number;
   totalLessons: number;
+  canManageContent?: boolean;
   addQuizHref?: string;
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
@@ -37,6 +38,7 @@ export const LessonItem: React.FC<LessonItemProps> = ({
   lesson,
   index,
   totalLessons,
+  canManageContent = true,
   addQuizHref,
   onMoveUp,
   onMoveDown,
@@ -89,41 +91,45 @@ export const LessonItem: React.FC<LessonItemProps> = ({
     >
       {/* Left: Drag Handle + Reorder controls + Index + Title & Details */}
       <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
-        {/* Drag Handle */}
-        <button
-          type="button"
-          {...attributes}
-          {...listeners}
-          className="p-1 rounded-md text-text-subtle hover:text-text-main hover:bg-surface-hover cursor-grab active:cursor-grabbing transition-colors shrink-0"
-          title="اسحب لإعادة الترتيب"
-          aria-label="اسحب لإعادة الترتيب"
-        >
-          <GripVertical className="w-4 h-4" />
-        </button>
+        {canManageContent && (
+          <>
+            {/* Drag Handle */}
+            <button
+              type="button"
+              {...attributes}
+              {...listeners}
+              className="p-1 rounded-md text-text-subtle hover:text-text-main hover:bg-surface-hover cursor-grab active:cursor-grabbing transition-colors shrink-0"
+              title="اسحب لإعادة الترتيب"
+              aria-label="اسحب لإعادة الترتيب"
+            >
+              <GripVertical className="w-4 h-4" />
+            </button>
 
-        {/* Up / Down Reorder buttons */}
-        <div className="flex flex-col gap-1 shrink-0 pt-0.5 sm:pt-0">
-          <button
-            type="button"
-            disabled={index === 0 || isReordering}
-            onClick={() => onMoveUp(index)}
-            className="p-1 rounded bg-surface-hover hover:bg-border disabled:opacity-30 disabled:cursor-not-allowed text-text-muted hover:text-text-main transition-colors"
-            title="تحريك لأعلى"
-            aria-label="تحريك لأعلى"
-          >
-            <ChevronUp className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            disabled={index === totalLessons - 1 || isReordering}
-            onClick={() => onMoveDown(index)}
-            className="p-1 rounded bg-surface-hover hover:bg-border disabled:opacity-30 disabled:cursor-not-allowed text-text-muted hover:text-text-main transition-colors"
-            title="تحريك لأسفل"
-            aria-label="تحريك لأسفل"
-          >
-            <ChevronDown className="w-3.5 h-3.5" />
-          </button>
-        </div>
+            {/* Up / Down Reorder buttons */}
+            <div className="flex flex-col gap-1 shrink-0 pt-0.5 sm:pt-0">
+              <button
+                type="button"
+                disabled={index === 0 || isReordering}
+                onClick={() => onMoveUp(index)}
+                className="p-1 rounded bg-surface-hover hover:bg-border disabled:opacity-30 disabled:cursor-not-allowed text-text-muted hover:text-text-main transition-colors"
+                title="تحريك لأعلى"
+                aria-label="تحريك لأعلى"
+              >
+                <ChevronUp className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={index === totalLessons - 1 || isReordering}
+                onClick={() => onMoveDown(index)}
+                className="p-1 rounded bg-surface-hover hover:bg-border disabled:opacity-30 disabled:cursor-not-allowed text-text-muted hover:text-text-main transition-colors"
+                title="تحريك لأسفل"
+                aria-label="تحريك لأسفل"
+              >
+                <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </>
+        )}
 
         {/* Index Badge */}
         <div className="w-8 h-8 rounded-full bg-primary-light text-primary flex items-center justify-center font-bold text-xs shrink-0 font-heading">
@@ -195,23 +201,27 @@ export const LessonItem: React.FC<LessonItemProps> = ({
             </Button>
           </Link>
         )}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onEdit(lesson)}
-          startIcon={<Edit2 className="w-3.5 h-3.5" />}
-        >
-          تعديل
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-danger hover:bg-danger-bg hover:text-danger"
-          onClick={() => onDelete(lesson)}
-          startIcon={<Trash2 className="w-3.5 h-3.5" />}
-        >
-          حذف
-        </Button>
+        {canManageContent && (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onEdit(lesson)}
+              startIcon={<Edit2 className="w-3.5 h-3.5" />}
+            >
+              تعديل
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-danger hover:bg-danger-bg hover:text-danger"
+              onClick={() => onDelete(lesson)}
+              startIcon={<Trash2 className="w-3.5 h-3.5" />}
+            >
+              حذف
+            </Button>
+          </>
+        )}
       </div>
     </div>
   );

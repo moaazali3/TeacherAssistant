@@ -154,7 +154,7 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="dashboard/teacher"
         element={
-          <ProtectedRoute requiredRole="Instructor">
+          <ProtectedRoute allowedRoles={['Instructor', 'Assistant']}>
             <TeacherDashboardPage />
           </ProtectedRoute>
         }
@@ -178,7 +178,15 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="dashboard/teacher/subjects"
         element={
-          <ProtectedRoute requiredRole="Instructor">
+          <ProtectedRoute
+            allowedRoles={['Instructor', 'Assistant']}
+            requiredAnyPermission={[
+              ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS,
+              ASSISTANT_PERMISSIONS.MANAGE_GROUPS,
+              ASSISTANT_PERMISSIONS.MANAGE_CONTENT,
+              ASSISTANT_PERMISSIONS.MANAGE_ASSESSMENTS,
+            ]}
+          >
             <TeacherSubjectsPage />
           </ProtectedRoute>
         }
@@ -186,7 +194,10 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="dashboard/teacher/subjects/new"
         element={
-          <ProtectedRoute requiredRole="Instructor">
+          <ProtectedRoute
+            allowedRoles={['Instructor', 'Assistant']}
+            requiredPermission={ASSISTANT_PERMISSIONS.MANAGE_CONTENT}
+          >
             <SubjectEditorPage />
           </ProtectedRoute>
         }
@@ -194,7 +205,15 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="dashboard/teacher/subjects/:subjectId"
         element={
-          <ProtectedRoute requiredRole="Instructor">
+          <ProtectedRoute
+            allowedRoles={['Instructor', 'Assistant']}
+            requiredAnyPermission={[
+              ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS,
+              ASSISTANT_PERMISSIONS.MANAGE_GROUPS,
+              ASSISTANT_PERMISSIONS.MANAGE_CONTENT,
+              ASSISTANT_PERMISSIONS.MANAGE_ASSESSMENTS,
+            ]}
+          >
             <SubjectManagerPage />
           </ProtectedRoute>
         }
@@ -202,7 +221,10 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="dashboard/teacher/subjects/:subjectId/edit"
         element={
-          <ProtectedRoute requiredRole="Instructor">
+          <ProtectedRoute
+            allowedRoles={['Instructor', 'Assistant']}
+            requiredPermission={ASSISTANT_PERMISSIONS.MANAGE_CONTENT}
+          >
             <SubjectEditorPage />
           </ProtectedRoute>
         }
@@ -210,7 +232,13 @@ export const AppRoutes: React.FC = () => {
       <Route
         path="dashboard/teacher/subjects/:subjectId/groups"
         element={
-          <ProtectedRoute requiredRole="Instructor">
+          <ProtectedRoute
+            allowedRoles={['Instructor', 'Assistant']}
+            requiredAnyPermission={[
+              ASSISTANT_PERMISSIONS.MANAGE_GROUPS,
+              ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS,
+            ]}
+          >
             <SubjectGroupsPage />
           </ProtectedRoute>
         }

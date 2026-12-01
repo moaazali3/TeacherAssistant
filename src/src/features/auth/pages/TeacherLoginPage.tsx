@@ -5,6 +5,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { loginSchema, LoginFormData } from '../schemas';
 import { useAuth } from '../useAuth';
+import { normalizeUserRole } from '../types';
 import { platformPath } from '@/lib/tenant';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
@@ -46,9 +47,9 @@ export const TeacherLoginPage: React.FC = () => {
       setIsSubmitting(true);
       const auth = await login(data);
 
-      const isAssistant = auth.role === 'Assistant' || auth.role === 4;
-      const isInstructorOrAdmin =
-        auth.role === 'Instructor' || auth.role === 1 || auth.role === 'Admin' || auth.role === 3;
+      const normalizedRole = normalizeUserRole(auth.role);
+      const isAssistant = normalizedRole === 'Assistant';
+      const isInstructorOrAdmin = normalizedRole === 'Instructor' || normalizedRole === 'Admin';
       if (!isInstructorOrAdmin && !isAssistant) {
         toastError('هذا الحساب ليس حساب معلم أو مساعد مصرح له بإدارة المنصة.');
         return;
@@ -57,9 +58,7 @@ export const TeacherLoginPage: React.FC = () => {
       success(isAssistant ? `أهلاً بك يا ${auth.name}!` : `أهلاً بك يا أستاذ ${auth.name}!`);
 
       const from = (location.state as { from?: { pathname: string } })?.from?.pathname;
-      const defaultTarget = isAssistant
-        ? platformPath('/dashboard/teacher/students')
-        : platformPath('/dashboard/teacher');
+      const defaultTarget = platformPath('/dashboard/teacher');
       const target = from || defaultTarget;
       navigate(target, { replace: true });
     } catch (err: unknown) {

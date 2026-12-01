@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/features/auth/useAuth';
+import { ASSISTANT_PERMISSIONS, hasAnyStaffPermission, hasStaffPermission } from '@/features/auth/types';
 import { useTenant } from '@/features/tenant/useTenant';
 import { useMySubjectsQuery } from '@/features/subjects/useSubjects';
 import { platformPath, buildTenantFullUrl } from '@/lib/tenant';
@@ -40,6 +41,15 @@ interface QuickNavItem {
 export const TeacherDashboardPage: React.FC = () => {
   const { user } = useAuth();
   const { tenant } = useTenant();
+  const isInstructor = user?.role === 'Instructor' || user?.role === 'Admin';
+  const canManageContent = hasStaffPermission(user, ASSISTANT_PERMISSIONS.MANAGE_CONTENT);
+  const canViewStudents = hasStaffPermission(user, ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS);
+  const canAccessSubjects = hasAnyStaffPermission(user, [
+    ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS,
+    ASSISTANT_PERMISSIONS.MANAGE_GROUPS,
+    ASSISTANT_PERMISSIONS.MANAGE_CONTENT,
+    ASSISTANT_PERMISSIONS.MANAGE_ASSESSMENTS,
+  ]);
   const { data: subjects = [], isLoading, error, refetch } = useMySubjectsQuery();
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -62,46 +72,58 @@ export const TeacherDashboardPage: React.FC = () => {
   };
 
   const quickNavItems: QuickNavItem[] = [
-    {
-      to: platformPath('/dashboard/teacher/subjects'),
-      title: 'المواد الدراسية',
-      subtitle: `${subjects.length} مادة مسجلة`,
-      icon: <BookOpen className="w-5 h-5" />,
-      iconBgClass: 'bg-primary-light text-primary',
-    },
-    {
-      to: platformPath('/dashboard/teacher/students'),
-      title: 'متابعة الطلاب',
-      subtitle: 'التقدم والدرجات والحضور',
-      icon: <Users className="w-5 h-5" />,
-      iconBgClass: 'bg-info-bg text-info',
-    },
-    {
-      to: platformPath('/dashboard/teacher/assistants'),
-      title: 'فريق المساعدين',
-      subtitle: 'إدارة الصلاحيات والمساعدين',
-      icon: <UserCog className="w-5 h-5" />,
-      iconBgClass: 'bg-success-bg text-success',
-    },
-    {
-      to: platformPath('/dashboard/teacher/landing'),
-      title: 'الصفحة الرئيسية',
-      subtitle: 'القوالب والأقسام والمعاينة',
-      icon: <Sparkles className="w-5 h-5" />,
-      iconBgClass: 'bg-primary-subtle text-primary',
-    },
-    {
-      to: platformPath('/dashboard/teacher/branding'),
-      title: 'المظهر والهوية',
-      subtitle: 'الشعار والألوان والنبذة',
-      icon: <Palette className="w-5 h-5" />,
-      iconBgClass: 'bg-warning-bg text-warning',
-    },
+    ...(canAccessSubjects
+      ? [
+          {
+            to: platformPath('/dashboard/teacher/subjects'),
+            title: 'المواد الدراسية',
+            subtitle: `${subjects.length} مادة مسجلة`,
+            icon: <BookOpen className="w-5 h-5" />,
+            iconBgClass: 'bg-primary-light text-primary',
+          },
+        ]
+      : []),
+    ...(canViewStudents
+      ? [
+          {
+            to: platformPath('/dashboard/teacher/students'),
+            title: 'متابعة الطلاب',
+            subtitle: 'التقدم والدرجات والحضور',
+            icon: <Users className="w-5 h-5" />,
+            iconBgClass: 'bg-info-bg text-info',
+          },
+        ]
+      : []),
+    ...(isInstructor
+      ? [
+          {
+            to: platformPath('/dashboard/teacher/assistants'),
+            title: 'فريق المساعدين',
+            subtitle: 'إدارة الصلاحيات والمساعدين',
+            icon: <UserCog className="w-5 h-5" />,
+            iconBgClass: 'bg-success-bg text-success',
+          },
+          {
+            to: platformPath('/dashboard/teacher/landing'),
+            title: 'الصفحة الرئيسية',
+            subtitle: 'القوالب والأقسام والمعاينة',
+            icon: <Sparkles className="w-5 h-5" />,
+            iconBgClass: 'bg-primary-subtle text-primary',
+          },
+          {
+            to: platformPath('/dashboard/teacher/branding'),
+            title: 'المظهر والهوية',
+            subtitle: 'الشعار والألوان والنبذة',
+            icon: <Palette className="w-5 h-5" />,
+            iconBgClass: 'bg-warning-bg text-warning',
+          },
+        ]
+      : []),
   ];
 
   return (
     <PageLayout
-      title={`مرحباً بك، أستاذ ${user?.name || ''}`}
+      title={isInstructor ? `مرحباً بك، أستاذ ${user?.name || ''}` : `مرحباً بك، ${user?.name || ''}`}
       description="لوحة التحكم المركزية لإدارة المواد الدراسية، والدروس، والمجموعات، والطلاب."
       isLoading={isLoading}
       skeleton={
@@ -138,11 +160,13 @@ export const TeacherDashboardPage: React.FC = () => {
               </Button>
             </a>
           )}
-          <Link to={platformPath('/dashboard/teacher/subjects/new')}>
-            <Button variant="primary" size="sm" className="font-bold" startIcon={<Plus className="w-4 h-4" />}>
-              إضافة مادة جديدة
-            </Button>
-          </Link>
+          {canManageContent && (
+            <Link to={platformPath('/dashboard/teacher/subjects/new')}>
+              <Button variant="primary" size="sm" className="font-bold" startIcon={<Plus className="w-4 h-4" />}>
+                إضافة مادة جديدة
+              </Button>
+            </Link>
+          )}
         </>
       }
     >
@@ -246,31 +270,33 @@ export const TeacherDashboardPage: React.FC = () => {
         </div>
 
         {/* Quick Management & Customization Navigation */}
-        <section className="space-y-3">
-          <h2 className="text-sm font-bold text-text-muted">أدوات الإدارة والتخصيص</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {quickNavItems.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="group bg-surface border border-border rounded-2xl p-4 hover:border-primary/40 hover:shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex flex-col justify-between gap-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.iconBgClass}`}>
-                    {item.icon}
+        {quickNavItems.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-sm font-bold text-text-muted">أدوات الإدارة والتخصيص</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              {quickNavItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="group bg-surface border border-border rounded-2xl p-4 hover:border-primary/40 hover:shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${item.iconBgClass}`}>
+                      {item.icon}
+                    </div>
+                    <ArrowLeft className="w-4 h-4 text-text-subtle group-hover:text-primary group-hover:-translate-x-0.5 transition-all rtl:rotate-0" />
                   </div>
-                  <ArrowLeft className="w-4 h-4 text-text-subtle group-hover:text-primary group-hover:-translate-x-0.5 transition-all rtl:rotate-0" />
-                </div>
-                <div>
-                  <p className="font-bold text-sm text-text-main group-hover:text-primary transition-colors">
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-text-muted mt-0.5 line-clamp-1">{item.subtitle}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
+                  <div>
+                    <p className="font-bold text-sm text-text-main group-hover:text-primary transition-colors">
+                      {item.title}
+                    </p>
+                    <p className="text-xs text-text-muted mt-0.5 line-clamp-1">{item.subtitle}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Subjects Section */}
         <div className="space-y-4">
@@ -296,11 +322,13 @@ export const TeacherDashboardPage: React.FC = () => {
               title="لم تقم بإضافة أي مادة دراسية بعد"
               description="أنشئ مادتك الأولى الآن، وأنشئ مجموعات للطلاب ونظّم الدروس والشروحات بسهولة."
               action={
-                <Link to={platformPath('/dashboard/teacher/subjects/new')}>
-                  <Button variant="primary" startIcon={<Plus className="w-4 h-4" />}>
-                    إضافة أول مادة الآن
-                  </Button>
-                </Link>
+                canManageContent ? (
+                  <Link to={platformPath('/dashboard/teacher/subjects/new')}>
+                    <Button variant="primary" startIcon={<Plus className="w-4 h-4" />}>
+                      إضافة أول مادة الآن
+                    </Button>
+                  </Link>
+                ) : undefined
               }
             />
           ) : (

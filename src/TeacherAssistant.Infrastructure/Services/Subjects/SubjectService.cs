@@ -32,15 +32,17 @@ public class SubjectService : ISubjectService
     public async Task<ServiceResult<IReadOnlyList<SubjectSummaryDto>>> GetMySubjectsAsync(
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!TryGetStaffReader(out var instructorId))
             return ServiceResult<IReadOnlyList<SubjectSummaryDto>>.Forbidden();
 
         if (!HasTenant)
             return NoTenant<IReadOnlyList<SubjectSummaryDto>>();
 
-        var subjects = await _context.Subjects
-            .AsNoTracking()
-            .Where(s => s.InstructorId == instructorId)
+        var query = _context.Subjects.AsNoTracking();
+        if (instructorId is not null)
+            query = query.Where(s => s.InstructorId == instructorId.Value);
+
+        var subjects = await query
             .OrderByDescending(s => s.CreatedAt)
             .Select(s => new SubjectSummaryDto
             {
@@ -64,15 +66,24 @@ public class SubjectService : ISubjectService
         CreateSubjectDto request,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!TryGetContentEditor(out var instructorId))
             return ServiceResult<SubjectSummaryDto>.Forbidden();
 
         if (!HasTenant)
             return NoTenant<SubjectSummaryDto>();
 
+        var ownerInstructorId = instructorId ?? await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Role == UserRole.Instructor)
+            .Select(u => u.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (ownerInstructorId == Guid.Empty)
+            return ServiceResult<SubjectSummaryDto>.Forbidden("No instructor found for this tenant.");
+
         var subject = new Subject
         {
-            InstructorId = instructorId,
+            InstructorId = ownerInstructorId,
             Title = request.Title.Trim(),
             Description = request.Description?.Trim() ?? string.Empty,
             GradeLevel = NormalizeOptional(request.GradeLevel),
@@ -93,7 +104,7 @@ public class SubjectService : ISubjectService
         UpdateSubjectDto request,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!TryGetContentEditor(out var instructorId))
             return ServiceResult<SubjectDetailDto>.Forbidden();
 
         if (!HasTenant)
@@ -107,7 +118,7 @@ public class SubjectService : ISubjectService
         if (subject is null)
             return ServiceResult<SubjectDetailDto>.NotFound("Subject not found.");
 
-        if (subject.InstructorId != instructorId)
+        if (instructorId is not null && subject.InstructorId != instructorId.Value)
             return ServiceResult<SubjectDetailDto>.Forbidden("You can only edit your own subjects.");
 
         subject.Title = request.Title.Trim();
@@ -128,7 +139,7 @@ public class SubjectService : ISubjectService
         Guid subjectId,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!TryGetContentEditor(out var instructorId))
             return ServiceResult<string>.Forbidden();
 
         if (!HasTenant)
@@ -140,7 +151,7 @@ public class SubjectService : ISubjectService
         if (subject is null)
             return ServiceResult<string>.NotFound("Subject not found.");
 
-        if (subject.InstructorId != instructorId)
+        if (instructorId is not null && subject.InstructorId != instructorId.Value)
             return ServiceResult<string>.Forbidden("You can only delete your own subjects.");
 
         // Lessons, groups, memberships, enrollments and quizzes are removed by cascade.
@@ -151,7 +162,7 @@ public class SubjectService : ISubjectService
     }
 
     // ---------------------------------------------------------------------
-    // Instructor: lessons
+    // Instructor / authorized assistant: lessons
     // ---------------------------------------------------------------------
 
     public async Task<ServiceResult<LessonDto>> AddLessonAsync(
@@ -159,7 +170,7 @@ public class SubjectService : ISubjectService
         CreateLessonDto request,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!TryGetContentEditor(out var instructorId))
             return ServiceResult<LessonDto>.Forbidden();
 
         if (!HasTenant)
@@ -171,7 +182,7 @@ public class SubjectService : ISubjectService
         if (subject is null)
             return ServiceResult<LessonDto>.NotFound("Subject not found.");
 
-        if (subject.InstructorId != instructorId)
+        if (instructorId is not null && subject.InstructorId != instructorId.Value)
             return ServiceResult<LessonDto>.Forbidden("You can only add lessons to your own subjects.");
 
         if (!UrlRules.IsHttpUrl(request.ContentUrl))
@@ -212,7 +223,7 @@ public class SubjectService : ISubjectService
         UpdateLessonDto request,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!TryGetContentEditor(out var instructorId))
             return ServiceResult<LessonDto>.Forbidden();
 
         if (!HasTenant)
@@ -225,7 +236,7 @@ public class SubjectService : ISubjectService
         if (lesson is null)
             return ServiceResult<LessonDto>.NotFound("Lesson not found.");
 
-        if (lesson.Subject is null || lesson.Subject.InstructorId != instructorId)
+        if (lesson.Subject is null || (instructorId is not null && lesson.Subject.InstructorId != instructorId.Value))
             return ServiceResult<LessonDto>.Forbidden("You can only edit lessons of your own subjects.");
 
         if (!UrlRules.IsHttpUrl(request.ContentUrl))
@@ -256,7 +267,7 @@ public class SubjectService : ISubjectService
         Guid lessonId,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!TryGetContentEditor(out var instructorId))
             return ServiceResult<string>.Forbidden();
 
         if (!HasTenant)
@@ -269,7 +280,7 @@ public class SubjectService : ISubjectService
         if (lesson is null)
             return ServiceResult<string>.NotFound("Lesson not found.");
 
-        if (lesson.Subject is null || lesson.Subject.InstructorId != instructorId)
+        if (lesson.Subject is null || (instructorId is not null && lesson.Subject.InstructorId != instructorId.Value))
             return ServiceResult<string>.Forbidden("You can only delete lessons of your own subjects.");
 
         _context.Lessons.Remove(lesson);
@@ -283,7 +294,7 @@ public class SubjectService : ISubjectService
         ReorderLessonsDto request,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!TryGetContentEditor(out var instructorId))
             return ServiceResult<IReadOnlyList<LessonSummaryDto>>.Forbidden();
 
         if (!HasTenant)
@@ -295,7 +306,7 @@ public class SubjectService : ISubjectService
         if (subject is null)
             return ServiceResult<IReadOnlyList<LessonSummaryDto>>.NotFound("Subject not found.");
 
-        if (subject.InstructorId != instructorId)
+        if (instructorId is not null && subject.InstructorId != instructorId.Value)
             return ServiceResult<IReadOnlyList<LessonSummaryDto>>.Forbidden(
                 "You can only reorder lessons of your own subjects.");
 
@@ -437,7 +448,7 @@ public class SubjectService : ISubjectService
             return ServiceResult<SubjectDetailDto>.NotFound("Subject not found.");
 
         var userId = _currentUserService.UserId;
-        var isOwner = userId is { } owner && subject.InstructorId == owner;
+        var isOwner = (userId is { } owner && subject.InstructorId == owner) || IsAuthorizedStaffInTenant();
 
         if (!isOwner && !subject.IsPublished)
             return ServiceResult<SubjectDetailDto>.NotFound("Subject not found.");
@@ -527,7 +538,10 @@ public class SubjectService : ISubjectService
         if (lesson is null)
             return ServiceResult<LessonDto>.NotFound("Lesson not found.");
 
-        var isOwner = lesson.Subject is not null && lesson.Subject.InstructorId == userId;
+        var isOwner = (lesson.Subject is not null && lesson.Subject.InstructorId == userId)
+            || (IsAuthorizedStaffInTenant()
+                && (_currentUserService.HasPermission(AssistantPermissions.ManageContent)
+                    || _currentUserService.HasPermission(AssistantPermissions.ManageAssessments)));
 
         if (!isOwner)
         {
@@ -652,6 +666,38 @@ public class SubjectService : ISubjectService
         instructorId = _currentUserService.UserId ?? Guid.Empty;
         return instructorId != Guid.Empty
             && string.Equals(_currentUserService.Role, nameof(UserRole.Instructor), StringComparison.Ordinal);
+    }
+
+    private bool IsAuthorizedStaffInTenant()
+        => _currentUserService.UserId is not null
+        && _currentUserService.UserId != Guid.Empty
+        && _currentUserService.TenantId == _tenantService.TenantId
+        && string.Equals(_currentUserService.Role, nameof(UserRole.Assistant), StringComparison.Ordinal)
+        && _currentUserService.Permissions != AssistantPermissions.None;
+
+    private bool TryGetStaffReader(out Guid? instructorId)
+    {
+        if (TryGetInstructorId(out var id))
+        {
+            instructorId = id;
+            return true;
+        }
+
+        instructorId = null;
+        return IsAuthorizedStaffInTenant();
+    }
+
+    private bool TryGetContentEditor(out Guid? instructorId)
+    {
+        if (TryGetInstructorId(out var id))
+        {
+            instructorId = id;
+            return true;
+        }
+
+        instructorId = null;
+        return IsAuthorizedStaffInTenant()
+            && _currentUserService.HasPermission(AssistantPermissions.ManageContent);
     }
 
     private static ServiceResult<T> NoTenant<T>()
