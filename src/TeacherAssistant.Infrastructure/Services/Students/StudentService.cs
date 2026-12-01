@@ -51,7 +51,9 @@ public class StudentService : IStudentService
         }
 
         var students = await query
-            .OrderByDescending(u => u.CreatedAt)
+            .OrderByDescending(u => u.PasswordResetRequestedAt != null)
+            .ThenByDescending(u => u.PasswordResetRequestedAt)
+            .ThenByDescending(u => u.CreatedAt)
             .Select(u => new
             {
                 u.Id,
@@ -61,6 +63,7 @@ public class StudentService : IStudentService
                 u.ParentPhoneNumber,
                 u.DateOfBirth,
                 u.Gender,
+                u.PasswordResetRequestedAt,
                 u.CreatedAt
             })
             .ToListAsync(cancellationToken);
@@ -135,6 +138,7 @@ public class StudentService : IStudentService
                 TotalQuizzesCount = availableQuizzesCount,
                 AverageScorePercentage = averagePct,
                 LastSubmissionAt = studentSubs.Count > 0 ? studentSubs.Max(s => s.SubmittedAt) : null,
+                PasswordResetRequestedAt = student.PasswordResetRequestedAt,
                 CreatedAt = student.CreatedAt
             };
         }).ToList();
@@ -301,6 +305,7 @@ public class StudentService : IStudentService
             return ServiceResult<string>.NotFound("Student not found in this tenant.");
 
         student.PasswordHash = _passwordHasher.HashPassword(student, request.NewPassword);
+        student.PasswordResetRequestedAt = null;
         student.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync(cancellationToken);

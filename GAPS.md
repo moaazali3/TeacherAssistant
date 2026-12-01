@@ -19,6 +19,8 @@ Updated against the current as-built solution (`TeacherAssistantLms.slnx`: ASP.N
 | 9 | **Local Image Media Uploads (`/storage`)** | `MediaController.UploadImage` enforces 5 MB limit, extension/MIME checks, tenant-scoped `/storage/{tenant}/{folder}` persistence, and `InstructorOrAssistant` RBAC. | `MediaUploadTests.cs` |
 | 10 | **Assistant RBAC & 360° Student Tracking** | `Assistant` role with 4-bit `AssistantPermissions` flags, cross-group student search, progress inspection, and password reset. | `AssistantsAndStudentTrackingTests.cs` |
 | 11 | **Fail-Fast JWT Configuration & Demo Accounts** | Startup throws if `JwtSettings:Secret` is missing/short; tenant-aware demo seeders (`DatabaseSeeder`, `RichDemoDataSeeder`) never run in Production. | `DatabaseSeederTests.cs` |
+| 12 | **Platform Admin Panel** | `AdminController` (`GET /api/v1/admin/overview`, `PUT /api/v1/admin/tenants/{id}/status`) and `/dashboard/admin` UI for cross-tenant metrics & suspending/activating tenants. | `AdminAndProfilePasswordResetTests.cs` |
+| 13 | **Profile, Change Password & Teacher-Handled Reset Requests** | `GET`/`PUT /api/v1/auth/me`, `POST /api/v1/auth/change-password`, `POST /api/v1/auth/request-password-reset`, `ProfilePage.tsx`, and pending reset notifications in `StudentsTrackingPage`. | `AdminAndProfilePasswordResetTests.cs` |
 
 ---
 
@@ -26,7 +28,5 @@ Updated against the current as-built solution (`TeacherAssistantLms.slnx`: ASP.N
 
 | Rank | Item | What Is Still Missing / Future Work | Effort | Relevant Files |
 |---|---|---|---|---|
-| 1 | **Platform Admin Panel** | `UserRole.Admin` and `AdminOnly` policy exist, but there are no Admin UI pages or endpoints to list tenants or toggle `Tenant.IsActive`. | **M/L** | `AdminController.cs` (new), `src/src/routes/index.tsx` |
-| 2 | **Student Profile & Self-Service Password Reset** | Instructors can reset student passwords, but students/teachers do not yet have a self-service Change Password / Forgot Password flow or profile edit page. | **M** | `AuthController.cs`, `StudentsController.cs`, `src/src/features/**` |
-| 3 | **Live Payment Gateway & OpenAI Adapters** | Lecture checkout uses mock Egyptian gateway confirmations (`confirm-mock`), while legacy `PaymentsController.Checkout`/`HandleWebhook` and `OpenAiAssessmentService.GenerateQuizFromPdfAsync` are stub adapters awaiting live provider keys/signatures. | **L** | `PaymentService.cs`, `OpenAiAssessmentService.cs`, `appsettings.json` |
-| 4 | **Attendance, Announcements & Lesson Q&A** | Optional future extensions for hybrid center attendance tracking, broadcast group announcements, and lesson-level student questions. | **L** | Future domain entities & migrations |
+| 1 | **Live Payment Gateway & OpenAI Adapters** | Lecture checkout uses mock Egyptian gateway confirmations (`confirm-mock`), while legacy `PaymentsController.Checkout`/`HandleWebhook` and `OpenAiAssessmentService.GenerateQuizFromPdfAsync` are stub adapters awaiting live provider keys/signatures. | **L** | `PaymentService.cs`, `OpenAiAssessmentService.cs`, `appsettings.json` |
+| 2 | **Attendance, Announcements & Lesson Q&A** | Optional future extensions for hybrid center attendance tracking, broadcast group announcements, and lesson-level student questions. | **L** | Future domain entities & migrations |

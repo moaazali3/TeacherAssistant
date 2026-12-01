@@ -46,20 +46,28 @@ export const TeacherLoginPage: React.FC = () => {
       setIsSubmitting(true);
       const auth = await login(data);
 
+      const isAdmin = auth.role === 'Admin' || auth.role === 3;
       const isAssistant = auth.role === 'Assistant' || auth.role === 4;
-      const isInstructorOrAdmin =
-        auth.role === 'Instructor' || auth.role === 1 || auth.role === 'Admin' || auth.role === 3;
-      if (!isInstructorOrAdmin && !isAssistant) {
+      const isInstructor = auth.role === 'Instructor' || auth.role === 1;
+      if (!isAdmin && !isInstructor && !isAssistant) {
         toastError('هذا الحساب ليس حساب معلم أو مساعد مصرح له بإدارة المنصة.');
         return;
       }
 
-      success(isAssistant ? `أهلاً بك يا ${auth.name}!` : `أهلاً بك يا أستاذ ${auth.name}!`);
+      success(
+        isAdmin
+          ? `أهلاً بك يا ${auth.name} (إدارة المنصة)!`
+          : isAssistant
+            ? `أهلاً بك يا ${auth.name}!`
+            : `أهلاً بك يا أستاذ ${auth.name}!`
+      );
 
       const from = (location.state as { from?: { pathname: string } })?.from?.pathname;
-      const defaultTarget = isAssistant
-        ? platformPath('/dashboard/teacher/students')
-        : platformPath('/dashboard/teacher');
+      const defaultTarget = isAdmin
+        ? platformPath('/dashboard/admin')
+        : isAssistant
+          ? platformPath('/dashboard/teacher/students')
+          : platformPath('/dashboard/teacher');
       const target = from || defaultTarget;
       navigate(target, { replace: true });
     } catch (err: unknown) {

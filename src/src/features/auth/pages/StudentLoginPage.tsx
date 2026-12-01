@@ -13,9 +13,11 @@ import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { getApiErrorMessage, applyServerValidationErrors, useRateLimitCooldown } from '@/lib/api';
 import { DemoAccountsBox } from '@/components/ui/DemoAccountsBox';
+import { Modal } from '@/components/ui/Modal';
 import { getStudentDemoAccounts } from '@/lib/demoAccounts';
 import { groupsApi } from '@/features/groups/api';
-import { Mail, Lock, LogIn, Clock } from 'lucide-react';
+import { authApi } from '../api';
+import { Mail, Lock, LogIn, Clock, KeyRound, Send, CheckCircle2 } from 'lucide-react';
 
 export const StudentLoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -24,6 +26,10 @@ export const StudentLoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [isRequestingReset, setIsRequestingReset] = useState(false);
+  const [resetDoneMsg, setResetDoneMsg] = useState<string | null>(null);
   const { isCoolingDown, countdown, startCooldown } = useRateLimitCooldown(30);
   const studentDemoAccounts = getStudentDemoAccounts(tenant?.subdomain);
 
@@ -130,6 +136,20 @@ export const StudentLoginPage: React.FC = () => {
                 error={errors.password?.message}
                 {...register('password')}
               />
+
+              <div className="flex justify-end -mt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setResetDoneMsg(null);
+                    setIsResetModalOpen(true);
+                  }}
+                  className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+                >
+                  <KeyRound className="w-3.5 h-3.5" />
+                  <span>نسيت كلمة المرور؟ اطلب إعادة تعيين من معلمك</span>
+                </button>
+              </div>
             </CardContent>
 
             <CardFooter className="pt-4 flex-col gap-3">
@@ -179,6 +199,86 @@ export const StudentLoginPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Request Password Reset from Teacher Modal */}
+      <Modal
+        isOpen={isResetModalOpen}
+        onClose={() => setIsResetModalOpen(false)}
+        size="sm"
+        title={
+          <div className="flex items-center gap-2">
+            <KeyRound className="w-5 h-5 text-primary" />
+            <span>طلب إعادة تعيين كلمة المرور</span>
+          </div>
+        }
+      >
+        {resetDoneMsg ? (
+          <div className="space-y-4 text-center py-2">
+            <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-6 h-6" />
+            </div>
+            <p className="text-sm font-medium text-text-main leading-relaxed">{resetDoneMsg}</p>
+            <Button
+              type="button"
+              variant="primary"
+              className="w-full"
+              onClick={() => setIsResetModalOpen(false)}
+            >
+              حسناً
+            </Button>
+          </div>
+        ) : (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!resetEmail.trim()) return;
+              try {
+                setIsRequestingReset(true);
+                const msg = await authApi.requestPasswordReset(resetEmail.trim());
+                setResetDoneMsg(msg);
+                success('تم إرسال طلب إعادة تعيين كلمة المرور إلى المعلم.');
+              } catch (err) {
+                toastError(getApiErrorMessage(err, 'تعذر إرسال الطلب'));
+              } finally {
+                setIsRequestingReset(false);
+              }
+            }}
+            className="space-y-4 text-start"
+          >
+            <p className="text-xs text-text-muted leading-relaxed">
+              أدخل بريدك الإلكتروني المسجّل وسيصل إشعار فوري للمعلم في لوحة المتابعة لإعادة تعيين كلمة المرور لك.
+            </p>
+            <Input
+              label="البريد الإلكتروني للطالب"
+              type="email"
+              required
+              value={resetEmail}
+              onChange={(e) => setResetEmail(e.target.value)}
+              placeholder="student@example.com"
+              startAdornment={<Mail className="w-4 h-4 text-text-subtle" />}
+            />
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsResetModalOpen(false)}
+                disabled={isRequestingReset}
+              >
+                إلغاء
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                isLoading={isRequestingReset}
+                disabled={isRequestingReset}
+                startIcon={<Send className="w-4 h-4" />}
+              >
+                إرسال الطلب للمعلم
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 };

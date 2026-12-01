@@ -5,6 +5,7 @@ using TeacherAssistant.Application.Common.Interfaces;
 using TeacherAssistant.Application.Interfaces;
 using TeacherAssistant.Infrastructure.Persistence;
 using TeacherAssistant.Infrastructure.Persistence.Repositories;
+using TeacherAssistant.Infrastructure.Services.Admin;
 using TeacherAssistant.Infrastructure.Services.AI;
 using TeacherAssistant.Infrastructure.Services.Assistants;
 using TeacherAssistant.Infrastructure.Services.Auth;
@@ -59,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<IGroupService, GroupService>();
         services.AddScoped<IAssistantService, AssistantService>();
         services.AddScoped<IStudentService, StudentService>();
+        services.AddScoped<IAdminService, AdminService>();
         services.AddScoped<IQuizService, QuizService>();
         services.AddScoped<IPaymentService, PaymentService>();
         services.AddScoped<IAIAssessmentService, OpenAiAssessmentService>();

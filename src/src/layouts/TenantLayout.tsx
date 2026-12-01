@@ -25,6 +25,7 @@ import {
   Menu,
   X,
   ExternalLink,
+  UserCircle2,
 } from 'lucide-react';
 
 export const TenantLayout: React.FC = () => {
@@ -187,6 +188,13 @@ export const TenantLayout: React.FC = () => {
                     </Link>
                   </DropdownItem>
 
+                  <DropdownItem asChild>
+                    <Link to={tenantPath('/profile')} className="w-full">
+                      <UserCircle2 className="w-4 h-4 text-primary" />
+                      <span>الملف الشخصي</span>
+                    </Link>
+                  </DropdownItem>
+
                   <DropdownItem onClick={() => setIsJoinGroupModalOpen(true)}>
                     <UserPlus className="w-4 h-4 text-primary" />
                     <span>الانضمام لجروب آخر</span>
@@ -307,6 +315,14 @@ export const TenantLayout: React.FC = () => {
                   >
                     <BookOpen className="w-4 h-4 text-primary" />
                     <span>موادي الدراسية</span>
+                  </Link>
+
+                  <Link
+                    to={tenantPath('/profile')}
+                    className="px-3 py-2 rounded-lg text-sm font-medium text-text-main hover:bg-surface-hover hover:text-primary transition-colors flex items-center gap-2"
+                  >
+                    <UserCircle2 className="w-4 h-4 text-primary" />
+                    <span>الملف الشخصي</span>
                   </Link>
 
                   <button

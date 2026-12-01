@@ -36,8 +36,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   const expectsStaff =
     requiredRole === 'Instructor' ||
     requiredRole === 'Assistant' ||
+    requiredRole === 'Admin' ||
     allowedRoles?.includes('Instructor') ||
-    allowedRoles?.includes('Assistant');
+    allowedRoles?.includes('Assistant') ||
+    allowedRoles?.includes('Admin');
 
   if (!isAuthenticated || !user) {
     const targetLogin = expectsStaff ? platformPath('/teacher/login') : tenantPath('/login');

@@ -52,4 +52,48 @@ public class AuthController : BaseApiController
         var response = await _authService.LoginAsync(request, cancellationToken);
         return response.Success ? Ok(response) : Unauthorized(response);
     }
+
+    /// <summary>Records a student password-reset request so the tenant instructor can reset it.</summary>
+    [HttpPost("request-password-reset")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult<ApiResponse<string>>> RequestPasswordReset(
+        [FromBody] RequestPasswordResetDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.RequestPasswordResetAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Allows an authenticated user to change their own password.</summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<string>>> ChangePassword(
+        [FromBody] ChangePasswordDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.ChangePasswordAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Returns the currently authenticated user's profile.</summary>
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<UserProfileDto>>> GetMe(
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.GetMyProfileAsync(cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Updates the currently authenticated user's profile.</summary>
+    [HttpPut("me")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<UserProfileDto>>> UpdateMe(
+        [FromBody] UpdateProfileDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.UpdateMyProfileAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
 }

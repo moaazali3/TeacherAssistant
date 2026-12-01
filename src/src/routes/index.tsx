@@ -59,6 +59,12 @@ const QuizTakePage = lazy(() =>
 const SubjectGroupsPage = lazy(() =>
   import('@/features/groups/pages/SubjectGroupsPage').then((m) => ({ default: m.SubjectGroupsPage }))
 );
+const AdminDashboardPage = lazy(() =>
+  import('@/features/admin/pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const ProfilePage = lazy(() =>
+  import('@/features/auth/pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
 
 // Lazy-loaded Pages — Tenant (Student View Only)
 const TenantHomePage = lazy(() =>
@@ -132,6 +138,14 @@ export const AppRoutes: React.FC = () => {
         element={
           <ProtectedRoute requiredRole="Student">
             <MySubjectsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
           </ProtectedRoute>
         }
       />
@@ -242,6 +256,22 @@ export const AppRoutes: React.FC = () => {
         element={
           <ProtectedRoute requiredRole="Instructor">
             <AssistantsPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="dashboard/admin"
+        element={
+          <ProtectedRoute requiredRole="Admin">
+            <AdminDashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="dashboard/profile"
+        element={
+          <ProtectedRoute>
+            <ProfilePage />
           </ProtectedRoute>
         }
       />

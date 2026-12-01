@@ -16,6 +16,7 @@ public class StudentSummaryDto
     public int TotalQuizzesCount { get; set; }
     public decimal? AverageScorePercentage { get; set; }
     public DateTime? LastSubmissionAt { get; set; }
+    public DateTime? PasswordResetRequestedAt { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

@@ -17,6 +17,7 @@ interface AuthContextValue {
   login: (dto: LoginRequestDto) => Promise<AuthResponseDto>;
   registerTeacher: (dto: RegisterTeacherRequestDto) => Promise<AuthResponseDto>;
   registerStudent: (dto: RegisterStudentRequestDto) => Promise<AuthResponseDto>;
+  updateUserName: (name: string) => void;
   logout: () => void;
 }
 
@@ -151,6 +152,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [handleAuthSuccess]
   );
 
+  const updateUserName = useCallback((name: string) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      const updated = { ...prev, name };
+      localStorage.setItem('auth_user', JSON.stringify(updated));
+      return updated;
+    });
+  }, []);
+
   const logout = useCallback(() => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('auth_user');
@@ -168,6 +178,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         registerTeacher,
         registerStudent,
+        updateUserName,
         logout,
       }}
     >

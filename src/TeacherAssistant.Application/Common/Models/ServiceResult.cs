@@ -24,6 +24,9 @@ public sealed class ServiceResult<T>
     public static ServiceResult<T> BadRequest(string message, List<string>? errors = null)
         => new(400, ApiResponse<T>.FailureResponse(message, errors));
 
+    public static ServiceResult<T> Unauthorized(string message = "Authentication is required.")
+        => new(401, ApiResponse<T>.FailureResponse(message));
+
     public static ServiceResult<T> Forbidden(string message = "You do not have permission to perform this action.")
         => new(403, ApiResponse<T>.FailureResponse(message));
 

@@ -630,6 +630,9 @@ namespace TeacherAssistant.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("PasswordResetRequestedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("Permissions")
                         .HasColumnType("int");
 

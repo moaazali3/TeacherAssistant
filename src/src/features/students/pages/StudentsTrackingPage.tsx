@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { PageLayout } from '@/components/ui/PageLayout';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Card, CardContent } from '@/components/ui/Card';
@@ -6,11 +6,15 @@ import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SkeletonRow } from '@/components/ui/Skeleton';
+import { useToast } from '@/components/ui/Toast';
 import { platformPath } from '@/lib/tenant';
 import { getApiErrorMessage } from '@/lib/api';
 import { studentsApi } from '../api';
 import { StudentSummaryDto, buildParentWhatsAppUrl } from '../types';
 import { StudentProgressModal } from '../components/StudentProgressModal';
+import { ResetPasswordModal } from '@/features/groups/components/ResetPasswordModal';
+import { groupsApi } from '@/features/groups/api';
+import { GroupMemberDto } from '@/features/groups/types';
 import {
   Users,
   Search,
@@ -20,16 +24,21 @@ import {
   Eye,
   Award,
   CheckCircle2,
+  KeyRound,
+  AlertTriangle,
 } from 'lucide-react';
 
 export const StudentsTrackingPage: React.FC = () => {
+  const { success } = useToast();
   const [students, setStudents] = useState<StudentSummaryDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showOnlyResets, setShowOnlyResets] = useState(false);
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const [studentForReset, setStudentForReset] = useState<GroupMemberDto | null>(null);
 
-  const fetchStudents = async () => {
+  const fetchStudents = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
@@ -40,13 +49,16 @@ export const StudentsTrackingPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void fetchStudents();
-  }, []);
+  }, [fetchStudents]);
+
+  const pendingResetsCount = students.filter((s) => !!s.passwordResetRequestedAt).length;
 
   const filtered = students.filter((s) => {
+    if (showOnlyResets && !s.passwordResetRequestedAt) return false;
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -57,6 +69,16 @@ export const StudentsTrackingPage: React.FC = () => {
       s.groups.some((g) => g.toLowerCase().includes(q))
     );
   });
+
+  const handleConfirmResetPassword = async (studentId: string, newPassword: string) => {
+    await groupsApi.resetStudentPassword(studentId, { newPassword });
+    success('تمت إعادة تعيين كلمة مرور الطالب بنجاح وإزالة إشعار الطلب.');
+    setStudents((prev) =>
+      prev.map((s) =>
+        s.studentId === studentId ? { ...s, passwordResetRequestedAt: null } : s
+      )
+    );
+  };
 
   const activeQuizStudents = students.filter((s) => s.completedQuizzesCount > 0).length;
   const studentsWithAvg = students.filter(
@@ -139,6 +161,35 @@ export const StudentsTrackingPage: React.FC = () => {
           </Card>
         </div>
 
+        {/* Pending Password Reset Alert Banner */}
+        {pendingResetsCount > 0 && (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="text-sm font-bold text-amber-950">
+                  يوجد {pendingResetsCount} {pendingResetsCount === 1 ? 'طالب يطلب' : 'طلاب يطلبون'} إعادة تعيين كلمة المرور
+                </p>
+                <p className="text-xs text-amber-800 mt-0.5">
+                  تظهر الطلبات في أعلى القائمة — اضغط على «تعيين باسورد» بجانب اسم الطالب لتحديث كلمة مروره.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant={showOnlyResets ? 'primary' : 'outline'}
+              size="sm"
+              onClick={() => setShowOnlyResets((prev) => !prev)}
+              startIcon={<KeyRound className="w-4 h-4" />}
+              className="shrink-0"
+            >
+              {showOnlyResets ? 'عرض كل الطلاب' : `عرض الطلبات فقط (${pendingResetsCount})`}
+            </Button>
+          </div>
+        )}
+
         {/* Search */}
         <div className="relative">
           <input
@@ -192,7 +243,15 @@ export const StudentsTrackingPage: React.FC = () => {
                               {student.name.charAt(0)}
                             </div>
                             <div>
-                              <p className="font-bold text-text-main">{student.name}</p>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <p className="font-bold text-text-main">{student.name}</p>
+                                {student.passwordResetRequestedAt && (
+                                  <Badge variant="warning" size="sm" className="gap-1">
+                                    <KeyRound className="w-3 h-3" />
+                                    <span>طلب إعادة تعيين</span>
+                                  </Badge>
+                                )}
+                              </div>
                               <p className="text-xs font-mono text-text-muted">{student.email}</p>
                             </div>
                           </div>
@@ -246,7 +305,29 @@ export const StudentsTrackingPage: React.FC = () => {
                         </td>
 
                         <td className="py-3.5 px-4 text-end">
-                          <div className="flex items-center justify-end gap-2">
+                          <div className="flex items-center justify-end gap-2 flex-wrap">
+                            <Button
+                              type="button"
+                              variant={student.passwordResetRequestedAt ? 'primary' : 'ghost'}
+                              size="sm"
+                              onClick={() =>
+                                setStudentForReset({
+                                  studentId: student.studentId,
+                                  name: student.name,
+                                  email: student.email,
+                                  groupId: '',
+                                  groupName: student.groups[0] ?? '',
+                                  phoneNumber: student.phoneNumber ?? undefined,
+                                  parentPhoneNumber: student.parentPhoneNumber ?? undefined,
+                                  joinedAt: student.createdAt,
+                                })
+                              }
+                              startIcon={<KeyRound className="w-3.5 h-3.5" />}
+                              className="text-xs font-bold"
+                            >
+                              تعيين باسورد
+                            </Button>
+
                             <Button
                               type="button"
                               variant="outline"
@@ -288,6 +369,13 @@ export const StudentsTrackingPage: React.FC = () => {
         isOpen={!!selectedStudentId}
         onClose={() => setSelectedStudentId(null)}
         studentId={selectedStudentId}
+      />
+
+      <ResetPasswordModal
+        isOpen={!!studentForReset}
+        onClose={() => setStudentForReset(null)}
+        student={studentForReset}
+        onConfirmReset={handleConfirmResetPassword}
       />
     </PageLayout>
   );

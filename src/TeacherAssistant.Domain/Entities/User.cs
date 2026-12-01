@@ -14,6 +14,7 @@ public class User : BaseEntity, ITenantEntity
     public Gender? Gender { get; set; }
     public UserRole Role { get; set; } = UserRole.Student;
     public AssistantPermissions Permissions { get; set; } = AssistantPermissions.None;
+    public DateTime? PasswordResetRequestedAt { get; set; }
 
     // Null for platform-level Admin users; set for every tenant user.
     public Guid? TenantId { get; set; }

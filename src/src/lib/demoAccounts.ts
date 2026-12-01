@@ -40,6 +40,12 @@ export const TEACHER_DEMO_ACCOUNTS: DemoAccount[] = [
     password: 'Demo@12345',
     roleHint: 'أحياء وجيولوجيا',
   },
+  {
+    label: 'أدمن المنصة (Platform Admin)',
+    email: 'admin@platform.local',
+    password: 'Admin@12345',
+    roleHint: 'إدارة كل المنصات',
+  },
 ];
 
 export const STUDENT_DEMO_ACCOUNTS_BY_TENANT: Record<string, DemoAccount[]> = {

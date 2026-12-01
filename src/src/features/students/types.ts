@@ -13,6 +13,7 @@ export interface StudentSummaryDto {
   totalQuizzesCount: number;
   averageScorePercentage?: number | null;
   lastSubmissionAt?: string | null;
+  passwordResetRequestedAt?: string | null;
   createdAt: string;
 }
 

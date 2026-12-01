@@ -15,17 +15,20 @@ public class AuthService : IAuthService
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITenantService _tenantService;
+    private readonly ICurrentUserService _currentUserService;
 
     public AuthService(
         IApplicationDbContext context,
         IJwtTokenGenerator jwtTokenGenerator,
         IPasswordHasher passwordHasher,
-        ITenantService tenantService)
+        ITenantService tenantService,
+        ICurrentUserService currentUserService)
     {
         _context = context;
         _jwtTokenGenerator = jwtTokenGenerator;
         _passwordHasher = passwordHasher;
         _tenantService = tenantService;
+        _currentUserService = currentUserService;
     }
 
     public async Task<ApiResponse<AuthResponseDto>> RegisterTeacherAsync(
@@ -215,6 +218,134 @@ public class AuthService : IAuthService
             BuildAuthResponse(user, tenantSubdomain),
             "Login successful.");
     }
+
+    public async Task<ServiceResult<string>> RequestPasswordResetAsync(
+        RequestPasswordResetDto request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!_tenantService.HasTenant || _tenantService.TenantId is null)
+        {
+            return ServiceResult<string>.BadRequest("يرجى إرسال الطلب من داخل منصة المعلم.");
+        }
+
+        var email = NormalizeEmail(request.Email);
+        var student = await _context.Users
+            .FirstOrDefaultAsync(u => u.Email == email && u.Role == UserRole.Student, cancellationToken);
+
+        if (student is not null)
+        {
+            student.PasswordResetRequestedAt = DateTime.UtcNow;
+            student.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        return ServiceResult<string>.Ok(
+            email,
+            "إذا كان البريد مسجلاً، فقد تم إرسال طلب إعادة تعيين كلمة المرور إلى المعلم للمراجعة.");
+    }
+
+    public async Task<ServiceResult<string>> ChangePasswordAsync(
+        ChangePasswordDto request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.IsAuthenticated || _currentUserService.UserId is null)
+            return ServiceResult<string>.Unauthorized();
+
+        var user = await _context.Users
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.Id == _currentUserService.UserId.Value, cancellationToken);
+
+        if (user is null)
+            return ServiceResult<string>.NotFound("الحساب غير موجود.");
+
+        if (!_passwordHasher.VerifyPassword(user, user.PasswordHash, request.CurrentPassword))
+            return ServiceResult<string>.BadRequest("كلمة المرور الحالية غير صحيحة.");
+
+        user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
+        user.PasswordResetRequestedAt = null;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return ServiceResult<string>.Ok(user.Id.ToString(), "تم تغيير كلمة المرور بنجاح.");
+    }
+
+    public async Task<ServiceResult<UserProfileDto>> GetMyProfileAsync(
+        CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.IsAuthenticated || _currentUserService.UserId is null)
+            return ServiceResult<UserProfileDto>.Unauthorized();
+
+        var user = await _context.Users
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == _currentUserService.UserId.Value, cancellationToken);
+
+        if (user is null)
+            return ServiceResult<UserProfileDto>.NotFound("الحساب غير موجود.");
+
+        return ServiceResult<UserProfileDto>.Ok(MapProfile(user), "تم تحميل بيانات الملف الشخصي.");
+    }
+
+    public async Task<ServiceResult<UserProfileDto>> UpdateMyProfileAsync(
+        UpdateProfileDto request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.IsAuthenticated || _currentUserService.UserId is null)
+            return ServiceResult<UserProfileDto>.Unauthorized();
+
+        var user = await _context.Users
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.Id == _currentUserService.UserId.Value, cancellationToken);
+
+        if (user is null)
+            return ServiceResult<UserProfileDto>.NotFound("الحساب غير موجود.");
+
+        var phone = NullIfWhiteSpace(request.PhoneNumber);
+        var parentPhone = NullIfWhiteSpace(request.ParentPhoneNumber);
+
+        if (phone is not null && parentPhone is not null &&
+            string.Equals(phone, parentPhone, StringComparison.Ordinal))
+        {
+            return ServiceResult<UserProfileDto>.BadRequest("رقم هاتف ولي الأمر يجب أن يكون مختلفاً عن رقم الطالب.");
+        }
+
+        if (request.DateOfBirth is not null)
+        {
+            var minBirthDate = new DateOnly(1950, 1, 1);
+            var maxBirthDate = DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-6));
+            if (request.DateOfBirth < minBirthDate || request.DateOfBirth > maxBirthDate)
+            {
+                return ServiceResult<UserProfileDto>.BadRequest("تاريخ الميلاد غير صالح.");
+            }
+        }
+
+        user.Name = request.Name.Trim();
+        user.PhoneNumber = phone;
+        if (user.Role == UserRole.Student)
+        {
+            user.ParentPhoneNumber = parentPhone;
+        }
+        user.DateOfBirth = request.DateOfBirth;
+        user.Gender = request.Gender;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return ServiceResult<UserProfileDto>.Ok(MapProfile(user), "تم تحديث الملف الشخصي بنجاح.");
+    }
+
+    private static UserProfileDto MapProfile(User user) => new()
+    {
+        Id = user.Id,
+        Name = user.Name,
+        Email = user.Email,
+        Role = user.Role,
+        PhoneNumber = user.PhoneNumber,
+        ParentPhoneNumber = user.ParentPhoneNumber,
+        DateOfBirth = user.DateOfBirth,
+        Gender = user.Gender,
+        CreatedAt = user.CreatedAt
+    };
 
     private AuthResponseDto BuildAuthResponse(User user, string? tenantSubdomain)
     {

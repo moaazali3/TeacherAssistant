@@ -30,6 +30,8 @@ import {
   Sparkles,
   Users,
   UserCog,
+  Building2,
+  UserCircle2,
 } from 'lucide-react';
 
 export const PlatformLayout: React.FC = () => {
@@ -38,9 +40,10 @@ export const PlatformLayout: React.FC = () => {
   const [platformSlug, setPlatformSlug] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const isInstructor = isAuthenticated && (user?.role === 'Instructor' || user?.role === 'Admin');
+  const isAdmin = isAuthenticated && user?.role === 'Admin';
+  const isInstructor = isAuthenticated && user?.role === 'Instructor';
   const isAssistant = isAuthenticated && user?.role === 'Assistant';
-  const isTeacher = isInstructor || isAssistant;
+  const isTeacher = isAdmin || isInstructor || isAssistant;
   const canViewStudents = hasStaffPermission(user, ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS);
 
   const handleNavigateToTenant = (e: React.FormEvent) => {
@@ -94,6 +97,14 @@ export const PlatformLayout: React.FC = () => {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-text-muted">
             {isTeacher ? (
               <>
+                {isAdmin && (
+                  <Link
+                    to={platformPath('/dashboard/admin')}
+                    className="hover:text-primary transition-colors font-bold text-text-main"
+                  >
+                    إدارة المنصات
+                  </Link>
+                )}
                 {isInstructor && (
                   <>
                     <Link
@@ -110,7 +121,7 @@ export const PlatformLayout: React.FC = () => {
                     </Link>
                   </>
                 )}
-                {canViewStudents && (
+                {canViewStudents && !isAdmin && (
                   <Link
                     to={platformPath('/dashboard/teacher/students')}
                     className="hover:text-primary transition-colors font-semibold text-text-main"
@@ -189,7 +200,7 @@ export const PlatformLayout: React.FC = () => {
                         </span>
                       </div>
                       <Badge variant="primary" size="sm">
-                        {isAssistant ? 'مساعد' : 'معلم'}
+                        {isAdmin ? 'أدمن' : isAssistant ? 'مساعد' : 'معلم'}
                       </Badge>
                       <ChevronDown className="w-4 h-4 text-text-muted" />
                     </button>
@@ -202,6 +213,15 @@ export const PlatformLayout: React.FC = () => {
                     </DropdownLabel>
 
                     <DropdownSeparator />
+
+                    {isAdmin && (
+                      <DropdownItem asChild>
+                        <Link to={platformPath('/dashboard/admin')} className="w-full">
+                          <Building2 className="w-4 h-4 text-primary" />
+                          <span>لوحة إدارة المنصات</span>
+                        </Link>
+                      </DropdownItem>
+                    )}
 
                     {isInstructor && (
                       <>
@@ -221,7 +241,7 @@ export const PlatformLayout: React.FC = () => {
                       </>
                     )}
 
-                    {canViewStudents && (
+                    {canViewStudents && !isAdmin && (
                       <DropdownItem asChild>
                         <Link to={platformPath('/dashboard/teacher/students')} className="w-full">
                           <Users className="w-4 h-4 text-primary" />
@@ -254,6 +274,13 @@ export const PlatformLayout: React.FC = () => {
                         </DropdownItem>
                       </>
                     )}
+
+                    <DropdownItem asChild>
+                      <Link to={platformPath('/dashboard/profile')} className="w-full">
+                        <UserCircle2 className="w-4 h-4 text-primary" />
+                        <span>الملف الشخصي وتغيير الباسورد</span>
+                      </Link>
+                    </DropdownItem>
 
                     {studentPlatformUrl && (
                       <DropdownItem asChild>
@@ -331,10 +358,20 @@ export const PlatformLayout: React.FC = () => {
                     <p className="text-sm font-bold text-text-main">{user?.name}</p>
                     <p className="text-xs text-text-muted">{user?.email}</p>
                   </div>
-                  <Badge variant="primary" size="sm">{isAssistant ? 'مساعد' : 'معلم'}</Badge>
+                  <Badge variant="primary" size="sm">{isAdmin ? 'أدمن' : isAssistant ? 'مساعد' : 'معلم'}</Badge>
                 </div>
 
                 <div className="flex flex-col space-y-1">
+                  {isAdmin && (
+                    <Link
+                      to={platformPath('/dashboard/admin')}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="px-3 py-2 rounded-lg font-bold text-text-main hover:bg-surface-hover hover:text-primary flex items-center gap-2"
+                    >
+                      <Building2 className="w-4 h-4 text-primary" />
+                      <span>إدارة المنصات</span>
+                    </Link>
+                  )}
                   {isInstructor && (
                     <>
                       <Link
@@ -355,7 +392,7 @@ export const PlatformLayout: React.FC = () => {
                       </Link>
                     </>
                   )}
-                  {canViewStudents && (
+                  {canViewStudents && !isAdmin && (
                     <Link
                       to={platformPath('/dashboard/teacher/students')}
                       onClick={() => setIsMobileMenuOpen(false)}
@@ -393,6 +430,14 @@ export const PlatformLayout: React.FC = () => {
                       </Link>
                     </>
                   )}
+                  <Link
+                    to={platformPath('/dashboard/profile')}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="px-3 py-2 rounded-lg font-medium text-text-main hover:bg-surface-hover hover:text-primary flex items-center gap-2"
+                  >
+                    <UserCircle2 className="w-4 h-4 text-primary" />
+                    <span>الملف الشخصي</span>
+                  </Link>
                   {studentPlatformUrl && (
                     <a
                       href={studentPlatformUrl}
