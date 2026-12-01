@@ -378,13 +378,14 @@ public class RichDemoDataSeeder
         // Lessons
         const string samplePdfUrl = "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf";
         int sortOrder = 1;
-        Lesson? firstLesson = null;
+        var subjectLessons = new List<Lesson>();
         foreach (var ls in spec.Lessons)
         {
             var moduleTitle = sortOrder <= 2
                 ? "الباب الأول: الشرح والتأسيس"
                 : "الباب الثاني: التطبيقات وحل المسائل";
             var attachmentUrl = ls.ContentType == ContentType.Video ? samplePdfUrl : null;
+            var targetPrice = ResolveDemoLessonPrice(spec.Lessons.Length, sortOrder);
 
             var existingLesson = await _context.Lessons
                 .FirstOrDefaultAsync(l => l.SubjectId == subject.Id && l.Title == ls.Title, ct);
@@ -400,6 +401,7 @@ public class RichDemoDataSeeder
                     SortOrder     = sortOrder,
                     ModuleTitle   = moduleTitle,
                     AttachmentUrl = attachmentUrl,
+                    Price         = targetPrice,
                     IsPublished   = true,
                     TenantId      = tenant.Id,
                     SubjectId     = subject.Id,
@@ -412,24 +414,40 @@ public class RichDemoDataSeeder
                     existingLesson.ModuleTitle = moduleTitle;
                 if (string.IsNullOrWhiteSpace(existingLesson.AttachmentUrl) && attachmentUrl is not null)
                     existingLesson.AttachmentUrl = attachmentUrl;
+                if (targetPrice > 0m && existingLesson.Price == 0m)
+                    existingLesson.Price = targetPrice;
             }
 
-            firstLesson ??= existingLesson;
+            subjectLessons.Add(existingLesson);
             sortOrder++;
         }
         await _context.SaveChangesAsync(ct);
 
-        if (spec.IsPublished && firstLesson is not null)
+        if (spec.IsPublished && subjectLessons.Count > 0)
         {
-            await SeedSubjectAssessmentsAsync(tenant.Id, subject, firstLesson, ct);
+            await SeedSubjectAssessmentsAsync(tenant.Id, tenant.Subdomain, subject, subjectLessons, ct);
             await _context.SaveChangesAsync(ct);
         }
     }
 
+    private static decimal ResolveDemoLessonPrice(int lessonCount, int sortOrder)
+    {
+        if (lessonCount >= 4)
+        {
+            if (sortOrder == 3) return 45m;
+            if (sortOrder == 4) return 65m;
+            return 0m;
+        }
+        if (lessonCount == 3 && sortOrder == 3) return 50m;
+        if (lessonCount == 2 && sortOrder == 2) return 40m;
+        return 0m;
+    }
+
     private async Task SeedSubjectAssessmentsAsync(
         Guid tenantId,
+        string subdomain,
         Subject subject,
-        Lesson firstLesson,
+        IReadOnlyList<Lesson> lessons,
         CancellationToken ct)
     {
         var jsonOptions = new System.Text.Json.JsonSerializerOptions
@@ -437,81 +455,163 @@ public class RichDemoDataSeeder
             PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
         };
 
-        var hwTitle = $"واجب المحاضرة الأولى — {subject.Title}";
-        if (!await _context.Quizzes.AnyAsync(q => q.SubjectId == subject.Id && q.Title == hwTitle, ct))
-        {
-            var hwQuestions = new[]
-            {
-                new
-                {
-                    id = "rich-hw-q1",
-                    prompt = $"اختبر فهمك للمفاهيم الأساسية التي تم شرحها في «{firstLesson.Title}»:",
-                    options = new[] { "تطبيق القواعد الأساسية بالخطوات المنظمة", "تجاهل المعطيات في المسألة", "حفظ الناتج النهائي بدون فهم", "عدم التحقق من وحدات القياس" },
-                    correctOptionIndex = 0,
-                    points = 5m
-                },
-                new
-                {
-                    id = "rich-hw-q2",
-                    prompt = "أفضل طريقة لمذاكرة هذه المحاضرة قبل حل الواجب الكامل هي:",
-                    options = new[] { "مشاهدة الشرح مع تدوين الملاحظات ومراجعة الملزمة", "الانتقال للامتحان دون حل تدريبات", "تأجيل الحل لنهاية العام", "الاعتماد على الملخص السطحي فقط" },
-                    correctOptionIndex = 0,
-                    points = 5m
-                }
-            };
+        var firstLesson = lessons[0];
 
-            _context.Quizzes.Add(new Quiz
+        await EnsureQuizAsync(
+            tenantId, subject.Id, firstLesson.Id,
+            title: $"واجب المحاضرة الأولى — {subject.Title}",
+            type: AssessmentType.Homework,
+            durationMinutes: null,
+            passingScorePercent: 50,
+            dueAt: null,
+            questions: new[]
             {
-                TenantId = tenantId,
-                SubjectId = subject.Id,
-                LessonId = firstLesson.Id,
-                Title = hwTitle,
-                Type = AssessmentType.Homework,
-                PassingScorePercent = 50,
-                IsPublished = true,
-                QuestionsData = System.Text.Json.JsonSerializer.Serialize(hwQuestions, jsonOptions),
-                TotalScore = 10m
-            });
+                new RichMcqQuestion(
+                    "rich-hw-q1",
+                    $"اختبر فهمك للمفاهيم الأساسية التي تم شرحها في «{firstLesson.Title}»:",
+                    ["تطبيق القواعد الأساسية بالخطوات المنظمة", "تجاهل المعطيات في المسألة", "حفظ الناتج النهائي بدون فهم", "عدم التحقق من وحدات القياس"],
+                    0, 5m),
+                new RichMcqQuestion(
+                    "rich-hw-q2",
+                    "أفضل طريقة لمذاكرة هذه المحاضرة قبل حل الواجب الكامل هي:",
+                    ["مشاهدة الشرح مع تدوين الملاحظات ومراجعة الملزمة", "الانتقال للامتحان دون حل تدريبات", "تأجيل الحل لنهاية العام", "الاعتماد على الملخص السطحي فقط"],
+                    0, 5m)
+            },
+            jsonOptions, ct);
+
+        await EnsureQuizAsync(
+            tenantId, subject.Id, firstLesson.Id,
+            title: $"امتحان تقييمي على الباب الأول — {subject.Title}",
+            type: AssessmentType.Exam,
+            durationMinutes: 15,
+            passingScorePercent: 60,
+            dueAt: null,
+            questions: new[]
+            {
+                new RichMcqQuestion(
+                    "rich-ex-q1",
+                    $"سؤال تطبيقي (1) في مادة {subject.Title}: ما الخطوة الأولى الصحيحة لحل مسائل المستويات العليا؟",
+                    ["تحليل المعطيات وتحديد القانون المناسب", "التخمين العشوائي بين الاختيارات", "إهمال شروط المسألة", "تبديل الوحدات بشكل خاطئ"],
+                    0, 5m),
+                new RichMcqQuestion(
+                    "rich-ex-q2",
+                    $"سؤال تطبيقي (2) على درس «{firstLesson.Title}»: التحقق من صحة الناتج يعتمد على:",
+                    ["مراجعة خطوات الحل والتأكد من منطقية النتيجة", "تغيير المطلوب في السؤال", "حذف خطوة التعويض", "اختيار أطول رقم فقط"],
+                    0, 5m)
+            },
+            jsonOptions, ct);
+
+        if (lessons.Count >= 2)
+        {
+            await EnsureQuizAsync(
+                tenantId, subject.Id, lessons[1].Id,
+                title: $"واجب تطبيقي: {lessons[1].Title}",
+                type: AssessmentType.Homework,
+                durationMinutes: null,
+                passingScorePercent: 50,
+                dueAt: DateTime.UtcNow.AddDays(7),
+                questions: BuildDomainQuestions(subdomain, 2, lessons[1].Title),
+                jsonOptions, ct);
         }
 
-        var examTitle = $"امتحان تقييمي على الباب الأول — {subject.Title}";
-        if (!await _context.Quizzes.AnyAsync(q => q.SubjectId == subject.Id && q.Title == examTitle, ct))
+        if (lessons.Count >= 3)
         {
-            var examQuestions = new[]
-            {
-                new
-                {
-                    id = "rich-ex-q1",
-                    prompt = $"سؤال تطبيقي (1) في مادة {subject.Title}: ما الخطوة الأولى الصحيحة لحل مسائل المستويات العليا؟",
-                    options = new[] { "تحليل المعطيات وتحديد القانون المناسب", "التخمين العشوائي بين الاختيارات", "إهمال شروط المسألة", "تبديل الوحدات بشكل خاطئ" },
-                    correctOptionIndex = 0,
-                    points = 5m
-                },
-                new
-                {
-                    id = "rich-ex-q2",
-                    prompt = $"سؤال تطبيقي (2) على درس «{firstLesson.Title}»: التحقق من صحة الناتج يعتمد على:",
-                    options = new[] { "مراجعة خطوات الحل والتأكد من منطقية النتيجة", "تغيير المطلوب في السؤال", "حذف خطوة التعويض", "اختيار أطول رقم فقط" },
-                    correctOptionIndex = 0,
-                    points = 5m
-                }
-            };
+            await EnsureQuizAsync(
+                tenantId, subject.Id, lessons[2].Id,
+                title: $"كويز سريع: {lessons[2].Title}",
+                type: AssessmentType.Exam,
+                durationMinutes: 10,
+                passingScorePercent: 60,
+                dueAt: null,
+                questions: BuildDomainQuestions(subdomain, 3, lessons[2].Title),
+                jsonOptions, ct);
+        }
 
-            _context.Quizzes.Add(new Quiz
-            {
-                TenantId = tenantId,
-                SubjectId = subject.Id,
-                LessonId = firstLesson.Id,
-                Title = examTitle,
-                Type = AssessmentType.Exam,
-                DurationMinutes = 15,
-                PassingScorePercent = 60,
-                IsPublished = true,
-                QuestionsData = System.Text.Json.JsonSerializer.Serialize(examQuestions, jsonOptions),
-                TotalScore = 10m
-            });
+        if (lessons.Count >= 4)
+        {
+            await EnsureQuizAsync(
+                tenantId, subject.Id, lessons[3].Id,
+                title: $"تدريبات متقدمة: {lessons[3].Title}",
+                type: AssessmentType.Homework,
+                durationMinutes: null,
+                passingScorePercent: 50,
+                dueAt: null,
+                questions: BuildDomainQuestions(subdomain, 4, lessons[3].Title),
+                jsonOptions, ct);
         }
     }
+
+    private async Task EnsureQuizAsync(
+        Guid tenantId,
+        Guid subjectId,
+        Guid lessonId,
+        string title,
+        AssessmentType type,
+        int? durationMinutes,
+        int passingScorePercent,
+        DateTime? dueAt,
+        RichMcqQuestion[] questions,
+        System.Text.Json.JsonSerializerOptions jsonOptions,
+        CancellationToken ct)
+    {
+        if (await _context.Quizzes.AnyAsync(q => q.SubjectId == subjectId && q.Title == title, ct))
+            return;
+
+        _context.Quizzes.Add(new Quiz
+        {
+            TenantId = tenantId,
+            SubjectId = subjectId,
+            LessonId = lessonId,
+            Title = title,
+            Type = type,
+            Placement = AssessmentPlacement.AfterLesson,
+            DurationMinutes = durationMinutes,
+            PassingScorePercent = passingScorePercent,
+            DueAt = dueAt,
+            IsPublished = true,
+            QuestionsData = System.Text.Json.JsonSerializer.Serialize(questions, jsonOptions),
+            TotalScore = questions.Sum(q => q.Points)
+        });
+    }
+
+    private static RichMcqQuestion[] BuildDomainQuestions(string subdomain, int lessonIndex, string lessonTitle)
+    {
+        var prefix = $"{subdomain}-l{lessonIndex}";
+        return subdomain switch
+        {
+            "maths" =>
+            [
+                new($"{prefix}-q1", $"في درس «{lessonTitle}»، ما القاعدة الأساسية عند حل المسائل المركبة؟", ["تحديد المعطيات والرموز قبل البدء في الحساب", "التعويض العشوائي بدون تبسيط", "إهمال الإشارات السالبة", "تجاهل شروط المجال"], 0, 5m),
+                new($"{prefix}-q2", "عند اشتقاق حاصل ضرب دالتين نستخدم قاعدة:", ["مشتقة الأولى × الثانية + الأولى × مشتقة الثانية", "مشتقة الأولى × مشتقة الثانية فقط", "جمع الدالتين مباشرة", "طرح المشتقتين"], 0, 5m),
+                new($"{prefix}-q3", "للتحقق من صحة قيمة النهاية أو التكامل يفضل:", ["مراجعة الخطوات الجبرية والتأكد من التعويض العددي", "تغيير معاملات المسألة", "حذف الثوابت العشوائية", "إهمال الوحدات"], 0, 5m)
+            ],
+            "physics" =>
+            [
+                new($"{prefix}-q1", $"في درس «{lessonTitle}»، قبل تطبيق القانون الفيزيائي يجب التأكد من:", ["تحويل جميع الكميات لوحدات النظام الدولي (SI)", "جمع الكميات بوحدات مختلفة", "تجاهل اتجاه المتجهات", "استخدام قيم تقريبية خاطئة"], 0, 5m),
+                new($"{prefix}-q2", "وحدة قياس شدة التيار الكهربي في النظام الدولي هي:", ["الفولت", "الأمبير", "الأوم", "الوات"], 1, 5m),
+                new($"{prefix}-q3", "عند رسم العلاقة البيانية لقانون أوم، يمثل ميل الخط المستقيم:", ["المقاومة الكهربية", "الشحنة الكهربية", "الزمن الدوري", "الطاقة الحرارية"], 0, 5m)
+            ],
+            "arabic" =>
+            [
+                new($"{prefix}-q1", $"في درس «{lessonTitle}»، يعتمد فهم النص المتحرّر بشكل أساسي على:", ["قراءة السياق وربط الفكرة الرئيسية بالدلالات", "الاعتماد على كلمة واحدة معزولة", "تجاهل علامات الترقيم", "حفظ الإعراب دون فهم المعنى"], 0, 5m),
+                new($"{prefix}-q2", "الفاعل في الجملة الفعلية يكون دائماً في حالة:", ["نصب", "رفع", "جر", "جزم"], 1, 5m),
+                new($"{prefix}-q3", "من علامات التذوق البلاغي الصحيحة للنصوص الأدبية:", ["تحديد الصورة الخيالية وأثرها في المعنى", "تعداد الحروف الهجائية فقط", "إهمال العاطفة المسيطرة", "تجاهل المحسنات البديعية"], 0, 5m)
+            ],
+            _ =>
+            [
+                new($"{prefix}-q1", $"في درس «{lessonTitle}»، ما العامل الأهم لفهم العمليات الحيوية داخل الخلية؟", ["ربط التركيب التشريحي بالوظيفة الحيوية", "حفظ المصطلحات دون رسم توضيحي", "فصل كل جهاز حيوي عن باقي الجسم", "إهمال التجارب المعملية"], 0, 5m),
+                new($"{prefix}-q2", "تحدث عملية البناء الضوئي في النبات داخل:", ["الميتوكوندريا", "البلاستيدات الخضراء", "الليسوسومات", "النواة"], 1, 5m),
+                new($"{prefix}-q3", "وحدة التركيب والوظيفة الأساسية في الكائنات الحية هي:", ["النسيج", "الخلية", "العضو", "الجهاز"], 1, 5m)
+            ]
+        };
+    }
+
+    private sealed record RichMcqQuestion(
+        string Id,
+        string Prompt,
+        string[] Options,
+        int CorrectOptionIndex,
+        decimal Points);
 
     private async Task SeedStudentsAsync(
         Tenant tenant, string[] emails, CancellationToken ct)

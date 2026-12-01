@@ -369,6 +369,16 @@ public class DatabaseSeeder
                 ModuleTitle: "الباب الثاني: الاتزان والتحليل الكيميائي",
                 AttachmentUrl: (string?)samplePdfUrl,
                 Price: 50m
+            ),
+            (
+                Title: "ورشة حل نماذج الوزارة الشاملة وليلة الامتحان",
+                Description: "حصة تطبيقية مكثفة لحل أحدث نماذج الوزارة والامتحانات التجريبية مع مراجعة التركات الهامة.",
+                Type: ContentType.Video,
+                Url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                Order: 6,
+                ModuleTitle: "الباب الثاني: الاتزان والتحليل الكيميائي",
+                AttachmentUrl: (string?)samplePdfUrl,
+                Price: 75m
             )
         };
 
@@ -426,101 +436,97 @@ public class DatabaseSeeder
             PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
         };
 
-        var assessments = new[]
+        var assessments = new (
+            string Title,
+            AssessmentType Type,
+            int? DurationMinutes,
+            int PassingScorePercent,
+            DateTime? DueAt,
+            Guid? LessonId,
+            SeedMcqQuestion[] Questions)[]
         {
             (
                 Title: "واجب المحاضرة الأولى: أساسيات الكيمياء العضوية",
                 Type: AssessmentType.Homework,
-                DurationMinutes: (int?)null,
+                DurationMinutes: null,
                 PassingScorePercent: 50,
-                LessonId: seededLessons.TryGetValue(1, out var l1) ? (Guid?)l1.Id : null,
-                Questions: new[]
-                {
-                    new
-                    {
-                        id = "chem-hw1-q1",
-                        prompt = "ما الصيغة العامة للألكانات الحلقية المشبعة؟",
-                        options = new[] { "CnH2n+2", "CnH2n", "CnH2n-2", "CnHn" },
-                        correctOptionIndex = 1,
-                        points = 5m
-                    },
-                    new
-                    {
-                        id = "chem-hw1-q2",
-                        prompt = "أول مركب عضوي تم تحضيره معملياً بواسطة العالم فوهلر هو:",
-                        options = new[] { "الميثان", "حمض الأسيتيك", "اليوريا", "الإيثانول" },
-                        correctOptionIndex = 2,
-                        points = 5m
-                    },
-                    new
-                    {
-                        id = "chem-hw1-q3",
-                        prompt = "عدد روابط سيجما (σ) في جزيء الإيثان (C2H6) يساوي:",
-                        options = new[] { "5 روابط", "6 روابط", "7 روابط", "8 روابط" },
-                        correctOptionIndex = 2,
-                        points = 5m
-                    }
-                }
+                DueAt: null,
+                LessonId: seededLessons.TryGetValue(1, out var l1) ? l1.Id : null,
+                Questions:
+                [
+                    new("chem-hw1-q1", "ما الصيغة العامة للألكانات الحلقية المشبعة؟", ["CnH2n+2", "CnH2n", "CnH2n-2", "CnHn"], 1, 5m),
+                    new("chem-hw1-q2", "أول مركب عضوي تم تحضيره معملياً بواسطة العالم فوهلر هو:", ["الميثان", "حمض الأسيتيك", "اليوريا", "الإيثانول"], 2, 5m),
+                    new("chem-hw1-q3", "عدد روابط سيجما (σ) في جزيء الإيثان (C2H6) يساوي:", ["5 روابط", "6 روابط", "7 روابط", "8 روابط"], 2, 5m)
+                ]
             ),
             (
                 Title: "امتحان تقييمي سريع: الهيدروكربونات",
                 Type: AssessmentType.Exam,
-                DurationMinutes: (int?)15,
+                DurationMinutes: 15,
                 PassingScorePercent: 60,
-                LessonId: seededLessons.TryGetValue(1, out var l1b) ? (Guid?)l1b.Id : null,
-                Questions: new[]
-                {
-                    new
-                    {
-                        id = "chem-ex1-q1",
-                        prompt = "أي من المركبات التالية يزيل لون ماء البروم الأحمر؟",
-                        options = new[] { "الإيثان", "الإيثيلين", "البروبان", "الميثان" },
-                        correctOptionIndex = 1,
-                        points = 5m
-                    },
-                    new
-                    {
-                        id = "chem-ex1-q2",
-                        prompt = "التهجين الحادث في ذرتي الكربون في جزيء الإيثاين (الأسيتيلين) من النوع:",
-                        options = new[] { "sp3", "sp2", "sp", "sd2" },
-                        correctOptionIndex = 2,
-                        points = 5m
-                    },
-                    new
-                    {
-                        id = "chem-ex1-q3",
-                        prompt = "عند الهيدرة الحفزية للإيثاين في وجود حمض الكبريتيك وكبريتات الزئبق يتكون أولاً:",
-                        options = new[] { "كحول الفاينيل غير الثابت", "الإيثانول", "حمض الخليك", "الأسيتون" },
-                        correctOptionIndex = 0,
-                        points = 5m
-                    }
-                }
+                DueAt: null,
+                LessonId: seededLessons.TryGetValue(1, out var l1b) ? l1b.Id : null,
+                Questions:
+                [
+                    new("chem-ex1-q1", "أي من المركبات التالية يزيل لون ماء البروم الأحمر؟", ["الإيثان", "الإيثيلين", "البروبان", "الميثان"], 1, 5m),
+                    new("chem-ex1-q2", "التهجين الحادث في ذرتي الكربون في جزيء الإيثاين (الأسيتيلين) من النوع:", ["sp3", "sp2", "sp", "sd2"], 2, 5m),
+                    new("chem-ex1-q3", "عند الهيدرة الحفزية للإيثاين في وجود حمض الكبريتيك وكبريتات الزئبق يتكون أولاً:", ["كحول الفاينيل غير الثابت", "الإيثانول", "حمض الخليك", "الأسيتون"], 0, 5m)
+                ]
             ),
             (
                 Title: "واجب المحاضرة الثانية: قوانين فاراداي والخلايا الجلفانية",
                 Type: AssessmentType.Homework,
-                DurationMinutes: (int?)null,
+                DurationMinutes: null,
                 PassingScorePercent: 50,
-                LessonId: seededLessons.TryGetValue(2, out var l2) ? (Guid?)l2.Id : null,
-                Questions: new[]
-                {
-                    new
-                    {
-                        id = "chem-hw2-q1",
-                        prompt = "في الخلية الجلفانية، تحدث عملية الأكسدة دائماً عند:",
-                        options = new[] { "الكاثود (القطب الموجب)", "الأنود (القطب السالب)", "القنطرة الملحية", "الإلكتروليت فقط" },
-                        correctOptionIndex = 1,
-                        points = 5m
-                    },
-                    new
-                    {
-                        id = "chem-hw2-q2",
-                        prompt = "كمية الكهربية اللازمة لترسيب جرام/ذرة من فلز ثنائي التكافؤ تساوي:",
-                        options = new[] { "1 فاراداي", "2 فاراداي", "3 فاراداي", "96500 فاراداي" },
-                        correctOptionIndex = 1,
-                        points = 5m
-                    }
-                }
+                DueAt: null,
+                LessonId: seededLessons.TryGetValue(2, out var l2) ? l2.Id : null,
+                Questions:
+                [
+                    new("chem-hw2-q1", "في الخلية الجلفانية، تحدث عملية الأكسدة دائماً عند:", ["الكاثود (القطب الموجب)", "الأنود (القطب السالب)", "القنطرة الملحية", "الإلكتروليت فقط"], 1, 5m),
+                    new("chem-hw2-q2", "كمية الكهربية اللازمة لترسيب جرام/ذرة من فلز ثنائي التكافؤ تساوي:", ["1 فاراداي", "2 فاراداي", "3 فاراداي", "96500 فاراداي"], 1, 5m)
+                ]
+            ),
+            (
+                Title: "كويز الاتزان الكيميائي وقاعدة لوشاتيليه",
+                Type: AssessmentType.Exam,
+                DurationMinutes: 10,
+                PassingScorePercent: 60,
+                DueAt: null,
+                LessonId: seededLessons.TryGetValue(3, out var l3) ? l3.Id : null,
+                Questions:
+                [
+                    new("chem-ex3-q1", "تزداد قيمة ثابت الاتزان (Kc) لتفاعل ماص للحرارة عند:", ["رفع درجة الحرارة", "خفض درجة الحرارة", "زيادة الضغط", "إضافة عامل حفاز"], 0, 5m),
+                    new("chem-ex3-q2", "يؤدي العامل الحفاز في التفاعلات الانعكاسية إلى:", ["زيادة كمية النواتج فقط", "تقليل طاقة التنشيط وزيادة سرعة التفاعلين", "تغيير قيمة ΔH للتفاعل", "إزاحة الاتزان جهة المتفاعلات"], 1, 5m),
+                    new("chem-ex3-q3", "إذا كانت قيمة Kc أكبر بكثير من الواحد الصحيح، فهذا يعني أن:", ["التفاعل الطردي هو السائد", "التفاعل العكسي هو السائد", "تركيز المتفاعلات أكبر من النواتج", "التفاعل لا يحدث عملياً"], 0, 5m)
+                ]
+            ),
+            (
+                Title: "واجب مسائل الكيمياء التحليلية والمعايرة",
+                Type: AssessmentType.Homework,
+                DurationMinutes: null,
+                PassingScorePercent: 50,
+                DueAt: DateTime.UtcNow.AddDays(7),
+                LessonId: seededLessons.TryGetValue(4, out var l4) ? l4.Id : null,
+                Questions:
+                [
+                    new("chem-hw4-q1", "لون دليل الميثيل البرتقالي في الوسط القاعدي يكون:", ["أحمر", "أصفر", "برتقالي", "عديم اللون"], 1, 5m),
+                    new("chem-hw4-q2", "للكشف عن كاتيونات المجموعة التحليلية الأولى نستخدم كاشف:", ["HCl المخفف", "H2SO4 المركز", "NH4OH", "BaCl2"], 0, 5m),
+                    new("chem-hw4-q3", "عند تمام تعادل حمض الهيدروكلوريك مع هيدروكسيد الصوديوم يتساوى:", ["عدد مولات الحمض والقاعدة", "كتلة الحمض والقاعدة", "حجم الحمض والقاعدة", "كثافة المحلولين"], 0, 5m)
+                ]
+            ),
+            (
+                Title: "امتحان شامل على الكيمياء العضوية والتحليلية",
+                Type: AssessmentType.Exam,
+                DurationMinutes: 20,
+                PassingScorePercent: 65,
+                DueAt: null,
+                LessonId: seededLessons.TryGetValue(5, out var l5) ? l5.Id : null,
+                Questions:
+                [
+                    new("chem-ex5-q1", "ينتج غاز الإيثاين معملياً من تنقيط الماء على:", ["كربيد الكالسيوم", "أسيتات الصوديوم اللامائية", "الإيثانول", "كلوريد الإيثيل"], 0, 5m),
+                    new("chem-ex5-q2", "تتكون حلقة سمراء في تجربة الكشف عن أنيون:", ["الكبريتيت", "النترات", "الكربونات", "الكلوريد"], 1, 5m),
+                    new("chem-ex5-q3", "الصيغة العامة للألكاينات التي تحتوي على رابطة ثلاثية واحدة هي:", ["CnH2n+2", "CnH2n", "CnH2n-2", "CnH2n-6"], 2, 5m)
+                ]
             )
         };
 
@@ -532,7 +538,7 @@ public class DatabaseSeeder
 
             if (existing is null)
             {
-                var totalScore = item.Questions.Sum(q => q.points);
+                var totalScore = item.Questions.Sum(q => q.Points);
                 _context.Quizzes.Add(new Quiz
                 {
                     TenantId = tenantId,
@@ -540,8 +546,10 @@ public class DatabaseSeeder
                     LessonId = item.LessonId,
                     Title = item.Title,
                     Type = item.Type,
+                    Placement = AssessmentPlacement.AfterLesson,
                     DurationMinutes = item.DurationMinutes,
                     PassingScorePercent = item.PassingScorePercent,
+                    DueAt = item.DueAt,
                     IsPublished = true,
                     QuestionsData = System.Text.Json.JsonSerializer.Serialize(item.Questions, jsonOptions),
                     TotalScore = totalScore
@@ -553,6 +561,13 @@ public class DatabaseSeeder
             }
         }
     }
+
+    private sealed record SeedMcqQuestion(
+        string Id,
+        string Prompt,
+        string[] Options,
+        int CorrectOptionIndex,
+        decimal Points);
 
     private async Task SeedDemoStudentsAsync(
         Guid tenantId,

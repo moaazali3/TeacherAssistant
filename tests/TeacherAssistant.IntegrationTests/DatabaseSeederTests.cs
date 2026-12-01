@@ -38,7 +38,7 @@ public class DatabaseSeederTests
             Assert.NotNull(teacher);
             Assert.Equal(UserRole.Instructor, teacher.Role);
 
-            // 3. Verify Primary Subject ("كيمياء - تالتة ثانوي") & 5 Enriched Lessons + Assessments
+            // 3. Verify Primary Subject ("كيمياء - تالتة ثانوي") & 6 Enriched Lessons + Assessments
             var subject = await db.Subjects
                 .IgnoreQueryFilters()
                 .Include(s => s.Lessons)
@@ -47,11 +47,12 @@ public class DatabaseSeederTests
             Assert.NotNull(subject);
             Assert.True(subject.IsPublished);
             Assert.Equal("الصف الثالث الثانوي", subject.GradeLevel);
-            Assert.Equal(5, subject.Lessons.Count);
+            Assert.Equal(6, subject.Lessons.Count);
             Assert.All(subject.Lessons, l => Assert.True(l.IsPublished));
             Assert.All(subject.Lessons, l => Assert.False(string.IsNullOrWhiteSpace(l.ModuleTitle)));
             Assert.Contains(subject.Lessons, l => l.Price == 50m);
-            Assert.Equal(3, subject.Quizzes.Count);
+            Assert.Contains(subject.Lessons, l => l.Price == 75m);
+            Assert.Equal(6, subject.Quizzes.Count);
             Assert.All(subject.Quizzes, q => Assert.NotNull(q.LessonId));
 
             // Verify the lessons content types (Video, Link, Pdf, Article)
