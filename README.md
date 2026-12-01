@@ -1,4 +1,23 @@
-# Teacher Assistant LMS — Backend
+# Teacher Assistant LMS — Tarabeza (طرابيزة)
+
+> **DEPI — Digital Egypt Pioneers Initiative | Track: Full Stack .NET**
+>
+> - **Live Deployment:** http://tarabeza.runasp.net/ (Sample demo teacher: http://tarabeza.runasp.net/t/demo)
+> - **Team Leader:** معاذ علي علي عبده (Moaaz Ali Ali Abdo)
+> - **Team Members:** عبدالرحمن أحمد عبدالرحيم أبوزيد · عبدالرحمن أحمد عبدالرازق علي · يوسف أحمد محمد السيد · مازن محمود عبدالحميد محمود
+
+![Tarabeza DEPI Project Infographic](docs/depi/project-infographic.png)
+
+### 📚 DEPI Project Documentation Package (`docs/depi/`)
+1. [01 — Project Planning & Management](docs/depi/01-Project-Planning-and-Management.md) (Proposal, Gantt Plan, Team Roles, Risk Matrix, KPIs)
+2. [02 — Literature Review & Requirements](docs/depi/02-Literature-Review-and-Requirements.md) (Market Comparison, Stakeholders, User Stories, FR/NFRs)
+3. [03 — System Analysis & Design](docs/depi/03-System-Analysis-and-Design.md) (4-Layer Clean Architecture, 12-Table ERD, DFD, Sequence/Activity/State/Class Diagrams, UI/UX, Deployment)
+4. [04 — Testing, QA & User Manual](docs/depi/04-Testing-QA-and-User-Manual.md) (Test Plan, **82/82** xUnit Integration Tests, Bug Reports, Live Demo Guide)
+- API Reference: [API_CONTRACT.md](API_CONTRACT.md) · As-Built Schema: [docs/ERD.md](docs/ERD.md)
+
+---
+
+## Backend & Architecture Overview
 
 مشروع تخرج: منصة **Teacher Assistant LMS** بنظام البرمجيات كخدمة (SaaS)، مبني بنمط
 **Clean Architecture** على 4 طبقات باستخدام **ASP.NET Core Web API** و**EF Core + SQL Server**.
