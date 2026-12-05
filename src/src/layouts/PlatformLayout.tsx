@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/Dropdown';
 import { buildTenantFullUrl, platformPath } from '@/lib/tenant';
 import { useAuth } from '@/features/auth/useAuth';
-import { ASSISTANT_PERMISSIONS, hasStaffPermission } from '@/features/auth/types';
+import { ASSISTANT_PERMISSIONS, hasStaffPermission, hasAnyStaffPermission } from '@/features/auth/types';
 import {
   GraduationCap,
   Search,
@@ -45,6 +45,12 @@ export const PlatformLayout: React.FC = () => {
   const isAssistant = isAuthenticated && user?.role === 'Assistant';
   const isTeacher = isAdmin || isInstructor || isAssistant;
   const canViewStudents = hasStaffPermission(user, ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS);
+  const canAccessSubjects = hasAnyStaffPermission(user, [
+    ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS,
+    ASSISTANT_PERMISSIONS.MANAGE_GROUPS,
+    ASSISTANT_PERMISSIONS.MANAGE_CONTENT,
+    ASSISTANT_PERMISSIONS.MANAGE_ASSESSMENTS,
+  ]);
 
   const handleNavigateToTenant = (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,21 +111,21 @@ export const PlatformLayout: React.FC = () => {
                     إدارة المنصات
                   </Link>
                 )}
-                {isInstructor && (
-                  <>
-                    <Link
-                      to={platformPath('/dashboard/teacher')}
-                      className="hover:text-primary transition-colors font-bold text-text-main"
-                    >
-                      لوحة التحكم
-                    </Link>
-                    <Link
-                      to={platformPath('/dashboard/teacher/subjects')}
-                      className="hover:text-primary transition-colors"
-                    >
-                      المواد الدراسية
-                    </Link>
-                  </>
+                {!isAdmin && (
+                  <Link
+                    to={platformPath('/dashboard/teacher')}
+                    className="hover:text-primary transition-colors font-bold text-text-main"
+                  >
+                    لوحة التحكم
+                  </Link>
+                )}
+                {canAccessSubjects && (
+                  <Link
+                    to={platformPath('/dashboard/teacher/subjects')}
+                    className="hover:text-primary transition-colors"
+                  >
+                    المواد الدراسية
+                  </Link>
                 )}
                 {canViewStudents && !isAdmin && (
                   <Link
@@ -223,22 +229,22 @@ export const PlatformLayout: React.FC = () => {
                       </DropdownItem>
                     )}
 
-                    {isInstructor && (
-                      <>
-                        <DropdownItem asChild>
-                          <Link to={platformPath('/dashboard/teacher')} className="w-full">
-                            <LayoutDashboard className="w-4 h-4 text-primary" />
-                            <span>لوحة التحكم</span>
-                          </Link>
-                        </DropdownItem>
+                    {!isAdmin && (
+                      <DropdownItem asChild>
+                        <Link to={platformPath('/dashboard/teacher')} className="w-full">
+                          <LayoutDashboard className="w-4 h-4 text-primary" />
+                          <span>لوحة التحكم</span>
+                        </Link>
+                      </DropdownItem>
+                    )}
 
-                        <DropdownItem asChild>
-                          <Link to={platformPath('/dashboard/teacher/subjects')} className="w-full">
-                            <BookOpen className="w-4 h-4 text-primary" />
-                            <span>المواد الدراسية</span>
-                          </Link>
-                        </DropdownItem>
-                      </>
+                    {canAccessSubjects && (
+                      <DropdownItem asChild>
+                        <Link to={platformPath('/dashboard/teacher/subjects')} className="w-full">
+                          <BookOpen className="w-4 h-4 text-primary" />
+                          <span>المواد الدراسية</span>
+                        </Link>
+                      </DropdownItem>
                     )}
 
                     {canViewStudents && !isAdmin && (
@@ -250,29 +256,22 @@ export const PlatformLayout: React.FC = () => {
                       </DropdownItem>
                     )}
 
-                    {isInstructor && (
-                      <>
-                        <DropdownItem asChild>
-                          <Link to={platformPath('/dashboard/teacher/assistants')} className="w-full">
-                            <UserCog className="w-4 h-4 text-primary" />
-                            <span>المساعدين</span>
-                          </Link>
-                        </DropdownItem>
+                    {!isAdmin && (
+                      <DropdownItem asChild>
+                        <Link to={platformPath('/dashboard/teacher')} className="w-full">
+                          <LayoutDashboard className="w-4 h-4 text-primary" />
+                          <span>لوحة التحكم</span>
+                        </Link>
+                      </DropdownItem>
+                    )}
 
-                        <DropdownItem asChild>
-                          <Link to={platformPath('/dashboard/teacher/branding')} className="w-full">
-                            <Palette className="w-4 h-4 text-primary" />
-                            <span>المظهر والهوية</span>
-                          </Link>
-                        </DropdownItem>
-
-                        <DropdownItem asChild>
-                          <Link to={platformPath('/dashboard/teacher/landing')} className="w-full">
-                            <Sparkles className="w-4 h-4 text-primary" />
-                            <span>تخصيص الصفحة الرئيسية</span>
-                          </Link>
-                        </DropdownItem>
-                      </>
+                    {canAccessSubjects && (
+                      <DropdownItem asChild>
+                        <Link to={platformPath('/dashboard/teacher/subjects')} className="w-full">
+                          <BookOpen className="w-4 h-4 text-primary" />
+                          <span>المواد الدراسية</span>
+                        </Link>
+                      </DropdownItem>
                     )}
 
                     <DropdownItem asChild>
@@ -372,26 +371,22 @@ export const PlatformLayout: React.FC = () => {
                       <span>إدارة المنصات</span>
                     </Link>
                   )}
-                  {isInstructor && (
-                    <>
-                      <Link
-                        to={platformPath('/dashboard/teacher')}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="px-3 py-2 rounded-lg font-bold text-text-main hover:bg-surface-hover hover:text-primary flex items-center gap-2"
-                      >
-                        <LayoutDashboard className="w-4 h-4 text-primary" />
-                        <span>لوحة التحكم</span>
-                      </Link>
-                      <Link
-                        to={platformPath('/dashboard/teacher/subjects')}
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="px-3 py-2 rounded-lg font-medium text-text-main hover:bg-surface-hover hover:text-primary flex items-center gap-2"
-                      >
-                        <BookOpen className="w-4 h-4 text-primary" />
-                        <span>المواد الدراسية</span>
-                      </Link>
-                    </>
-                  )}
+                  {!isAdmin && (
+                  <Link
+                    to={platformPath('/dashboard/teacher')}
+                    className="hover:text-primary transition-colors font-bold text-text-main"
+                  >
+                    لوحة التحكم
+                  </Link>
+                )}
+                {canAccessSubjects && (
+                  <Link
+                    to={platformPath('/dashboard/teacher/subjects')}
+                    className="hover:text-primary transition-colors"
+                  >
+                    المواد الدراسية
+                  </Link>
+                )}
                   {canViewStudents && !isAdmin && (
                     <Link
                       to={platformPath('/dashboard/teacher/students')}
