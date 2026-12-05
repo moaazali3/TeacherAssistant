@@ -77,7 +77,7 @@ public class GroupService : IGroupService
         CreateGroupDto request,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!CanManageGroups(out var instructorId))
             return ServiceResult<GroupDto>.Forbidden();
 
         if (!HasTenant)
@@ -89,7 +89,7 @@ public class GroupService : IGroupService
         if (subject is null)
             return ServiceResult<GroupDto>.NotFound("Subject not found.");
 
-        if (subject.InstructorId != instructorId)
+        if (instructorId is not null && subject.InstructorId != instructorId.Value)
             return ServiceResult<GroupDto>.Forbidden("You can only manage groups of your own subjects.");
 
         var group = new Group
@@ -113,7 +113,7 @@ public class GroupService : IGroupService
         UpdateGroupDto request,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!CanManageGroups(out var instructorId))
             return ServiceResult<GroupDto>.Forbidden();
 
         if (!HasTenant)
@@ -126,7 +126,7 @@ public class GroupService : IGroupService
         if (group is null)
             return ServiceResult<GroupDto>.NotFound("Group not found.");
 
-        if (group.Subject is null || group.Subject.InstructorId != instructorId)
+        if (group.Subject is null || (instructorId is not null && group.Subject.InstructorId != instructorId.Value))
             return ServiceResult<GroupDto>.Forbidden("You can only manage groups of your own subjects.");
 
         group.Name = request.Name.Trim();
@@ -147,7 +147,7 @@ public class GroupService : IGroupService
         Guid groupId,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!CanManageGroups(out var instructorId))
             return ServiceResult<string>.Forbidden();
 
         if (!HasTenant)
@@ -160,7 +160,7 @@ public class GroupService : IGroupService
         if (group is null)
             return ServiceResult<string>.NotFound("Group not found.");
 
-        if (group.Subject is null || group.Subject.InstructorId != instructorId)
+        if (group.Subject is null || (instructorId is not null && group.Subject.InstructorId != instructorId.Value))
             return ServiceResult<string>.Forbidden("You can only manage groups of your own subjects.");
 
         // Memberships are removed by cascade; the student accounts stay.
@@ -174,7 +174,7 @@ public class GroupService : IGroupService
         Guid groupId,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!CanManageGroups(out var instructorId))
             return ServiceResult<GroupDto>.Forbidden();
 
         if (!HasTenant)
@@ -187,7 +187,7 @@ public class GroupService : IGroupService
         if (group is null)
             return ServiceResult<GroupDto>.NotFound("Group not found.");
 
-        if (group.Subject is null || group.Subject.InstructorId != instructorId)
+        if (group.Subject is null || (instructorId is not null && group.Subject.InstructorId != instructorId.Value))
             return ServiceResult<GroupDto>.Forbidden("You can only manage groups of your own subjects.");
 
         group.JoinCode = await GenerateUniqueJoinCodeAsync(cancellationToken);
@@ -207,7 +207,7 @@ public class GroupService : IGroupService
         Guid groupId,
         CancellationToken cancellationToken = default)
     {
-        if (!TryGetInstructorId(out var instructorId))
+        if (!CanManageGroups(out var instructorId))
             return ServiceResult<GroupDto>.Forbidden();
 
         if (!HasTenant)
@@ -220,7 +220,7 @@ public class GroupService : IGroupService
         if (group is null)
             return ServiceResult<GroupDto>.NotFound("Group not found.");
 
-        if (group.Subject is null || group.Subject.InstructorId != instructorId)
+        if (group.Subject is null || (instructorId is not null && group.Subject.InstructorId != instructorId.Value))
             return ServiceResult<GroupDto>.Forbidden("You can only manage groups of your own subjects.");
 
         group.IsCodeActive = !group.IsCodeActive;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './useAuth';
-import { UserRole, hasStaffPermission } from './types';
+import { UserRole, hasStaffPermission, hasAnyStaffPermission } from './types';
 import { tenantPath, platformPath } from '@/lib/tenant';
 import { Spinner } from '@/components/ui/Spinner';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
@@ -13,6 +13,7 @@ interface ProtectedRouteProps {
   requiredRole?: UserRole;
   allowedRoles?: UserRole[];
   requiredPermission?: number;
+  requiredAnyPermission?: number[];
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
@@ -20,6 +21,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   requiredRole,
   allowedRoles,
   requiredPermission,
+  requiredAnyPermission,
 }) => {
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const location = useLocation();
@@ -62,13 +64,14 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   }
 
   const permissionMatches =
-    !requiredPermission || hasStaffPermission(user, requiredPermission);
+    (!requiredPermission || hasStaffPermission(user, requiredPermission)) &&
+    (!requiredAnyPermission || hasAnyStaffPermission(user, requiredAnyPermission));
 
   if (!roleMatches || !permissionMatches) {
     const fallbackRoute = isInstructor
       ? platformPath('/dashboard/teacher')
       : isAssistant
-        ? platformPath('/dashboard/teacher/students')
+        ? platformPath('/dashboard/teacher')
         : tenantPath('/my-subjects');
     return (
       <div className="min-h-[60vh] flex items-center justify-center p-4">

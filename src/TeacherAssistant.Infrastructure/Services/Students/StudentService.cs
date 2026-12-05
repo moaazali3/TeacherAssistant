@@ -83,6 +83,7 @@ public class StudentService : IStudentService
 
         var quizzes = await _context.Quizzes
             .AsNoTracking()
+            .Where(q => q.IsPublished)
             .Select(q => new { q.Id, q.SubjectId, q.TotalScore })
             .ToListAsync(cancellationToken);
 
@@ -181,7 +182,7 @@ public class StudentService : IStudentService
 
         var subjectQuizzes = await _context.Quizzes
             .AsNoTracking()
-            .Where(q => subjectIds.Contains(q.SubjectId))
+            .Where(q => subjectIds.Contains(q.SubjectId) && q.IsPublished)
             .Select(q => new
             {
                 q.Id,

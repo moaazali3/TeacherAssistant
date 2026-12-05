@@ -28,7 +28,7 @@ public class LessonsController : BaseApiController
         => Map(await _subjectService.GetLessonAsync(id, cancellationToken));
 
     [HttpPut("{id:guid}")]
-    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
     public async Task<ActionResult<ApiResponse<LessonDto>>> Update(
         [FromRoute] Guid id,
         [FromBody] UpdateLessonDto request,
@@ -36,7 +36,7 @@ public class LessonsController : BaseApiController
         => Map(await _subjectService.UpdateLessonAsync(id, request, cancellationToken));
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
     public async Task<ActionResult<ApiResponse<string>>> Delete(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)

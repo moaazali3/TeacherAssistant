@@ -2,6 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { SubjectSummary } from '../types';
 import { tenantPath, platformPath } from '@/lib/tenant';
+import { useAuth } from '@/features/auth/useAuth';
+import { ASSISTANT_PERMISSIONS, hasAnyStaffPermission, hasStaffPermission } from '@/features/auth/types';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -31,6 +33,17 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
   onDelete,
   isPublishing = false,
 }) => {
+  const { user } = useAuth();
+  const canManageContent = hasStaffPermission(user, ASSISTANT_PERMISSIONS.MANAGE_CONTENT);
+  const canAccessGroups = hasAnyStaffPermission(user, [
+    ASSISTANT_PERMISSIONS.MANAGE_GROUPS,
+    ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS,
+  ]);
+  const canAccessQuizzes = hasAnyStaffPermission(user, [
+    ASSISTANT_PERMISSIONS.MANAGE_ASSESSMENTS,
+    ASSISTANT_PERMISSIONS.VIEW_STUDENT_PROGRESS,
+  ]);
+
   return (
     <Card className="flex flex-col h-full overflow-hidden transition-all duration-200 hover:shadow-md border-border hover:border-primary/40 text-start">
       {/* Thumbnail */}
@@ -104,7 +117,7 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
       <CardFooter className="p-4 pt-3 border-t border-border-subtle bg-surface-subtle/50">
         {isTeacherView ? (
           <div className="flex flex-col gap-2.5 w-full">
-            <div className="grid grid-cols-2 gap-2 w-full">
+            <div className={`grid ${canAccessGroups ? 'grid-cols-2' : 'grid-cols-1'} gap-2 w-full`}>
               <Link to={platformPath(`/dashboard/teacher/subjects/${subject.id}`)}>
                 <Button
                   variant="primary"
@@ -112,66 +125,77 @@ export const SubjectCard: React.FC<SubjectCardProps> = ({
                   className="w-full text-xs font-bold"
                   startIcon={<BookOpen className="w-3.5 h-3.5" />}
                 >
-                  إدارة الدروس ({subject.lessonsCount})
+                  {canManageContent ? `إدارة الدروس (${subject.lessonsCount})` : `عرض المادة (${subject.lessonsCount})`}
                 </Button>
               </Link>
 
-              <Link to={platformPath(`/dashboard/teacher/subjects/${subject.id}/groups`)}>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="w-full text-xs font-bold"
-                  startIcon={<Users className="w-3.5 h-3.5" />}
-                >
-                  المجموعات
-                </Button>
-              </Link>
+              {canAccessGroups && (
+                <Link to={platformPath(`/dashboard/teacher/subjects/${subject.id}/groups`)}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="w-full text-xs font-bold"
+                    startIcon={<Users className="w-3.5 h-3.5" />}
+                  >
+                    المجموعات
+                  </Button>
+                </Link>
+              )}
             </div>
 
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <div className="flex items-center gap-2">
-                <Link
-                  to={platformPath(`/dashboard/teacher/subjects/${subject.id}/edit`)}
-                  className="text-text-muted hover:text-primary font-medium flex items-center gap-1"
-                >
-                  <Edit2 className="w-3 h-3" />
-                  <span>تعديل</span>
-                </Link>
-                <span className="text-border">•</span>
-                {onTogglePublish && (
+            {canManageContent ? (
+              <div className="flex items-center justify-between pt-1 text-xs">
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={platformPath(`/dashboard/teacher/subjects/${subject.id}/edit`)}
+                    className="text-text-muted hover:text-primary font-medium flex items-center gap-1"
+                  >
+                    <Edit2 className="w-3 h-3" />
+                    <span>تعديل</span>
+                  </Link>
+                  <span className="text-border">•</span>
+                  {onTogglePublish && (
+                    <button
+                      type="button"
+                      disabled={isPublishing}
+                      onClick={() => onTogglePublish(subject)}
+                      className="text-text-muted hover:text-primary font-medium transition-colors flex items-center gap-1"
+                    >
+                      {subject.isPublished ? (
+                        <>
+                          <EyeOff className="w-3 h-3" />
+                          <span>تحويل لمسودة</span>
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="w-3 h-3" />
+                          <span>نشر المادة</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {onDelete && (
                   <button
                     type="button"
-                    disabled={isPublishing}
-                    onClick={() => onTogglePublish(subject)}
-                    className="text-text-muted hover:text-primary font-medium transition-colors flex items-center gap-1"
+                    onClick={() => onDelete(subject)}
+                    className="text-danger hover:underline font-medium flex items-center gap-1"
+                    title="حذف المادة"
                   >
-                    {subject.isPublished ? (
-                      <>
-                        <EyeOff className="w-3 h-3" />
-                        <span>تحويل لمسودة</span>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="w-3 h-3" />
-                        <span>نشر المادة</span>
-                      </>
-                    )}
+                    <Trash2 className="w-3 h-3" />
+                    <span>حذف</span>
                   </button>
                 )}
               </div>
-
-              {onDelete && (
-                <button
-                  type="button"
-                  onClick={() => onDelete(subject)}
-                  className="text-danger hover:underline font-medium flex items-center gap-1"
-                  title="حذف المادة"
-                >
-                  <Trash2 className="w-3 h-3" />
-                  <span>حذف</span>
-                </button>
-              )}
-            </div>
+            ) : canAccessQuizzes ? (
+              <Link
+                to={platformPath(`/dashboard/teacher/subjects/${subject.id}/quizzes`)}
+                className="text-xs text-primary font-bold hover:underline text-center pt-1"
+              >
+                فتح الواجبات والامتحانات ←
+              </Link>
+            ) : null}
           </div>
         ) : (
           <Link to={tenantPath(`/subjects/${subject.id}`)} className="w-full">

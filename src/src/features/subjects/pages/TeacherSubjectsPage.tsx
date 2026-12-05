@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { useMySubjectsQuery, useUpdateSubjectMutation, useDeleteSubjectMutation } from '../useSubjects';
 import { SubjectSummary } from '../types';
 import { platformPath } from '@/lib/tenant';
+import { useAuth } from '@/features/auth/useAuth';
+import { ASSISTANT_PERMISSIONS, hasStaffPermission } from '@/features/auth/types';
 import { PageLayout } from '@/components/ui/PageLayout';
 import { Button } from '@/components/ui/Button';
 import { SubjectCard } from '../components/SubjectCard';
@@ -15,6 +17,8 @@ import { getApiErrorMessage } from '@/lib/api';
 import { Plus, ArrowRight, Search, BookOpen } from 'lucide-react';
 
 export const TeacherSubjectsPage: React.FC = () => {
+  const { user } = useAuth();
+  const canManageContent = hasStaffPermission(user, ASSISTANT_PERMISSIONS.MANAGE_CONTENT);
   const { data: subjects = [], isLoading, error, refetch } = useMySubjectsQuery();
   const updateMutation = useUpdateSubjectMutation();
   const deleteMutation = useDeleteSubjectMutation();
@@ -46,6 +50,7 @@ export const TeacherSubjectsPage: React.FC = () => {
         dto: {
           title: subject.title,
           description: subject.description,
+          gradeLevel: subject.gradeLevel ?? null,
           thumbnailUrl: subject.thumbnailUrl,
           isPublished: !subject.isPublished,
         },
@@ -91,11 +96,13 @@ export const TeacherSubjectsPage: React.FC = () => {
       }
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <Link to={platformPath('/dashboard/teacher/subjects/new')}>
-            <Button variant="primary" size="sm" className="font-bold" startIcon={<Plus className="w-4 h-4" />}>
-              إضافة مادة جديدة
-            </Button>
-          </Link>
+          {canManageContent && (
+            <Link to={platformPath('/dashboard/teacher/subjects/new')}>
+              <Button variant="primary" size="sm" className="font-bold" startIcon={<Plus className="w-4 h-4" />}>
+                إضافة مادة جديدة
+              </Button>
+            </Link>
+          )}
           <Link to={platformPath('/dashboard/teacher')}>
             <Button variant="secondary" size="sm" startIcon={<ArrowRight className="w-4 h-4 rtl:rotate-180" />}>
               لوحة التحكم
@@ -162,11 +169,13 @@ export const TeacherSubjectsPage: React.FC = () => {
           title="لا توجد أي مواد دراسية بعد"
           description="ابدأ بإضافة أول مادة دراسية، ثم أنشئ مجموعات لطلابك وأضف الدروس وشروحات الفيديو بسهولة."
           action={
-            <Link to={platformPath('/dashboard/teacher/subjects/new')}>
-              <Button variant="primary" startIcon={<Plus className="w-4 h-4" />}>
-                إضافة أول مادة الآن
-              </Button>
-            </Link>
+            canManageContent ? (
+              <Link to={platformPath('/dashboard/teacher/subjects/new')}>
+                <Button variant="primary" startIcon={<Plus className="w-4 h-4" />}>
+                  إضافة أول مادة الآن
+                </Button>
+              </Link>
+            ) : undefined
           }
         />
       ) : filteredSubjects.length === 0 ? (
@@ -194,8 +203,8 @@ export const TeacherSubjectsPage: React.FC = () => {
               key={subject.id}
               subject={subject}
               isTeacherView
-              onTogglePublish={handleTogglePublish}
-              onDelete={(c) => setSubjectToDelete(c)}
+              onTogglePublish={canManageContent ? handleTogglePublish : undefined}
+              onDelete={canManageContent ? (c) => setSubjectToDelete(c) : undefined}
               isPublishing={updateMutation.isPending}
             />
           ))}

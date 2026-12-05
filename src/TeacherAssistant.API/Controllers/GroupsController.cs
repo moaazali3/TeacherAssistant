@@ -31,7 +31,7 @@ public class GroupsController : BaseApiController
         => Map(await _groupService.GetGroupsAsync(subjectId, cancellationToken));
 
     [HttpPost("/api/v1/subjects/{subjectId:guid}/groups")]
-    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
     public async Task<ActionResult<ApiResponse<GroupDto>>> CreateGroup(
         [FromRoute] Guid subjectId,
         [FromBody] CreateGroupDto request,
@@ -39,11 +39,11 @@ public class GroupsController : BaseApiController
         => Map(await _groupService.CreateGroupAsync(subjectId, request, cancellationToken));
 
     // ---------------------------------------------------------------------
-    // Group management (instructor)
+    // Group management (instructor or assistant with ManageGroups)
     // ---------------------------------------------------------------------
 
     [HttpPut("{id:guid}")]
-    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
     public async Task<ActionResult<ApiResponse<GroupDto>>> Update(
         [FromRoute] Guid id,
         [FromBody] UpdateGroupDto request,
@@ -51,21 +51,21 @@ public class GroupsController : BaseApiController
         => Map(await _groupService.UpdateGroupAsync(id, request, cancellationToken));
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
     public async Task<ActionResult<ApiResponse<string>>> Delete(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
         => Map(await _groupService.DeleteGroupAsync(id, cancellationToken));
 
     [HttpPost("{id:guid}/regenerate-code")]
-    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
     public async Task<ActionResult<ApiResponse<GroupDto>>> RegenerateCode(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)
         => Map(await _groupService.RegenerateCodeAsync(id, cancellationToken));
 
     [HttpPost("{id:guid}/toggle-code")]
-    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
     public async Task<ActionResult<ApiResponse<GroupDto>>> ToggleCode(
         [FromRoute] Guid id,
         CancellationToken cancellationToken)

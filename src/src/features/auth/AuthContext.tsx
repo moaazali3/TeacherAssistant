@@ -2,11 +2,11 @@ import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { apiClient, ApiResponse } from '@/lib/api';
 import {
   User,
-  UserRole,
   AuthResponseDto,
   LoginRequestDto,
   RegisterTeacherRequestDto,
   RegisterStudentRequestDto,
+  normalizeUserRole,
 } from './types';
 
 interface AuthContextValue {
@@ -22,17 +22,6 @@ interface AuthContextValue {
 }
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
-/**
- * Normalizes backend role representation (number or string) to UserRole
- */
-function normalizeRole(role: UserRole | number | string): UserRole {
-  if (role === 1 || role === '1' || role === 'Instructor') return 'Instructor';
-  if (role === 2 || role === '2' || role === 'Student') return 'Student';
-  if (role === 3 || role === '3' || role === 'Admin') return 'Admin';
-  if (role === 4 || role === '4' || role === 'Assistant') return 'Assistant';
-  return 'Student';
-}
 
 /**
  * Parses JWT token payload safely without external dependencies
@@ -101,7 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const handleAuthSuccess = useCallback((authData: AuthResponseDto) => {
-    const role = normalizeRole(authData.role);
+    const role = normalizeUserRole(authData.role);
     const resolvedUser: User = {
       id: authData.userId,
       name: authData.name,

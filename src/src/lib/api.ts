@@ -1,6 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 import { getTenantSlug, tenantPath, platformPath } from './tenant';
+import { isStaffRole } from '@/features/auth/types';
 
 /**
  * Unified API Response structure matching the backend's ApiResponse<T>
@@ -105,7 +106,7 @@ apiClient.interceptors.response.use(
         const storedUser = localStorage.getItem('auth_user');
         if (storedUser) {
           const user = JSON.parse(storedUser);
-          wasTeacher = user?.role === 'Instructor' || user?.role === 2 || user?.role === 'Admin' || user?.role === 1;
+          wasTeacher = isStaffRole(user?.role);
         }
       } catch {
         // ignore

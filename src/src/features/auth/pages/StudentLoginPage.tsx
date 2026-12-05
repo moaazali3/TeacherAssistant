@@ -5,6 +5,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { loginSchema, LoginFormData } from '../schemas';
 import { useAuth } from '../useAuth';
+import { isStaffRole } from '../types';
 import { useTenant } from '@/features/tenant/useTenant';
 import { tenantPath } from '@/lib/tenant';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/Card';
@@ -54,8 +55,7 @@ export const StudentLoginPage: React.FC = () => {
     try {
       setIsSubmitting(true);
       const auth = await login(data);
-      const isTeacher = auth.role === 'Instructor' || auth.role === 2 || auth.role === 'Admin' || auth.role === 1;
-      if (isTeacher) {
+      if (isStaffRole(auth.role)) {
         success(`مرحباً بك يا أستاذ ${auth.name}.`);
         navigate(tenantPath('/'), { replace: true });
         return;
