@@ -1,3 +1,5 @@
+
+import { describe, it, expect } from 'vitest';
 import {
   extractYouTubeVideoId,
   getYouTubeEmbedUrl,
@@ -7,35 +9,113 @@ import {
   getEmbedInfo,
 } from './embed';
 
-// YouTube tests
-const yt1 = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-const yt2 = 'https://youtu.be/dQw4w9WgXcQ';
-const yt3 = 'https://www.youtube.com/shorts/dQw4w9WgXcQ';
-console.assert(extractYouTubeVideoId(yt1) === 'dQw4w9WgXcQ', 'YT1 failed');
-console.assert(extractYouTubeVideoId(yt2) === 'dQw4w9WgXcQ', 'YT2 failed');
-console.assert(extractYouTubeVideoId(yt3) === 'dQw4w9WgXcQ', 'YT3 failed');
-console.assert(getYouTubeEmbedUrl(yt1) === 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0', 'YT embed URL failed');
+describe('YouTube URL validation', () => {
+  const videoId = 'dQw4w9WgXcQ';
 
-// Drive tests
-const gdrive1 = 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs/view?usp=sharing';
-const gdrive2 = 'https://drive.google.com/open?id=1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs';
-console.assert(getGoogleDriveEmbedUrl(gdrive1) === 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs/preview', 'GDrive1 failed');
-console.assert(getGoogleDriveEmbedUrl(gdrive2) === 'https://drive.google.com/file/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs/preview', 'GDrive2 failed');
+  it('accepts standard YouTube watch URLs', () => {
+    expect(
+      extractYouTubeVideoId(`https://www.youtube.com/watch?v=${videoId}`)
+    ).toBe(videoId);
+  });
 
-// PDF tests
-const pdf1 = 'https://example.com/handout.pdf';
-const pdf2 = 'https://example.com/handout.pdf?token=123';
-console.assert(isPdfUrl(pdf1) === true, 'PDF1 failed');
-console.assert(isPdfUrl(pdf2) === true, 'PDF2 failed');
-console.assert(isPdfUrl('https://example.com/article', 'Pdf') === true, 'PDF by contentType failed');
+  it('accepts youtu.be URLs', () => {
+    expect(extractYouTubeVideoId(`https://youtu.be/${videoId}`)).toBe(videoId);
+  });
 
-// Type detection tests
-console.assert(parseEmbedType(yt1) === 'youtube', 'parse YT failed');
-console.assert(parseEmbedType(gdrive1) === 'drive', 'parse Drive failed');
-console.assert(parseEmbedType(pdf1) === 'pdf', 'parse PDF failed');
-console.assert(parseEmbedType('https://wikipedia.org') === 'generic', 'parse Generic failed');
+  it('accepts YouTube Shorts URLs', () => {
+    expect(
+      extractYouTubeVideoId(`https://www.youtube.com/shorts/${videoId}`)
+    ).toBe(videoId);
+  });
 
-// Embed Info tests
-const infoYt = getEmbedInfo(yt1);
-console.assert(infoYt.type === 'youtube' && infoYt.isValidUrl, 'infoYt failed');
+  it('rejects non-YouTube websites containing youtube.com in the path', () => {
+    expect(
+      extractYouTubeVideoId(`https://evil.com/youtube.com/watch?v=${videoId}`)
+    ).toBeNull();
+  });
 
+  it('rejects IDs longer than 11 characters', () => {
+    expect(
+      extractYouTubeVideoId(`https://www.youtube.com/watch?v=${videoId}ABC`)
+    ).toBeNull();
+  });
+
+  it('accepts a direct 11-character video ID', () => {
+    expect(extractYouTubeVideoId(videoId)).toBe(videoId);
+  });
+
+  it('accepts uppercase letters in the hostname', () => {
+    expect(
+      extractYouTubeVideoId(`https://WWW.YouTube.COM/watch?v=${videoId}`)
+    ).toBe(videoId);
+  });
+
+  it('generates the correct privacy-enhanced embed URL', () => {
+    expect(getYouTubeEmbedUrl(videoId)).toBe(
+      `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`
+    );
+  });
+
+  it('detects direct video IDs as YouTube embeds', () => {
+    expect(parseEmbedType(videoId)).toBe('youtube');
+    expect(getEmbedInfo(videoId).type).toBe('youtube');
+  });
+});
+
+describe('Google Drive URL validation', () => {
+  const fileId = '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs';
+
+  it('accepts Google Drive file URLs', () => {
+    expect(
+      getGoogleDriveEmbedUrl(
+        `https://drive.google.com/file/d/${fileId}/view?usp=sharing`
+      )
+    ).toBe(`https://drive.google.com/file/d/${fileId}/preview`);
+  });
+
+  it('accepts Google Drive open URLs', () => {
+    expect(
+      getGoogleDriveEmbedUrl(`https://drive.google.com/open?id=${fileId}`)
+    ).toBe(`https://drive.google.com/file/d/${fileId}/preview`);
+  });
+
+  it('rejects non-Google websites containing drive.google.com in the path', () => {
+    expect(
+      getGoogleDriveEmbedUrl(
+        `https://evil.com/drive.google.com/file/d/${fileId}`
+      )
+    ).toBeNull();
+  });
+});
+
+describe('PDF detection', () => {
+  it('detects PDF URLs', () => {
+    expect(isPdfUrl('https://example.com/handout.pdf')).toBe(true);
+    expect(isPdfUrl('https://example.com/handout.pdf?token=123')).toBe(true);
+  });
+
+  it('detects PDF from explicit content type', () => {
+    expect(isPdfUrl('https://example.com/article', 'Pdf')).toBe(true);
+  });
+});
+
+describe('Embed type detection', () => {
+  it('detects YouTube, Drive, PDF and generic URLs', () => {
+    expect(parseEmbedType('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('youtube');
+    expect(parseEmbedType('https://drive.google.com/file/d/12345/view')).toBe('drive');
+    expect(parseEmbedType('https://example.com/file.pdf')).toBe('pdf');
+    expect(parseEmbedType('https://wikipedia.org')).toBe('generic');
+  });
+});
+
+describe('Embed information', () => {
+  it('returns correct information for a YouTube URL', () => {
+    const info = getEmbedInfo('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+
+    expect(info.type).toBe('youtube');
+    expect(info.isValidUrl).toBe(true);
+    expect(info.embedUrl).toBe(
+      'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'
+    );
+  });
+});

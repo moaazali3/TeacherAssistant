@@ -1,20 +1,47 @@
+
+import { describe, it, expect } from 'vitest';
 import { getSubdomainSlug, getPathSlug } from './tenant';
 
-function assert(condition: boolean, msg: string) {
-  if (!condition) throw new Error(msg);
-}
+describe('getSubdomainSlug', () => {
+  it('returns null for localhost', () => {
+    expect(getSubdomainSlug('localhost')).toBeNull();
+  });
 
-// Test getSubdomainSlug
-assert(getSubdomainSlug('localhost') === null, 'localhost should have null slug');
-assert(getSubdomainSlug('ahmed.localhost') === 'ahmed', 'ahmed.localhost should be ahmed');
-assert(getSubdomainSlug('www.localhost') === null, 'www.localhost should be null');
-assert(getSubdomainSlug('127.0.0.1') === null, 'IP should be null');
-assert(getSubdomainSlug('demo.mysaas.com') === 'demo', 'demo.mysaas.com should be demo');
-assert(getSubdomainSlug('www.mysaas.com') === null, 'www.mysaas.com should be null');
+  it('extracts the slug from a localhost subdomain', () => {
+    expect(getSubdomainSlug('ahmed.localhost')).toBe('ahmed');
+  });
 
-// Test getPathSlug
-assert(getPathSlug('/') === null, '/ should be null');
-assert(getPathSlug('/t/ahmed') === 'ahmed', '/t/ahmed should be ahmed');
-assert(getPathSlug('/t/ahmed/login') === 'ahmed', '/t/ahmed/login should be ahmed');
-assert(getPathSlug('/subjects/123') === null, '/subjects/123 should be null');
+  it('returns null for www.localhost', () => {
+    expect(getSubdomainSlug('www.localhost')).toBeNull();
+  });
 
+  it('returns null for an IP address', () => {
+    expect(getSubdomainSlug('127.0.0.1')).toBeNull();
+  });
+
+  it('extracts the slug from a custom domain', () => {
+    expect(getSubdomainSlug('demo.mysaas.com')).toBe('demo');
+  });
+
+  it('returns null for www custom domains', () => {
+    expect(getSubdomainSlug('www.mysaas.com')).toBeNull();
+  });
+});
+
+describe('getPathSlug', () => {
+  it('returns null for the root path', () => {
+    expect(getPathSlug('/')).toBeNull();
+  });
+
+  it('extracts the tenant slug from a tenant path', () => {
+    expect(getPathSlug('/t/ahmed')).toBe('ahmed');
+  });
+
+  it('extracts the tenant slug from nested tenant paths', () => {
+    expect(getPathSlug('/t/ahmed/login')).toBe('ahmed');
+  });
+
+  it('returns null for paths without a tenant prefix', () => {
+    expect(getPathSlug('/subjects/123')).toBeNull();
+  });
+});

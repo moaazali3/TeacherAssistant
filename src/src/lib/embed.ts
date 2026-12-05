@@ -19,11 +19,9 @@ export interface EmbedInfo {
   isValidUrl: boolean;
 }
 
-/**
- * Validates whether a string is a valid HTTP/HTTPS URL.
- */
 export function isValidHttpUrl(urlString: string): boolean {
   if (!urlString || typeof urlString !== 'string') return false;
+
   try {
     const url = new URL(urlString.trim());
     return url.protocol === 'http:' || url.protocol === 'https:';
@@ -32,80 +30,101 @@ export function isValidHttpUrl(urlString: string): boolean {
   }
 }
 
-/**
- * Extracts a YouTube Video ID from standard YouTube URL patterns:
- * - https://www.youtube.com/watch?v=VIDEO_ID
- * - https://youtu.be/VIDEO_ID
- * - https://www.youtube.com/embed/VIDEO_ID
- * - https://www.youtube.com/shorts/VIDEO_ID
- * - https://m.youtube.com/watch?v=VIDEO_ID
- */
 export function extractYouTubeVideoId(url: string): string | null {
-  if (!isValidHttpUrl(url)) return null;
-
-  const patterns = [
-    /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|shorts\/|watch\?v=|watch\?.+&v=))([\w-]{11})/,
-    /^([\w-]{11})$/,
-  ];
-
-  for (const pattern of patterns) {
-    const match = url.trim().match(pattern);
-    if (match && match[1]) {
-      return match[1];
-    }
-  }
-
-  return null;
-}
-
-/**
- * Generates a YouTube embed URL from an input URL or video ID.
- */
-export function getYouTubeEmbedUrl(url: string): string | null {
-  const videoId = extractYouTubeVideoId(url);
-  if (!videoId) return null;
-  return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
-}
-
-/**
- * Checks if a URL is a Google Drive file link and converts /view to /preview.
- * Handles:
- * - https://drive.google.com/file/d/FILE_ID/view... -> /preview
- * - https://drive.google.com/open?id=FILE_ID -> /preview
- */
-export function getGoogleDriveEmbedUrl(url: string): string | null {
-  if (!isValidHttpUrl(url)) return null;
+  if (!url || typeof url !== 'string') return null;
 
   const trimmed = url.trim();
-  if (!trimmed.includes('drive.google.com')) return null;
 
-  // Pattern 1: /file/d/FILE_ID/...
-  const fileIdMatch = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (fileIdMatch && fileIdMatch[1]) {
-    return `https://drive.google.com/file/d/${fileIdMatch[1]}/preview`;
+  // Support direct YouTube video IDs.
+  if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) {
+    return trimmed;
   }
 
-  // Pattern 2: id=FILE_ID query parameter
+  if (!isValidHttpUrl(trimmed)) return null;
+
   try {
     const parsed = new URL(trimmed);
-    const idParam = parsed.searchParams.get('id');
-    if (idParam) {
-      return `https://drive.google.com/file/d/${idParam}/preview`;
+    const hostname = parsed.hostname.toLowerCase();
+
+    const isYouTubeHost =
+      hostname === 'youtube.com' ||
+      hostname.endsWith('.youtube.com');
+
+    const isShortYouTubeHost = hostname === 'youtu.be';
+
+    if (isShortYouTubeHost) {
+      const match = parsed.pathname.match(/^\/([A-Za-z0-9_-]{11})\/?$/);
+      return match?.[1] ?? null;
     }
+
+    if (!isYouTubeHost) return null;
+
+    let videoId: string | null = null;
+
+    if (parsed.pathname === '/watch') {
+      videoId = parsed.searchParams.get('v');
+    } else {
+      const match = parsed.pathname.match(
+        /^\/(?:embed|v|shorts)\/([A-Za-z0-9_-]{11})\/?$/
+      );
+      videoId = match?.[1] ?? null;
+    }
+
+    return videoId && /^[A-Za-z0-9_-]{11}$/.test(videoId)
+      ? videoId
+      : null;
   } catch {
     return null;
   }
-
-  return null;
 }
 
-/**
- * Determines whether a URL or content type represents a PDF document.
- */
-export function isPdfUrl(url: string, explicitContentType?: string): boolean {
-  if (explicitContentType?.toLowerCase() === 'pdf' || explicitContentType === '2') {
+export function getYouTubeEmbedUrl(url: string): string | null {
+  const videoId = extractYouTubeVideoId(url);
+
+  if (!videoId) return null;
+
+  return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`;
+}
+
+export function getGoogleDriveEmbedUrl(url: string): string | null {
+  if (!isValidHttpUrl(url)) return null;
+
+  try {
+    const parsed = new URL(url.trim());
+
+    // Accept only the actual Google Drive hostname.
+    if (parsed.hostname.toLowerCase() !== 'drive.google.com') {
+      return null;
+    }
+
+    const filePathMatch = parsed.pathname.match(
+      /^\/file\/d\/([A-Za-z0-9_-]+)(?:\/|$)/
+    );
+
+    const fileId =
+      filePathMatch?.[1] ?? parsed.searchParams.get('id');
+
+    if (!fileId || !/^[A-Za-z0-9_-]+$/.test(fileId)) {
+      return null;
+    }
+
+    return `https://drive.google.com/file/d/${fileId}/preview`;
+  } catch {
+    return null;
+  }
+}
+
+export function isPdfUrl(
+  url: string,
+  explicitContentType?: string
+): boolean {
+  if (
+    explicitContentType?.toLowerCase() === 'pdf' ||
+    explicitContentType === '2'
+  ) {
     return true;
   }
+
   if (!isValidHttpUrl(url)) return false;
 
   try {
@@ -116,36 +135,40 @@ export function isPdfUrl(url: string, explicitContentType?: string): boolean {
   }
 }
 
-/**
- * Detects the embed type for a given URL and content type.
- */
-export function parseEmbedType(url: string, explicitContentType?: string): EmbedType {
-  if (!isValidHttpUrl(url)) return 'generic';
-
-  // 1. YouTube check
-  if (extractYouTubeVideoId(url)) {
-    return 'youtube';
+export function parseEmbedType(
+  url: string,
+  explicitContentType?: string
+): EmbedType {
+  if (!isValidHttpUrl(url) && !extractYouTubeVideoId(url)) {
+    return 'generic';
   }
 
-  // 2. Google Drive check
-  if (getGoogleDriveEmbedUrl(url)) {
-    return 'drive';
-  }
-
-  // 3. PDF check
-  if (isPdfUrl(url, explicitContentType)) {
-    return 'pdf';
-  }
+  if (extractYouTubeVideoId(url)) return 'youtube';
+  if (getGoogleDriveEmbedUrl(url)) return 'drive';
+  if (isPdfUrl(url, explicitContentType)) return 'pdf';
 
   return 'generic';
 }
 
-/**
- * Comprehensive parser returning structured embed info.
- */
-export function getEmbedInfo(url: string, explicitContentType?: string): EmbedInfo {
+export function getEmbedInfo(
+  url: string,
+  explicitContentType?: string
+): EmbedInfo {
   const isValid = isValidHttpUrl(url);
+
   if (!isValid) {
+    // Direct YouTube IDs are supported even though they are not URLs.
+    const videoId = extractYouTubeVideoId(url);
+
+    if (videoId) {
+      return {
+        type: 'youtube',
+        originalUrl: url.trim(),
+        embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`,
+        isValidUrl: true,
+      };
+    }
+
     return {
       type: 'generic',
       originalUrl: url,
@@ -157,6 +180,7 @@ export function getEmbedInfo(url: string, explicitContentType?: string): EmbedIn
   const type = parseEmbedType(url, explicitContentType);
 
   let embedUrl: string | null = null;
+
   if (type === 'youtube') {
     embedUrl = getYouTubeEmbedUrl(url);
   } else if (type === 'drive') {
@@ -172,3 +196,4 @@ export function getEmbedInfo(url: string, explicitContentType?: string): EmbedIn
     isValidUrl: true,
   };
 }
+
