@@ -1,0 +1,986 @@
+﻿==================================================
+FILE: AdminController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Admin;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+[Authorize(Policy = AuthorizationPolicies.AdminOnly)]
+public class AdminController : BaseApiController
+{
+    private readonly IAdminService _adminService;
+
+    public AdminController(IAdminService adminService)
+    {
+        _adminService = adminService;
+    }
+
+    /// <summary>Platform-wide overview metrics and tenant directory.</summary>
+    [HttpGet("overview")]
+    public async Task<ActionResult<ApiResponse<AdminOverviewDto>>> GetOverview(
+        CancellationToken cancellationToken)
+    {
+        var result = await _adminService.GetOverviewAsync(cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Activate or suspend a teacher tenant platform.</summary>
+    [HttpPut("tenants/{id:guid}/status")]
+    public async Task<ActionResult<ApiResponse<AdminTenantItemDto>>> ToggleTenantStatus(
+        [FromRoute] Guid id,
+        [FromBody] ToggleTenantStatusDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _adminService.ToggleTenantStatusAsync(id, request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+}
+
+==================================================
+FILE: AssistantsController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Assistants;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+[Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+public class AssistantsController : BaseApiController
+{
+    private readonly IAssistantService _assistantService;
+
+    public AssistantsController(IAssistantService assistantService)
+    {
+        _assistantService = assistantService;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<AssistantDto>>>> GetAll(
+        CancellationToken cancellationToken)
+    {
+        var result = await _assistantService.GetAllAsync(cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ApiResponse<AssistantDto>>> Create(
+        [FromBody] CreateAssistantDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _assistantService.CreateAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    [HttpPut("{id:guid}/permissions")]
+    public async Task<ActionResult<ApiResponse<AssistantDto>>> UpdatePermissions(
+        [FromRoute] Guid id,
+        [FromBody] UpdateAssistantPermissionsDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _assistantService.UpdatePermissionsAsync(id, request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<ActionResult<ApiResponse<string>>> Delete(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+    {
+        var result = await _assistantService.DeleteAsync(id, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+}
+
+==================================================
+FILE: AuthController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using TeacherAssistant.API.Configuration;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Auth;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+public class AuthController : BaseApiController
+{
+    private readonly IAuthService _authService;
+
+    public AuthController(IAuthService authService)
+    {
+        _authService = authService;
+    }
+
+    /// <summary>Creates a tenant and its Instructor account. Platform domain only.</summary>
+    [HttpPost("register-teacher")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Public)]
+    public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RegisterTeacher(
+        [FromBody] RegisterTeacherRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _authService.RegisterTeacherAsync(request, cancellationToken);
+        return response.Success ? Ok(response) : BadRequest(response);
+    }
+
+    /// <summary>Creates a Student inside the resolved tenant. Requires an X-Tenant header or tenant subdomain.</summary>
+    [HttpPost("register-student")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.JoinCode)]
+    public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RegisterStudent(
+        [FromBody] RegisterStudentRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _authService.RegisterStudentAsync(request, cancellationToken);
+        return response.Success ? Ok(response) : BadRequest(response);
+    }
+
+    /// <summary>Logs in against the resolved tenant (platform admins log in on the main domain).</summary>
+    [HttpPost("login")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult<ApiResponse<AuthResponseDto>>> Login(
+        [FromBody] LoginRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _authService.LoginAsync(request, cancellationToken);
+        return response.Success ? Ok(response) : Unauthorized(response);
+    }
+
+    /// <summary>Records a student password-reset request so the tenant instructor can reset it.</summary>
+    [HttpPost("request-password-reset")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult<ApiResponse<string>>> RequestPasswordReset(
+        [FromBody] RequestPasswordResetDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.RequestPasswordResetAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Allows an authenticated user to change their own password.</summary>
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<string>>> ChangePassword(
+        [FromBody] ChangePasswordDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.ChangePasswordAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Returns the currently authenticated user's profile.</summary>
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<UserProfileDto>>> GetMe(
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.GetMyProfileAsync(cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Updates the currently authenticated user's profile.</summary>
+    [HttpPut("me")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<UserProfileDto>>> UpdateMe(
+        [FromBody] UpdateProfileDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.UpdateMyProfileAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+}
+
+==================================================
+FILE: BaseApiController.cs
+==================================================
+using Microsoft.AspNetCore.Mvc;
+
+namespace TeacherAssistant.API.Controllers;
+
+[ApiController]
+[Route("api/v1/[controller]")]
+public abstract class BaseApiController : ControllerBase
+{
+}
+
+==================================================
+FILE: GroupsController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.API.Configuration;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Groups;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+public class GroupsController : BaseApiController
+{
+    private readonly IGroupService _groupService;
+
+    public GroupsController(IGroupService groupService)
+    {
+        _groupService = groupService;
+    }
+
+    // ---------------------------------------------------------------------
+    // Subject-scoped group management (instructor)
+    // ---------------------------------------------------------------------
+
+    /// <summary>Groups of one subject.</summary>
+    [HttpGet("/api/v1/subjects/{subjectId:guid}/groups")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<GroupDto>>>> GetGroups(
+        [FromRoute] Guid subjectId,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.GetGroupsAsync(subjectId, cancellationToken));
+
+    [HttpPost("/api/v1/subjects/{subjectId:guid}/groups")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<GroupDto>>> CreateGroup(
+        [FromRoute] Guid subjectId,
+        [FromBody] CreateGroupDto request,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.CreateGroupAsync(subjectId, request, cancellationToken));
+
+    // ---------------------------------------------------------------------
+    // Group management (instructor or assistant with ManageGroups)
+    // ---------------------------------------------------------------------
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<GroupDto>>> Update(
+        [FromRoute] Guid id,
+        [FromBody] UpdateGroupDto request,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.UpdateGroupAsync(id, request, cancellationToken));
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<string>>> Delete(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.DeleteGroupAsync(id, cancellationToken));
+
+    [HttpPost("{id:guid}/regenerate-code")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<GroupDto>>> RegenerateCode(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.RegenerateCodeAsync(id, cancellationToken));
+
+    [HttpPost("{id:guid}/toggle-code")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<GroupDto>>> ToggleCode(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.ToggleCodeAsync(id, cancellationToken));
+
+    [HttpGet("{id:guid}/students")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<GroupMemberDto>>>> GetStudents(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.GetStudentsAsync(id, cancellationToken));
+
+    [HttpPut("{id:guid}/students/{studentId:guid}/move")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<GroupMemberDto>>> MoveStudent(
+        [FromRoute] Guid id,
+        [FromRoute] Guid studentId,
+        [FromBody] MoveStudentDto request,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.MoveStudentAsync(id, studentId, request, cancellationToken));
+
+    [HttpDelete("{id:guid}/students/{studentId:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<string>>> RemoveStudent(
+        [FromRoute] Guid id,
+        [FromRoute] Guid studentId,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.RemoveStudentAsync(id, studentId, cancellationToken));
+
+    // ---------------------------------------------------------------------
+    // Student
+    // ---------------------------------------------------------------------
+
+    /// <summary>Join a group of another subject with a join code.</summary>
+    [HttpPost("join")]
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    [EnableRateLimiting(RateLimitPolicies.JoinCode)]
+    public async Task<ActionResult<ApiResponse<MyGroupDto>>> Join(
+        [FromBody] JoinGroupDto request,
+        CancellationToken cancellationToken)
+        => Map(await _groupService.JoinAsync(request, cancellationToken));
+
+    [HttpGet("mine")]
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<MyGroupDto>>>> GetMine(
+        CancellationToken cancellationToken)
+        => Map(await _groupService.GetMyGroupsAsync(cancellationToken));
+
+    private ActionResult<ApiResponse<T>> Map<T>(ServiceResult<T> result)
+        => StatusCode(result.StatusCode, result.Response);
+}
+
+==================================================
+FILE: LessonsController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Subjects;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+public class LessonsController : BaseApiController
+{
+    private readonly ISubjectService _subjectService;
+
+    public LessonsController(ISubjectService subjectService)
+    {
+        _subjectService = subjectService;
+    }
+
+    /// <summary>
+    /// Full lesson (including ContentUrl). The owning instructor sees everything;
+    /// a student must be a member of the subject and the lesson must be published.
+    /// </summary>
+    [HttpGet("{id:guid}")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<LessonDto>>> GetById(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.GetLessonAsync(id, cancellationToken));
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<LessonDto>>> Update(
+        [FromRoute] Guid id,
+        [FromBody] UpdateLessonDto request,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.UpdateLessonAsync(id, request, cancellationToken));
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<string>>> Delete(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.DeleteLessonAsync(id, cancellationToken));
+
+    [HttpPost("{id:guid}/complete")]
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    public async Task<ActionResult<ApiResponse<LessonDto>>> MarkCompleted(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.MarkLessonCompletedAsync(id, cancellationToken));
+
+    private ActionResult<ApiResponse<T>> Map<T>(ServiceResult<T> result)
+        => StatusCode(result.StatusCode, result.Response);
+}
+
+==================================================
+FILE: MediaController.cs
+==================================================
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.Application.Common.Interfaces;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.API.Controllers;
+
+public class UploadedImageDto
+{
+    public string Url { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public long SizeBytes { get; set; }
+    public string ContentType { get; set; } = string.Empty;
+}
+
+public class MediaController : BaseApiController
+{
+    private const long MaxImageBytes = 5 * 1024 * 1024; // 5 MB
+
+    private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".jpg", ".jpeg", ".png", ".webp", ".gif"
+    };
+
+    private static readonly HashSet<string> AllowedContentTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "image/jpeg", "image/png", "image/webp", "image/gif"
+    };
+
+    private static readonly Regex SafeSegmentRegex = new("[^a-z0-9_-]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private readonly IWebHostEnvironment _environment;
+    private readonly ITenantService _tenantService;
+    private readonly ICurrentUserService _currentUserService;
+
+    public MediaController(
+        IWebHostEnvironment environment,
+        ITenantService tenantService,
+        ICurrentUserService currentUserService)
+    {
+        _environment = environment;
+        _tenantService = tenantService;
+        _currentUserService = currentUserService;
+    }
+
+    /// <summary>
+    /// Uploads an image into the local backend `storage` folder and returns its public `/storage/...` URL.
+    /// Videos remain external links and are not accepted by this endpoint.
+    /// </summary>
+    [HttpPost("upload-image")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public async Task<ActionResult<ApiResponse<UploadedImageDto>>> UploadImage(
+        IFormFile file,
+        [FromForm] string? folder = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.HasPermission(AssistantPermissions.ManageContent))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden,
+                ApiResponse<UploadedImageDto>.FailureResponse("ظ„ظٹط³ ظ„ط¯ظٹظƒ طµظ„ط§ط­ظٹط© ط±ظپط¹ ط§ظ„طµظˆط±."));
+        }
+
+        if (!_tenantService.HasTenant || string.IsNullOrWhiteSpace(_tenantService.Subdomain))
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse(
+                "ظٹط¬ط¨ طھط­ط¯ظٹط¯ ط§ظ„ظ…ظ†طµط© ظ„ط±ظپط¹ ط§ظ„طµظˆط±ط©."));
+        }
+
+        if (file is null || file.Length == 0)
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse("ظٹط±ط¬ظ‰ ط§ط®طھظٹط§ط± طµظˆط±ط© طµط§ظ„ط­ط©."));
+        }
+
+        if (file.Length > MaxImageBytes)
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse(
+                "ط­ط¬ظ… ط§ظ„طµظˆط±ط© ظٹط¬ط¨ ط£ظ„ط§ ظٹطھط¬ط§ظˆط² 5 ظ…ظٹط¬ط§ط¨ط§ظٹطھ."));
+        }
+
+        var ext = Path.GetExtension(file.FileName)?.ToLowerInvariant() ?? string.Empty;
+        if (!AllowedExtensions.Contains(ext) || !AllowedContentTypes.Contains(file.ContentType ?? string.Empty))
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse(
+                "ظ†ظˆط¹ ط§ظ„ظ…ظ„ظپ ط؛ظٹط± ظ…ط¯ط¹ظˆظ…. ط§ظ„طµظٹط؛ ط§ظ„ظ…ط³ظ…ظˆط­ط© ظ„ظ„طµظˆط± ظ‡ظٹ: JPG, PNG, WebP, GIF."));
+        }
+
+        var safeTenant = SanitizeSegment(_tenantService.Subdomain, "shared");
+        var safeFolder = SanitizeSegment(folder, "images");
+        var storedFileName = $"{Guid.NewGuid():N}{ext}";
+
+        var targetDir = Path.Combine(_environment.ContentRootPath, "storage", safeTenant, safeFolder);
+        Directory.CreateDirectory(targetDir);
+
+        var fullPath = Path.Combine(targetDir, storedFileName);
+        await using (var stream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            await file.CopyToAsync(stream, cancellationToken);
+        }
+
+        var publicUrl = $"/storage/{safeTenant}/{safeFolder}/{storedFileName}";
+
+        return Ok(ApiResponse<UploadedImageDto>.SuccessResponse(new UploadedImageDto
+        {
+            Url = publicUrl,
+            FileName = storedFileName,
+            SizeBytes = file.Length,
+            ContentType = file.ContentType ?? "application/octet-stream"
+        }, "طھظ… ط±ظپط¹ ط§ظ„طµظˆط±ط© ط¨ظ†ط¬ط§ط­."));
+    }
+
+    private static string SanitizeSegment(string? raw, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return fallback;
+        var cleaned = SafeSegmentRegex.Replace(raw.Trim().ToLowerInvariant(), string.Empty);
+        return string.IsNullOrWhiteSpace(cleaned) ? fallback : cleaned;
+    }
+}
+
+==================================================
+FILE: PaymentsController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Payments;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+public class PaymentsController : BaseApiController
+{
+    private readonly IPaymentService _paymentService;
+
+    public PaymentsController(IPaymentService paymentService)
+    {
+        _paymentService = paymentService;
+    }
+
+    /// <summary>Initiate a mock payment session (Fawry / VodafoneCash / PaymobCard) for a paid lesson.</summary>
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    [HttpPost("lessons/{lessonId:guid}/initiate")]
+    public async Task<ActionResult<ApiResponse<LessonPaymentSessionDto>>> InitiateLessonPayment(
+        [FromRoute] Guid lessonId,
+        [FromBody] InitiateLessonPaymentDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _paymentService.InitiateLessonPaymentAsync(lessonId, request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Confirm a pending mock payment and immediately unlock the lesson.</summary>
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    [HttpPost("purchases/{purchaseId:guid}/confirm-mock")]
+    public async Task<ActionResult<ApiResponse<LessonPaymentSessionDto>>> ConfirmMockPurchase(
+        [FromRoute] Guid purchaseId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _paymentService.ConfirmMockPurchaseAsync(purchaseId, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>List the logged-in student's lesson purchases.</summary>
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    [HttpGet("my-purchases")]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<LessonPaymentSessionDto>>>> GetMyPurchases(
+        CancellationToken cancellationToken)
+    {
+        var result = await _paymentService.GetMyPurchasesAsync(cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>
+    /// POST /api/v1/payments/checkout - ط¨ط¯ط، ط¹ظ…ظ„ظٹط© ط§ظ„ط¯ظپط¹ ظ„ظ…ط§ط¯ط©
+    /// </summary>
+    [Authorize]
+    [HttpPost("checkout")]
+    public async Task<ActionResult<ApiResponse<CheckoutResponseDto>>> Checkout(
+        [FromBody] CheckoutRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _paymentService.CheckoutAsync(request, cancellationToken);
+        return response.Success ? Ok(response) : BadRequest(response);
+    }
+
+    /// <summary>
+    /// POST /api/v1/payments/webhook - ط§ط³طھظ‚ط¨ط§ظ„ طھط­ط¯ظٹط«ط§طھ ط­ط§ظ„ط© ط§ظ„ط¯ظپط¹ ظ…ظ† ط§ظ„ظ…ط²ظˆط¯ ط§ظ„ط®ط§ط±ط¬ظٹ (Stripe / Fawry / Paymob)
+    /// </summary>
+    [AllowAnonymous]
+    [HttpPost("webhook")]
+    public async Task<ActionResult<ApiResponse<bool>>> HandleWebhook(
+        [FromBody] PaymentWebhookDto webhookData,
+        CancellationToken cancellationToken)
+    {
+        var response = await _paymentService.HandleWebhookAsync(webhookData, cancellationToken);
+        return response.Success ? Ok(response) : BadRequest(response);
+    }
+}
+
+==================================================
+FILE: QuizzesController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Quizzes;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+public class QuizzesController : BaseApiController
+{
+    private readonly IAIAssessmentService _aiAssessmentService;
+    private readonly IQuizService _quizService;
+
+    public QuizzesController(
+        IAIAssessmentService aiAssessmentService,
+        IQuizService quizService)
+    {
+        _aiAssessmentService = aiAssessmentService;
+        _quizService = quizService;
+    }
+
+    /// <summary>List Homeworks & Exams for a subject (staff sees all; student sees published + own submission).</summary>
+    [HttpGet("/api/v1/subjects/{subjectId:guid}/quizzes")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<QuizSummaryItemDto>>>> GetSubjectQuizzes(
+        [FromRoute] Guid subjectId,
+        CancellationToken cancellationToken)
+        => Map(await _quizService.GetSubjectQuizzesAsync(subjectId, cancellationToken));
+
+    /// <summary>Create a Homework or timed MCQ Exam for a subject.</summary>
+    [HttpPost("/api/v1/subjects/{subjectId:guid}/quizzes")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<QuizDetailDto>>> CreateQuiz(
+        [FromRoute] Guid subjectId,
+        [FromBody] CreateQuizDto request,
+        CancellationToken cancellationToken)
+        => Map(await _quizService.CreateQuizAsync(subjectId, request, cancellationToken));
+
+    /// <summary>Get quiz questions (answer keys hidden for students prior to submission).</summary>
+    [HttpGet("{id:guid}")]
+    [Authorize]
+    public async Task<ActionResult<ApiResponse<QuizDetailDto>>> GetById(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _quizService.GetQuizDetailAsync(id, cancellationToken));
+
+    /// <summary>Delete a quiz or homework.</summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<string>>> Delete(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _quizService.DeleteQuizAsync(id, cancellationToken));
+
+    /// <summary>Submit MCQ answers as a student and receive instant auto-grading.</summary>
+    [HttpPost("{id:guid}/submit-answers")]
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    public async Task<ActionResult<ApiResponse<StudentQuizSubmissionSummaryDto>>> SubmitAnswers(
+        [FromRoute] Guid id,
+        [FromBody] SubmitQuizAnswersDto request,
+        CancellationToken cancellationToken)
+        => Map(await _quizService.SubmitQuizAnswersAsync(id, request, cancellationToken));
+
+    private const long MaxQuizPdfBytes = 10 * 1024 * 1024; // 10 MB
+
+    /// <summary>
+    /// POST /api/v1/quizzes/generate-from-pdf - ظ…ط¹ط§ظ„ط¬ط© ظ…ظ„ظپ PDF ظˆطھظˆظ„ظٹط¯ ط£ط³ط¦ظ„ط© ط°ظƒط§ط، ط§طµط·ظ†ط§ط¹ظٹ
+    /// </summary>
+    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    [HttpPost("generate-from-pdf")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(10 * 1024 * 1024)]
+    public async Task<ActionResult<ApiResponse<QuizDto>>> GenerateFromPdf(
+        [FromForm] Guid subjectId,
+        [FromForm] Guid? lessonId,
+        [FromForm] string title,
+        [FromForm] int numberOfQuestions,
+        [FromForm] string difficultyLevel,
+        IFormFile pdfFile,
+        CancellationToken cancellationToken)
+    {
+        if (pdfFile == null || pdfFile.Length == 0)
+        {
+            return BadRequest(ApiResponse<QuizDto>.FailureResponse("A valid PDF file is required."));
+        }
+
+        if (pdfFile.Length > MaxQuizPdfBytes)
+        {
+            return BadRequest(ApiResponse<QuizDto>.FailureResponse("PDF file size must not exceed 10 MB."));
+        }
+
+        var ext = Path.GetExtension(pdfFile.FileName)?.ToLowerInvariant();
+        if (ext != ".pdf" || !string.Equals(pdfFile.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(ApiResponse<QuizDto>.FailureResponse("Only PDF files (.pdf / application/pdf) are supported."));
+        }
+
+        using var memoryStream = new MemoryStream();
+        await pdfFile.CopyToAsync(memoryStream, cancellationToken);
+        memoryStream.Position = 0;
+
+        var requestDto = new GenerateQuizRequestDto
+        {
+            SubjectId = subjectId,
+            LessonId = lessonId,
+            Title = string.IsNullOrWhiteSpace(title) ? Path.GetFileNameWithoutExtension(pdfFile.FileName) : title,
+            NumberOfQuestions = numberOfQuestions <= 0 ? 5 : numberOfQuestions,
+            DifficultyLevel = difficultyLevel ?? "Medium",
+            FileStream = memoryStream,
+            FileName = pdfFile.FileName
+        };
+
+        var response = await _aiAssessmentService.GenerateQuizFromPdfAsync(requestDto, cancellationToken);
+        return response.Success ? Ok(response) : BadRequest(response);
+    }
+
+    /// <summary>
+    /// POST /api/v1/quizzes/{id}/submit - طھط³ظ„ظٹظ… ط¥ط¬ط§ط¨ط§طھ ط§ظ„ط·ط§ظ„ط¨ ظ„ظ„طھظ‚ظٹظٹظ… ط§ظ„ط¢ظ„ظٹ
+    /// </summary>
+    [Authorize(Roles = "Student")]
+    [HttpPost("{id:guid}/submit")]
+    public async Task<ActionResult<ApiResponse<SubmissionResultDto>>> SubmitQuiz(
+        [FromRoute] Guid id,
+        [FromBody] SubmitQuizRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _aiAssessmentService.SubmitQuizAsync(id, request, cancellationToken);
+        return response.Success ? Ok(response) : BadRequest(response);
+    }
+
+    private ActionResult<ApiResponse<T>> Map<T>(ServiceResult<T> result)
+        => StatusCode(result.StatusCode, result.Response);
+}
+
+==================================================
+FILE: StudentsController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Students;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+public class StudentsController : BaseApiController
+{
+    private readonly IStudentService _studentService;
+
+    public StudentsController(IStudentService studentService)
+    {
+        _studentService = studentService;
+    }
+
+    /// <summary>List all students in the tenant with group & quiz progress summaries.</summary>
+    [HttpGet]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<StudentSummaryDto>>>> GetStudents(
+        [FromQuery] string? search,
+        CancellationToken cancellationToken)
+    {
+        var result = await _studentService.GetStudentsAsync(search, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Get detailed 360 progress (groups, completed quizzes, pending quizzes) for a student.</summary>
+    [HttpGet("{id:guid}/progress")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<StudentProgressDto>>> GetProgress(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+    {
+        var result = await _studentService.GetStudentProgressAsync(id, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Reset a student's password. The student must belong to the caller's tenant.</summary>
+    [HttpPost("{id:guid}/reset-password")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<string>>> ResetPassword(
+        [FromRoute] Guid id,
+        [FromBody] ResetStudentPasswordDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _studentService.ResetPasswordAsync(id, request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+}
+
+==================================================
+FILE: SubjectsController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Subjects;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+/// <summary>
+/// Subject management for the logged-in instructor and read access for students.
+/// </summary>
+[Route("api/v1/subjects")]
+public class SubjectsController : BaseApiController
+{
+    private readonly ISubjectService _subjectService;
+
+    public SubjectsController(ISubjectService subjectService)
+    {
+        _subjectService = subjectService;
+    }
+
+    /// <summary>All subjects owned by the logged-in instructor (or tenant subjects for authorized assistants), drafts included.</summary>
+    [HttpGet("mine")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<SubjectSummaryDto>>>> GetMine(
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.GetMySubjectsAsync(cancellationToken));
+
+    /// <summary>Published subjects of the current tenant (students only see joined subjects).</summary>
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<SubjectSummaryDto>>>> GetAll(
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.GetSubjectsAsync(cancellationToken));
+
+    /// <summary>
+    /// Published subjects in the same grade level as the student's enrolled subjects that they have not joined yet.
+    /// </summary>
+    [HttpGet("same-grade-available")]
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<SubjectSummaryDto>>>> GetSameGradeAvailable(
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.GetSameGradeAvailableSubjectsAsync(cancellationToken));
+
+    /// <summary>
+    /// Published subject with its published lessons (no ContentUrl).
+    /// The owning instructor also sees drafts; students must be group members.
+    /// </summary>
+    [HttpGet("{id:guid}")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResponse<SubjectDetailDto>>> GetById(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.GetSubjectDetailAsync(id, cancellationToken));
+
+    [HttpPost]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<SubjectSummaryDto>>> Create(
+        [FromBody] CreateSubjectDto request,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.CreateSubjectAsync(request, cancellationToken));
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<SubjectDetailDto>>> Update(
+        [FromRoute] Guid id,
+        [FromBody] UpdateSubjectDto request,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.UpdateSubjectAsync(id, request, cancellationToken));
+
+    [HttpDelete("{id:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<string>>> Delete(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.DeleteSubjectAsync(id, cancellationToken));
+
+    [HttpPost("{id:guid}/lessons")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<LessonDto>>> AddLesson(
+        [FromRoute] Guid id,
+        [FromBody] CreateLessonDto request,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.AddLessonAsync(id, request, cancellationToken));
+
+    [HttpPut("{id:guid}/lessons/reorder")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    public async Task<ActionResult<ApiResponse<IReadOnlyList<LessonSummaryDto>>>> ReorderLessons(
+        [FromRoute] Guid id,
+        [FromBody] ReorderLessonsDto request,
+        CancellationToken cancellationToken)
+        => Map(await _subjectService.ReorderLessonsAsync(id, request, cancellationToken));
+
+    private ActionResult<ApiResponse<T>> Map<T>(ServiceResult<T> result)
+        => StatusCode(result.StatusCode, result.Response);
+}
+
+==================================================
+FILE: TenantsController.cs
+==================================================
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using TeacherAssistant.API.Authorization;
+using TeacherAssistant.API.Configuration;
+using TeacherAssistant.Application.Common.Models;
+using TeacherAssistant.Application.DTOs.Tenants;
+using TeacherAssistant.Application.Interfaces;
+
+namespace TeacherAssistant.API.Controllers;
+
+public class TenantsController : BaseApiController
+{
+    private readonly ITenantManagementService _tenantService;
+
+    public TenantsController(ITenantManagementService tenantService)
+    {
+        _tenantService = tenantService;
+    }
+
+    /// <summary>Checks whether a subdomain can be registered.</summary>
+    [HttpGet("check-subdomain")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Public)]
+    public async Task<ActionResult<ApiResponse<SubdomainAvailabilityDto>>> CheckSubdomain(
+        [FromQuery] string? name,
+        CancellationToken cancellationToken)
+    {
+        var response = await _tenantService.CheckSubdomainAsync(name ?? string.Empty, cancellationToken);
+        return Ok(response);
+    }
+
+    /// <summary>Public branding for the resolved tenant, used by the frontend to theme itself.</summary>
+    [HttpGet("current")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResponse<TenantBrandingDto>>> GetCurrent(CancellationToken cancellationToken)
+    {
+        var response = await _tenantService.GetCurrentAsync(cancellationToken);
+        return response.Success ? Ok(response) : NotFound(response);
+    }
+
+    /// <summary>Updates the branding of the resolved tenant. Instructors only.</summary>
+    [HttpPut("current")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    public async Task<ActionResult<ApiResponse<TenantBrandingDto>>> UpdateCurrent(
+        [FromBody] UpdateTenantBrandingDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _tenantService.UpdateCurrentAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Public landing page configuration for the resolved tenant.</summary>
+    [HttpGet("current/landing")]
+    [AllowAnonymous]
+    public async Task<ActionResult<ApiResponse<LandingPageDto>>> GetLandingPage(CancellationToken cancellationToken)
+    {
+        var response = await _tenantService.GetLandingPageAsync(cancellationToken);
+        return response.Success ? Ok(response) : NotFound(response);
+    }
+
+    /// <summary>Updates the landing page of the resolved tenant. Instructors only.</summary>
+    [HttpPut("current/landing")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    public async Task<ActionResult<ApiResponse<LandingPageDto>>> UpdateLandingPage(
+        [FromBody] LandingPageDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _tenantService.UpdateLandingPageAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
+    /// <summary>Resets the landing page of the resolved tenant to default template. Instructors only.</summary>
+    [HttpPost("current/landing/reset")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
+    public async Task<ActionResult<ApiResponse<LandingPageDto>>> ResetLandingPage(CancellationToken cancellationToken)
+    {
+        var result = await _tenantService.ResetLandingPageAsync(cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+}
+

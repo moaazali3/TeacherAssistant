@@ -1,0 +1,1027 @@
+﻿==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Admin\AdminDtos.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Admin;
+
+public class AdminTenantItemDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Subdomain { get; set; } = string.Empty;
+    public bool IsActive { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public string TeacherName { get; set; } = string.Empty;
+    public string TeacherEmail { get; set; } = string.Empty;
+    public int StudentsCount { get; set; }
+    public int SubjectsCount { get; set; }
+}
+
+public class AdminOverviewDto
+{
+    public int TotalTenants { get; set; }
+    public int ActiveTenants { get; set; }
+    public int TotalStudents { get; set; }
+    public int TotalSubjects { get; set; }
+    public int TotalQuizzes { get; set; }
+    public IReadOnlyList<AdminTenantItemDto> Tenants { get; set; } = [];
+}
+
+public class ToggleTenantStatusDto
+{
+    public bool IsActive { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Assistants\AssistantDtos.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Assistants;
+
+public class AssistantDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? PhoneNumber { get; set; }
+    public AssistantPermissions Permissions { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public class CreateAssistantDto
+{
+    [Required(ErrorMessage = "ط§ظ„ط§ط³ظ… ط§ظ„ظƒط§ظ…ظ„ ظ…ط·ظ„ظˆط¨.")]
+    [StringLength(150, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ظ…ط·ظ„ظˆط¨.")]
+    [EmailAddress(ErrorMessage = "طµظٹط؛ط© ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ط؛ظٹط± طµط­ظٹط­ط©.")]
+    [StringLength(256)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required, StrongPassword]
+    public string Password { get; set; } = string.Empty;
+
+    [StringLength(20)]
+    [RegularExpression(@"^$|^\+?[0-9]{10,15}$", ErrorMessage = "ط±ظ‚ظ… ط§ظ„ظ‡ط§طھظپ ط؛ظٹط± طµط­ظٹط­.")]
+    public string? PhoneNumber { get; set; }
+
+    public AssistantPermissions Permissions { get; set; } = AssistantPermissions.ViewStudentProgress;
+}
+
+public class UpdateAssistantPermissionsDto
+{
+    public AssistantPermissions Permissions { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Auth\AuthResponseDto.cs
+==================================================
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Auth;
+
+public class AuthResponseDto
+{
+    public Guid UserId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public UserRole Role { get; set; }
+    public AssistantPermissions Permissions { get; set; }
+    public Guid? TenantId { get; set; }
+    public string? TenantSubdomain { get; set; }
+    public string Token { get; set; } = string.Empty;
+    public DateTime ExpiresAt { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Auth\LoginRequestDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+
+namespace TeacherAssistant.Application.DTOs.Auth;
+
+public class LoginRequestDto
+{
+    [Required, EmailAddress, StringLength(256)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required, StringLength(100, MinimumLength = 1)]
+    public string Password { get; set; } = string.Empty;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Auth\ProfileAndPasswordDtos.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Auth;
+
+public class RequestPasswordResetDto
+{
+    [Required(ErrorMessage = "ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ظ…ط·ظ„ظˆط¨.")]
+    [EmailAddress(ErrorMessage = "طµظٹط؛ط© ط§ظ„ط¨ط±ظٹط¯ ط§ظ„ط¥ظ„ظƒطھط±ظˆظ†ظٹ ط؛ظٹط± طµط­ظٹط­ط©.")]
+    [StringLength(256)]
+    public string Email { get; set; } = string.Empty;
+}
+
+public class ChangePasswordDto
+{
+    [Required(ErrorMessage = "ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط± ط§ظ„ط­ط§ظ„ظٹط© ظ…ط·ظ„ظˆط¨ط©.")]
+    public string CurrentPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "ظƒظ„ظ…ط© ط§ظ„ظ…ط±ظˆط± ط§ظ„ط¬ط¯ظٹط¯ط© ظ…ط·ظ„ظˆط¨ط©.")]
+    [StrongPassword]
+    public string NewPassword { get; set; } = string.Empty;
+}
+
+public class UserProfileDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public UserRole Role { get; set; }
+    public string? PhoneNumber { get; set; }
+    public string? ParentPhoneNumber { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public Gender? Gender { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public class UpdateProfileDto
+{
+    [Required(ErrorMessage = "ط§ظ„ط§ط³ظ… ظ…ط·ظ„ظˆط¨.")]
+    [StringLength(150, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+
+    [StringLength(20)]
+    [RegularExpression(@"^\+?[0-9]{10,15}$", ErrorMessage = "ط±ظ‚ظ… ط§ظ„ظ‡ط§طھظپ ط؛ظٹط± طµط­ظٹط­.")]
+    public string? PhoneNumber { get; set; }
+
+    [StringLength(20)]
+    [RegularExpression(@"^\+?[0-9]{10,15}$", ErrorMessage = "ط±ظ‚ظ… ظ‡ط§طھظپ ظˆظ„ظٹ ط§ظ„ط£ظ…ط± ط؛ظٹط± طµط­ظٹط­.")]
+    public string? ParentPhoneNumber { get; set; }
+
+    public DateOnly? DateOfBirth { get; set; }
+
+    [EnumDataType(typeof(Gender), ErrorMessage = "ظ‚ظٹظ…ط© ط§ظ„ظ†ظˆط¹ ط؛ظٹط± طµط­ظٹط­ط©.")]
+    public Gender? Gender { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Auth\RegisterStudentRequestDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Auth;
+
+public class RegisterStudentRequestDto
+{
+    [Required, StringLength(150, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required, EmailAddress, StringLength(256)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required, StrongPassword]
+    public string Password { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "ط±ظ‚ظ… ظ‡ط§طھظپ ط§ظ„ط·ط§ظ„ط¨ ظ…ط·ظ„ظˆط¨.")]
+    [StringLength(20)]
+    [RegularExpression(@"^\+?[0-9]{10,15}$", ErrorMessage = "ط±ظ‚ظ… ظ‡ط§طھظپ ط§ظ„ط·ط§ظ„ط¨ ط؛ظٹط± طµط­ظٹط­.")]
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "ط±ظ‚ظ… ظ‡ط§طھظپ ظˆظ„ظٹ ط§ظ„ط£ظ…ط± ظ…ط·ظ„ظˆط¨.")]
+    [StringLength(20)]
+    [RegularExpression(@"^\+?[0-9]{10,15}$", ErrorMessage = "ط±ظ‚ظ… ظ‡ط§طھظپ ظˆظ„ظٹ ط§ظ„ط£ظ…ط± ط؛ظٹط± طµط­ظٹط­.")]
+    public string ParentPhoneNumber { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "طھط§ط±ظٹط® ط§ظ„ظ…ظٹظ„ط§ط¯ ظ…ط·ظ„ظˆط¨.")]
+    public DateOnly? DateOfBirth { get; set; }
+
+    [Required(ErrorMessage = "ط§ظ„ظ†ظˆط¹ ظ…ط·ظ„ظˆط¨.")]
+    [EnumDataType(typeof(Gender), ErrorMessage = "ظ‚ظٹظ…ط© ط§ظ„ظ†ظˆط¹ ط؛ظٹط± طµط­ظٹط­ط©.")]
+    public Gender? Gender { get; set; }
+
+    /// <summary>The teacher-provided group code. Required: students cannot self-register freely.</summary>
+    [Required(ErrorMessage = "A group join code is required.")]
+    [StringLength(8, MinimumLength = 8, ErrorMessage = "The join code must be exactly 8 characters.")]
+    public string JoinCode { get; set; } = string.Empty;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Auth\RegisterTeacherRequestDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+
+namespace TeacherAssistant.Application.DTOs.Auth;
+
+public class RegisterTeacherRequestDto
+{
+    [Required, StringLength(150, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+
+    [Required, EmailAddress, StringLength(256)]
+    public string Email { get; set; } = string.Empty;
+
+    [Required, StrongPassword]
+    public string Password { get; set; } = string.Empty;
+
+    /// <summary>Lowercase subdomain, for example "ahmed" for ahmed.ourplatform.com.</summary>
+    [Required, StringLength(63, MinimumLength = 3)]
+    public string Subdomain { get; set; } = string.Empty;
+
+    /// <summary>Public business name. Falls back to the teacher's name when omitted.</summary>
+    [StringLength(150, MinimumLength = 2)]
+    public string? TenantName { get; set; }
+
+    [Url, StringLength(500)]
+    public string? LogoUrl { get; set; }
+
+    [RegularExpression("^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+        ErrorMessage = "PrimaryColor must be a hex color such as #0F766E.")]
+    public string? PrimaryColor { get; set; }
+
+    [StringLength(1000)]
+    public string? Bio { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Groups\CreateGroupDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+
+namespace TeacherAssistant.Application.DTOs.Groups;
+
+public class CreateGroupDto
+{
+    [Required, StringLength(150, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+
+    [StringLength(500)]
+    public string? ScheduleText { get; set; }
+
+    /// <summary>When false the group does not accept joins by code yet. Defaults to true.</summary>
+    public bool IsOpen { get; set; } = true;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Groups\GroupDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Groups;
+
+public class GroupDto
+{
+    public Guid Id { get; set; }
+    public Guid SubjectId { get; set; }
+    public string SubjectTitle { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string? ScheduleText { get; set; }
+    public string JoinCode { get; set; } = string.Empty;
+    public bool IsCodeActive { get; set; }
+    public bool IsOpen { get; set; }
+    public int StudentsCount { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Groups\GroupMemberDto.cs
+==================================================
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Groups;
+
+public class GroupMemberDto
+{
+    public Guid GroupId { get; set; }
+    public string GroupName { get; set; } = string.Empty;
+    public Guid StudentId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? PhoneNumber { get; set; }
+    public string? ParentPhoneNumber { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public Gender? Gender { get; set; }
+    public DateTime JoinedAt { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Groups\JoinGroupDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+
+namespace TeacherAssistant.Application.DTOs.Groups;
+
+public class JoinGroupDto
+{
+    [Required, StringLength(8, MinimumLength = 8)]
+    public string Code { get; set; } = string.Empty;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Groups\MoveStudentDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+
+namespace TeacherAssistant.Application.DTOs.Groups;
+
+public class MoveStudentDto
+{
+    [Required]
+    public Guid TargetGroupId { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Groups\MyGroupDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Groups;
+
+public class MyGroupDto
+{
+    public Guid GroupId { get; set; }
+    public string GroupName { get; set; } = string.Empty;
+    public string? ScheduleText { get; set; }
+    public Guid SubjectId { get; set; }
+    public string SubjectTitle { get; set; } = string.Empty;
+    public string? SubjectGradeLevel { get; set; }
+    public string InstructorName { get; set; } = string.Empty;
+    public DateTime JoinedAt { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Groups\UpdateGroupDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+
+namespace TeacherAssistant.Application.DTOs.Groups;
+
+public class UpdateGroupDto
+{
+    [Required, StringLength(150, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+
+    [StringLength(500)]
+    public string? ScheduleText { get; set; }
+
+    public bool IsOpen { get; set; } = true;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Payments\CheckoutRequestDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Payments;
+
+public class CheckoutRequestDto
+{
+    public Guid SubjectId { get; set; }
+    public string PaymentProvider { get; set; } = "Stripe"; // Stripe, Fawry, Paymob
+    public string SuccessUrl { get; set; } = string.Empty;
+    public string CancelUrl { get; set; } = string.Empty;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Payments\CheckoutResponseDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Payments;
+
+public class CheckoutResponseDto
+{
+    public string CheckoutUrl { get; set; } = string.Empty;
+    public string SessionId { get; set; } = string.Empty;
+    public Guid EnrollmentId { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Payments\LessonPaymentDtos.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Payments;
+
+public class InitiateLessonPaymentDto
+{
+    /// <summary>Fawry, VodafoneCash, or PaymobCard.</summary>
+    [Required(ErrorMessage = "ظٹط±ط¬ظ‰ ط§ط®طھظٹط§ط± ظˆط³ظٹظ„ط© ط§ظ„ط¯ظپط¹.")]
+    [StringLength(50)]
+    public string Provider { get; set; } = "Fawry";
+
+    [StringLength(20)]
+    public string? WalletPhone { get; set; }
+}
+
+public class LessonPaymentSessionDto
+{
+    public Guid PurchaseId { get; set; }
+    public Guid LessonId { get; set; }
+    public string LessonTitle { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Provider { get; set; } = string.Empty;
+    public string ReferenceCode { get; set; } = string.Empty;
+    public PaymentStatus Status { get; set; }
+    public DateTime? ExpiresAt { get; set; }
+    public string Instructions { get; set; } = string.Empty;
+    public DateTime? PaidAt { get; set; }
+    public bool IsMockMode { get; set; } = true;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Payments\PaymentWebhookDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Payments;
+
+public class PaymentWebhookDto
+{
+    public string Provider { get; set; } = string.Empty; // Stripe, Fawry, Paymob
+    public string EventType { get; set; } = string.Empty;
+    public string TransactionReference { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public string Status { get; set; } = string.Empty;
+    public string RawPayload { get; set; } = string.Empty;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Quizzes\AssessmentDtos.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Quizzes;
+
+public class QuizQuestionDto
+{
+    public string Id { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "ظ†طµ ط§ظ„ط³ط¤ط§ظ„ ظ…ط·ظ„ظˆط¨.")]
+    [StringLength(1000, MinimumLength = 2)]
+    public string Prompt { get; set; } = string.Empty;
+
+    [Required]
+    public List<string> Options { get; set; } = new();
+
+    /// <summary>Zero-based index of the correct option. Stripped (null) for students before submission.</summary>
+    public int? CorrectOptionIndex { get; set; }
+
+    public decimal Points { get; set; } = 1;
+}
+
+public class CreateQuizDto
+{
+    [Required(ErrorMessage = "ط¹ظ†ظˆط§ظ† ط§ظ„ظˆط§ط¬ط¨ ط£ظˆ ط§ظ„ط§ظ…طھط­ط§ظ† ظ…ط·ظ„ظˆط¨.")]
+    [StringLength(250, MinimumLength = 2)]
+    public string Title { get; set; } = string.Empty;
+
+    public Guid? LessonId { get; set; }
+
+    public AssessmentType Type { get; set; } = AssessmentType.Homework;
+
+    public AssessmentPlacement Placement { get; set; } = AssessmentPlacement.AfterLesson;
+
+    public DateTime? AvailableFrom { get; set; }
+
+    public DateTime? DueAt { get; set; }
+
+    public int? DurationMinutes { get; set; }
+
+    [Range(0, 100)]
+    public int PassingScorePercent { get; set; } = 50;
+
+    public bool IsPublished { get; set; } = true;
+
+    [Required]
+    public List<QuizQuestionDto> Questions { get; set; } = new();
+}
+
+public class StudentQuizSubmissionSummaryDto
+{
+    public Guid SubmissionId { get; set; }
+    public decimal? Score { get; set; }
+    public decimal TotalScore { get; set; }
+    public decimal? Percentage { get; set; }
+    public bool Passed { get; set; }
+    public string? Feedback { get; set; }
+    public DateTime SubmittedAt { get; set; }
+    public Dictionary<string, int>? Answers { get; set; }
+}
+
+public class QuizSummaryItemDto
+{
+    public Guid Id { get; set; }
+    public Guid SubjectId { get; set; }
+    public Guid? LessonId { get; set; }
+    public string? LessonTitle { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public AssessmentType Type { get; set; }
+    public AssessmentPlacement Placement { get; set; }
+    public DateTime? AvailableFrom { get; set; }
+    public DateTime? DueAt { get; set; }
+    public int? DurationMinutes { get; set; }
+    public int PassingScorePercent { get; set; }
+    public bool IsPublished { get; set; }
+    public int QuestionsCount { get; set; }
+    public decimal TotalScore { get; set; }
+    public int SubmissionsCount { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public StudentQuizSubmissionSummaryDto? MySubmission { get; set; }
+}
+
+public class QuizDetailDto : QuizSummaryItemDto
+{
+    public List<QuizQuestionDto> Questions { get; set; } = new();
+}
+
+public class SubmitQuizAnswersDto
+{
+    [Required]
+    public Dictionary<string, int> Answers { get; set; } = new();
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Quizzes\GenerateQuizRequestDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Quizzes;
+
+public class GenerateQuizRequestDto
+{
+    public Guid SubjectId { get; set; }
+    public Guid? LessonId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public int NumberOfQuestions { get; set; } = 5;
+    public string DifficultyLevel { get; set; } = "Medium"; // Easy, Medium, Hard
+    public Stream? FileStream { get; set; }
+    public string? FileName { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Quizzes\QuizDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Quizzes;
+
+public class QuizDto
+{
+    public Guid Id { get; set; }
+    public Guid SubjectId { get; set; }
+    public Guid? LessonId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string QuestionsData { get; set; } = string.Empty;
+    public decimal TotalScore { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Quizzes\SubmissionResultDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Quizzes;
+
+public class SubmissionResultDto
+{
+    public Guid SubmissionId { get; set; }
+    public Guid QuizId { get; set; }
+    public Guid StudentId { get; set; }
+    public decimal Score { get; set; }
+    public decimal TotalScore { get; set; }
+    public decimal Percentage => TotalScore > 0 ? (Score / TotalScore) * 100 : 0;
+    public string? Feedback { get; set; }
+    public DateTime SubmittedAt { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Quizzes\SubmitQuizRequestDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Quizzes;
+
+public class SubmitQuizRequestDto
+{
+    public string AnswersData { get; set; } = string.Empty; // JSON structure representing student's submitted choices
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Students\ResetStudentPasswordDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+
+namespace TeacherAssistant.Application.DTOs.Students;
+
+public class ResetStudentPasswordDto
+{
+    [Required, StrongPassword]
+    public string NewPassword { get; set; } = string.Empty;
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Students\StudentTrackingDtos.cs
+==================================================
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Students;
+
+public class StudentSummaryDto
+{
+    public Guid StudentId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? PhoneNumber { get; set; }
+    public string? ParentPhoneNumber { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public Gender? Gender { get; set; }
+    public List<string> Groups { get; set; } = new();
+    public int CompletedQuizzesCount { get; set; }
+    public int TotalQuizzesCount { get; set; }
+    public decimal? AverageScorePercentage { get; set; }
+    public DateTime? LastSubmissionAt { get; set; }
+    public DateTime? PasswordResetRequestedAt { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public class StudentGroupSummaryDto
+{
+    public Guid GroupId { get; set; }
+    public string GroupName { get; set; } = string.Empty;
+    public string SubjectTitle { get; set; } = string.Empty;
+    public DateTime JoinedAt { get; set; }
+}
+
+public class StudentSubmissionItemDto
+{
+    public Guid QuizId { get; set; }
+    public string QuizTitle { get; set; } = string.Empty;
+    public string SubjectTitle { get; set; } = string.Empty;
+    public decimal? Score { get; set; }
+    public decimal TotalScore { get; set; }
+    public decimal? Percentage { get; set; }
+    public string? Feedback { get; set; }
+    public DateTime SubmittedAt { get; set; }
+}
+
+public class PendingQuizItemDto
+{
+    public Guid QuizId { get; set; }
+    public string QuizTitle { get; set; } = string.Empty;
+    public string SubjectTitle { get; set; } = string.Empty;
+    public decimal TotalScore { get; set; }
+}
+
+public class StudentProgressDto
+{
+    public Guid StudentId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string? PhoneNumber { get; set; }
+    public string? ParentPhoneNumber { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public Gender? Gender { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public int TotalQuizzesAvailable { get; set; }
+    public int CompletedQuizzes { get; set; }
+    public int PendingQuizzesCount { get; set; }
+    public int TotalLessonsAvailable { get; set; }
+    public int CompletedLessonsCount { get; set; }
+    public decimal? AverageScorePercentage { get; set; }
+    public DateTime? LastSubmissionAt { get; set; }
+    public List<StudentGroupSummaryDto> Groups { get; set; } = new();
+    public List<StudentSubmissionItemDto> CompletedSubmissions { get; set; } = new();
+    public List<PendingQuizItemDto> PendingQuizzes { get; set; } = new();
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\CreateLessonDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+public class CreateLessonDto
+{
+    [Required, StringLength(200, MinimumLength = 2)]
+    public string Title { get; set; } = string.Empty;
+
+    [StringLength(2000)]
+    public string Description { get; set; } = string.Empty;
+
+    [EnumDataType(typeof(ContentType))]
+    public ContentType ContentType { get; set; } = ContentType.Video;
+
+    [Required, HttpUrl, StringLength(500)]
+    public string ContentUrl { get; set; } = string.Empty;
+
+    public bool IsPublished { get; set; }
+
+    [Range(0, 100000)]
+    public decimal Price { get; set; }
+
+    [StringLength(150)]
+    public string? ModuleTitle { get; set; }
+
+    public DateTime? AvailableAt { get; set; }
+
+    public bool RequiresPreviousCompletion { get; set; }
+
+    [HttpUrl, StringLength(500)]
+    public string? AttachmentUrl { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\CreateSubjectDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+public class CreateSubjectDto
+{
+    [Required, StringLength(200, MinimumLength = 2)]
+    public string Title { get; set; } = string.Empty;
+
+    [StringLength(2000)]
+    public string Description { get; set; } = string.Empty;
+
+    [StringLength(60)]
+    public string? GradeLevel { get; set; }
+
+    [HttpUrl, StringLength(500)]
+    public string? ThumbnailUrl { get; set; }
+
+    public bool IsPublished { get; set; }
+
+    [Range(0, 100000)]
+    public decimal Price { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\LessonDto.cs
+==================================================
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+/// <summary>Full lesson, including the external ContentUrl.</summary>
+public class LessonDto
+{
+    public Guid Id { get; set; }
+    public Guid SubjectId { get; set; }
+    public string SubjectTitle { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public ContentType ContentType { get; set; }
+    public string ContentUrl { get; set; } = string.Empty;
+    public int SortOrder { get; set; }
+    public bool IsPublished { get; set; }
+    public decimal Price { get; set; }
+    public bool IsPurchased { get; set; }
+    public string? ModuleTitle { get; set; }
+    public DateTime? AvailableAt { get; set; }
+    public bool RequiresPreviousCompletion { get; set; }
+    public string? AttachmentUrl { get; set; }
+    public bool IsCompleted { get; set; }
+    public int ViewCount { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\LessonSummaryDto.cs
+==================================================
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+public class LessonSummaryDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public ContentType ContentType { get; set; }
+    public int SortOrder { get; set; }
+    public bool IsPublished { get; set; }
+    public decimal Price { get; set; }
+    public bool IsPurchased { get; set; }
+    public string? ModuleTitle { get; set; }
+    public DateTime? AvailableAt { get; set; }
+    public bool RequiresPreviousCompletion { get; set; }
+    public string? AttachmentUrl { get; set; }
+    public bool IsLocked { get; set; }
+    public string? LockReason { get; set; }
+    public bool IsCompleted { get; set; }
+    public int ViewCount { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\ReorderLessonsDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+/// <summary>The full list of lesson ids for a subject, in the desired order.</summary>
+public class ReorderLessonsDto
+{
+    [Required]
+    public List<Guid> LessonIds { get; set; } = new();
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\SubjectDetailDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+public class SubjectDetailDto
+{
+    public Guid Id { get; set; }
+    public Guid InstructorId { get; set; }
+    public string InstructorName { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string? GradeLevel { get; set; }
+    public string? ThumbnailUrl { get; set; }
+    public bool IsPublished { get; set; }
+    public decimal Price { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
+
+    /// <summary>Lesson summaries only. ContentUrl is intentionally absent here.</summary>
+    public List<LessonSummaryDto> Lessons { get; set; } = new();
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\SubjectSummaryDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+public class SubjectSummaryDto
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string? GradeLevel { get; set; }
+    public string? ThumbnailUrl { get; set; }
+    public bool IsPublished { get; set; }
+    public int LessonsCount { get; set; }
+    public decimal Price { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\UpdateLessonDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+using TeacherAssistant.Domain.Enums;
+
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+public class UpdateLessonDto
+{
+    [Required, StringLength(200, MinimumLength = 2)]
+    public string Title { get; set; } = string.Empty;
+
+    [StringLength(2000)]
+    public string Description { get; set; } = string.Empty;
+
+    [EnumDataType(typeof(ContentType))]
+    public ContentType ContentType { get; set; } = ContentType.Video;
+
+    [Required, HttpUrl, StringLength(500)]
+    public string ContentUrl { get; set; } = string.Empty;
+
+    public bool IsPublished { get; set; }
+
+    [Range(0, 100000)]
+    public decimal Price { get; set; }
+
+    [StringLength(150)]
+    public string? ModuleTitle { get; set; }
+
+    public DateTime? AvailableAt { get; set; }
+
+    public bool RequiresPreviousCompletion { get; set; }
+
+    [HttpUrl, StringLength(500)]
+    public string? AttachmentUrl { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Subjects\UpdateSubjectDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+
+namespace TeacherAssistant.Application.DTOs.Subjects;
+
+public class UpdateSubjectDto
+{
+    [Required, StringLength(200, MinimumLength = 2)]
+    public string Title { get; set; } = string.Empty;
+
+    [StringLength(2000)]
+    public string Description { get; set; } = string.Empty;
+
+    [StringLength(60)]
+    public string? GradeLevel { get; set; }
+
+    [HttpUrl, StringLength(500)]
+    public string? ThumbnailUrl { get; set; }
+
+    public bool IsPublished { get; set; }
+
+    [Range(0, 100000)]
+    public decimal Price { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Tenants\LandingPageDto.cs
+==================================================
+using System.Text.Json.Nodes;
+
+namespace TeacherAssistant.Application.DTOs.Tenants;
+
+public class LandingPageDto
+{
+    public int Version { get; set; } = 1;
+    public LandingThemeDto Theme { get; set; } = new();
+    public List<LandingSectionDto> Sections { get; set; } = new();
+}
+
+public class LandingThemeDto
+{
+    public string PrimaryColor { get; set; } = "#0F766E";
+    public string SecondaryColor { get; set; } = "#0D9488";
+    public string BackgroundColor { get; set; } = "#FFFFFF";
+    public string TextColor { get; set; } = "#0F172A";
+    public string FontFamily { get; set; } = "Cairo";
+    public string BorderRadius { get; set; } = "xl";
+    public string ButtonStyle { get; set; } = "solid";
+    public string? HeroImageUrl { get; set; }
+}
+
+public class LandingSectionDto
+{
+    public string Id { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public bool Enabled { get; set; } = true;
+    public string Variant { get; set; } = string.Empty;
+    public JsonNode? Content { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Tenants\SubdomainAvailabilityDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Tenants;
+
+public class SubdomainAvailabilityDto
+{
+    public string Subdomain { get; set; } = string.Empty;
+    public bool Available { get; set; }
+    public string? Reason { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Tenants\TenantBrandingDto.cs
+==================================================
+namespace TeacherAssistant.Application.DTOs.Tenants;
+
+public class TenantBrandingDto
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Subdomain { get; set; } = string.Empty;
+    public string? LogoUrl { get; set; }
+    public string? PrimaryColor { get; set; }
+    public string? Bio { get; set; }
+}
+
+==================================================
+FILE: D:\Final Project DEPI\TeacherAssistant\src\TeacherAssistant.Application\DTOs\Tenants\UpdateTenantBrandingDto.cs
+==================================================
+using System.ComponentModel.DataAnnotations;
+using TeacherAssistant.Application.Common.Validation;
+
+namespace TeacherAssistant.Application.DTOs.Tenants;
+
+/// <summary>
+/// Null values leave the field unchanged; an empty string clears optional fields.
+/// </summary>
+public class UpdateTenantBrandingDto
+{
+    [StringLength(150, MinimumLength = 2)]
+    public string? Name { get; set; }
+
+    [HttpUrl, StringLength(500)]
+    public string? LogoUrl { get; set; }
+
+    [RegularExpression("^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+        ErrorMessage = "PrimaryColor must be a hex color such as #0F766E.")]
+    public string? PrimaryColor { get; set; }
+
+    [StringLength(1000)]
+    public string? Bio { get; set; }
+}
+
