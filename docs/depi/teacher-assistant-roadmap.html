@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Teacher Assistant LMS — Tarabeza · DEPI Roadmap</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:2560px; height:1440px; overflow:hidden; }
+  body {
+    font-family:"Noto Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
+    background:linear-gradient(135deg,#EEF2F9 0%,#E6ECF7 55%,#EFE9FB 100%);
+    color:#0F1E3D;
+  }
+  .stage { width:2560px; height:1440px; padding:40px 48px 34px; position:relative; }
+
+  /* ============ HEADER ============ */
+  header { display:flex; align-items:center; gap:36px; height:118px; }
+  .depi { display:flex; align-items:center; gap:20px; flex:0 0 auto; }
+  .depi-mark {
+    width:96px; height:96px; border-radius:22px;
+    background:linear-gradient(135deg,#0B2E6B 0%,#1447A6 45%,#6D28D9 100%);
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-size:34px; font-weight:800; letter-spacing:1px;
+    box-shadow:0 10px 26px rgba(11,46,107,.35);
+  }
+  .depi-text .depi-name { font-size:27px; font-weight:800; color:#0B2E6B; letter-spacing:.4px; line-height:1.1; }
+  .depi-text .depi-full { font-size:19px; color:#5A6B85; font-weight:600; letter-spacing:.2px; margin-top:3px; }
+  .track-pill {
+    display:inline-block; margin-top:9px; padding:6px 14px; border-radius:999px;
+    background:#FFF1E6; color:#C2410C; border:1.5px solid #FDBA74;
+    font-size:18px; font-weight:700;
+  }
+  .track-pill b { color:#9A3412; }
+  .title-block { flex:1 1 auto; text-align:left; padding-left:8px; }
+  .eyebrow { font-size:16px; font-weight:800; letter-spacing:4px; color:#6D28D9; text-transform:uppercase; }
+  h1 { font-size:47px; font-weight:800; color:#0B2E6B; line-height:1.12; margin-top:4px; letter-spacing:-.5px; }
+  h1 .grad { background:linear-gradient(90deg,#1447A6,#6D28D9 60%,#0891B2); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .subtitle { font-size:22px; color:#44546E; margin-top:7px; font-weight:500; }
+  .live-chip {
+    flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:8px;
+  }
+  .live {
+    display:flex; align-items:center; gap:10px; background:#fff; border:1.5px solid #BBF7D0;
+    border-radius:999px; padding:11px 20px; font-size:20px; font-weight:700; color:#15803D;
+    box-shadow:0 6px 18px rgba(21,128,61,.14);
+  }
+  .dot { width:12px; height:12px; border-radius:50%; background:#22C55E; box-shadow:0 0 0 4px rgba(34,197,94,.25); }
+  .grad-tag { font-size:17px; font-weight:700; color:#5A6B85; letter-spacing:1px; }
+
+  /* ============ ROADMAP ROW ============ */
+  .roadmap { display:flex; align-items:stretch; margin-top:24px; height:622px; }
+  .card {
+    flex:0 0 464px; background:#fff; border-radius:26px; padding:26px 28px 24px;
+    box-shadow:0 14px 34px rgba(15,30,61,.10); border-top:6px solid #1447A6;
+    display:flex; flex-direction:column; position:relative;
+  }
+  .card.c-orange { border-top-color:#F97316; }
+  .card.c-blue   { border-top-color:#1447A6; }
+  .card.c-purple { border-top-color:#6D28D9; }
+  .card.c-cyan   { border-top-color:#0891B2; }
+  .card.c-green  { border-top-color:#16A34A; }
+  .card-head { display:flex; align-items:center; gap:16px; }
+  .step {
+    width:46px; height:46px; border-radius:50%; flex:0 0 46px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:21px; font-weight:800; color:#fff;
+  }
+  .c-orange .step { background:linear-gradient(135deg,#F97316,#EA580C); }
+  .c-blue   .step { background:linear-gradient(135deg,#1447A6,#0B2E6B); }
+  .c-purple .step { background:linear-gradient(135deg,#7C3AED,#6D28D9); }
+  .c-cyan   .step { background:linear-gradient(135deg,#06B6D4,#0891B2); }
+  .c-green  .step { background:linear-gradient(135deg,#22C55E,#15803D); }
+  .icon-badge {
+    width:56px; height:56px; border-radius:16px; flex:0 0 56px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .c-orange .icon-badge { background:#FFF1E6; color:#EA580C; }
+  .c-blue   .icon-badge { background:#E8EEFB; color:#1447A6; }
+  .c-purple .icon-badge { background:#F1EAFE; color:#6D28D9; }
+  .c-cyan   .icon-badge { background:#E0F5FA; color:#0891B2; }
+  .c-green  .icon-badge { background:#E7F8EC; color:#15803D; }
+  .icon-badge svg { width:30px; height:30px; }
+  .card-title { font-size:26px; font-weight:800; color:#0F1E3D; letter-spacing:.2px; line-height:1.15; }
+  .card-sub { font-size:17px; color:#7A8AA5; font-weight:600; margin-top:2px; }
+  .card-body { margin-top:20px; flex:1; display:flex; flex-direction:column; }
+  .bullet { display:flex; gap:13px; align-items:flex-start; margin-bottom:17px; }
+  .bullet:last-child { margin-bottom:0; }
+  .bullet .b-dot { width:11px; height:11px; border-radius:50%; margin-top:9px; flex:0 0 11px; }
+  .c-orange .b-dot { background:#F97316; }
+  .c-blue   .b-dot { background:#1447A6; }
+  .c-purple .b-dot { background:#6D28D9; }
+  .c-cyan   .b-dot { background:#0891B2; }
+  .c-green  .b-dot { background:#16A34A; }
+  .bullet .b-text { font-size:21px; line-height:1.38; color:#22314F; font-weight:600; }
+  .bullet .b-text small { display:block; font-size:18px; color:#6B7B96; font-weight:500; margin-top:2px; }
+  .arrow { flex:0 0 36px; display:flex; align-items:center; justify-content:center; }
+  .arrow .chev {
+    width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,#1447A6,#6D28D9);
+    display:flex; align-items:center; justify-content:center; box-shadow:0 6px 14px rgba(20,71,166,.35);
+  }
+  .arrow svg { width:20px; height:20px; }
+
+  .role-chips { display:flex; gap:8px; margin-top:auto; padding-top:16px; }
+  .role-chip {
+    flex:1; text-align:center; padding:9px 4px; border-radius:12px; font-size:17px; font-weight:700;
+    background:#EEF2FB; color:#1447A6; border:1.5px solid #D5E0F5;
+  }
+
+  /* features grid inside card 3 */
+  .feat-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .feat {
+    background:#F7F8FC; border:1.5px solid #E7EAF3; border-radius:16px; padding:14px 15px 12px;
+  }
+  .feat .f-ic { width:34px; height:34px; border-radius:10px; background:#F1EAFE; color:#6D28D9;
+    display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
+  .feat .f-ic svg { width:19px; height:19px; }
+  .feat .f-t { font-size:19px; font-weight:800; color:#1B2A4A; line-height:1.2; }
+  .feat .f-d { font-size:16.5px; color:#5F7089; line-height:1.32; margin-top:3px; font-weight:500; }
+
+  /* architecture mini-flow inside card 4 */
+  .flow { display:flex; flex-direction:column; align-items:stretch; }
+  .flow-node {
+    display:flex; align-items:center; gap:12px; background:#F2F7FB; border:1.5px solid #DCE9F5;
+    border-radius:14px; padding:10px 14px;
+  }
+  .flow-node .fn-ic { width:36px; height:36px; border-radius:10px; background:#fff; color:#0891B2;
+    display:flex; align-items:center; justify-content:center; flex:0 0 36px; border:1.5px solid #CFE8F2; }
+  .flow-node .fn-ic svg { width:20px; height:20px; }
+  .flow-node .fn-t { font-size:19px; font-weight:800; color:#12324A; line-height:1.2; }
+  .flow-node .fn-d { font-size:16.5px; color:#5F7089; font-weight:500; line-height:1.25; }
+  .flow-arrow { height:15px; display:flex; align-items:center; justify-content:center; color:#0891B2; }
+  .flow-arrow svg { width:16px; height:16px; }
+  .arch-chips { display:flex; gap:8px; margin-top:14px; }
+  .arch-chip {
+    flex:1; text-align:center; padding:8px 4px; border-radius:11px; font-size:15.5px; font-weight:700;
+    background:#E0F5FA; color:#0E7490; border:1.5px solid #BDE9F2;
+  }
+
+  /* deployment stats inside card 5 */
+  .stat-row { display:flex; gap:12px; margin-bottom:16px; }
+  .stat {
+    flex:1; background:#F2FBF4; border:1.5px solid #CDEED6; border-radius:16px; padding:13px 10px 11px; text-align:center;
+  }
+  .stat .s-num { font-size:32px; font-weight:800; color:#15803D; line-height:1; }
+  .stat .s-lbl { font-size:15.5px; font-weight:700; color:#3F6212; margin-top:5px; line-height:1.25; }
+
+  /* ============ ROW B ============ */
+  .rowb { display:flex; gap:36px; margin-top:24px; height:348px; }
+  .panel {
+    background:#fff; border-radius:26px; padding:24px 28px;
+    box-shadow:0 14px 34px rgba(15,30,61,.10); display:flex; flex-direction:column;
+  }
+  .panel-head { display:flex; align-items:center; gap:13px; margin-bottom:18px; }
+  .panel-head .p-ic { width:44px; height:44px; border-radius:13px; display:flex; align-items:center; justify-content:center; }
+  .panel-head .p-ic svg { width:24px; height:24px; }
+  .panel-head h2 { font-size:24px; font-weight:800; color:#0F1E3D; }
+  .panel-head span { font-size:16px; color:#7A8AA5; font-weight:600; margin-left:2px; }
+  .p-stack { flex:0 0 812px; }
+  .p-stack .p-ic { background:#E8EEFB; color:#1447A6; }
+  .badges { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .badge {
+    text-align:center; padding:12px 6px; border-radius:13px; font-size:19.5px; font-weight:700;
+    background:linear-gradient(135deg,#F2F6FE,#EFF3FB); border:1.5px solid #D8E2F4; color:#123B8F;
+  }
+  .badge.hot { background:linear-gradient(135deg,#1447A6,#6D28D9); color:#fff; border-color:#1447A6; }
+  .p-time { flex:1; }
+  .p-time .p-ic { background:#F1EAFE; color:#6D28D9; }
+  .timeline { position:relative; margin-top:26px; padding:0 6px; }
+  .tl-line { position:absolute; left:20px; right:20px; top:8px; height:4px; border-radius:2px;
+    background:linear-gradient(90deg,#1447A6,#6D28D9,#0891B2,#F97316,#16A34A); }
+  .tl-nodes { display:flex; justify-content:space-between; position:relative; }
+  .tl-node { flex:1; text-align:center; padding:0 6px; }
+  .tl-dot {
+    width:20px; height:20px; border-radius:50%; background:#fff; border:4.5px solid #1447A6;
+    margin:0 auto; position:relative; z-index:2;
+  }
+  .tl-node:nth-child(2) .tl-dot { border-color:#6D28D9; }
+  .tl-node:nth-child(3) .tl-dot { border-color:#0891B2; }
+  .tl-node:nth-child(4) .tl-dot { border-color:#F97316; }
+  .tl-node:nth-child(5) .tl-dot { border-color:#16A34A; }
+  .tl-name { font-size:18.5px; font-weight:800; color:#1B2A4A; line-height:1.25; margin-top:14px; min-height:70px; }
+  .tl-date { font-size:16.5px; font-weight:700; color:#6D28D9; margin-top:5px; }
+  .tl-range { font-size:15.5px; color:#7A8AA5; font-weight:600; margin-top:2px; }
+  .p-out { flex:0 0 700px; }
+  .p-out .p-ic { background:#E7F8EC; color:#15803D; }
+  .out-row { display:flex; align-items:center; gap:12px; margin-bottom:13px; }
+  .out-row:last-child { margin-bottom:0; }
+  .out-check {
+    width:30px; height:30px; border-radius:50%; background:#16A34A; color:#fff; flex:0 0 30px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .out-check svg { width:17px; height:17px; }
+  .out-text { font-size:20px; font-weight:600; color:#22314F; line-height:1.3; }
+  .out-text b { color:#0F1E3D; }
+
+  /* ============ FUTURE STRIP ============ */
+  .future {
+    margin-top:22px; height:132px; border-radius:24px;
+    background:linear-gradient(90deg,#0B2E6B 0%,#1447A6 45%,#6D28D9 100%);
+    display:flex; align-items:center; gap:28px; padding:20px 30px;
+    box-shadow:0 14px 30px rgba(11,46,107,.30);
+  }
+  .future-label { flex:0 0 250px; color:#fff; }
+  .future-label .fl-eyebrow { font-size:15px; font-weight:800; letter-spacing:3px; color:#7DD3FC; }
+  .future-label .fl-title { font-size:26px; font-weight:800; line-height:1.2; margin-top:5px; }
+  .future-chips { flex:1; display:grid; grid-template-columns:repeat(3,1fr); gap:11px 14px; }
+  .f-chip {
+    display:flex; align-items:center; gap:9px; background:rgba(255,255,255,.13);
+    border:1.5px solid rgba(255,255,255,.30); border-radius:13px; padding:10px 13px;
+    color:#fff; font-size:17.5px; font-weight:600; line-height:1.25;
+  }
+  .f-chip svg { width:19px; height:19px; flex:0 0 19px; color:#FDBA74; }
+  .f-chip .ai-tag {
+    background:#F97316; color:#fff; font-size:13px; font-weight:800; padding:2px 8px; border-radius:999px; letter-spacing:.5px;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    margin-top:20px; display:flex; justify-content:space-between; align-items:center;
+    font-size:17.5px; color:#5A6B85; font-weight:600;
+  }
+  footer b { color:#0B2E6B; }
+  footer .mono { font-weight:700; color:#1447A6; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="depi">
+      <div class="depi-mark">DEPI</div>
+      <div class="depi-text">
+        <div class="depi-name">Digital Egypt Pioneers Initiative</div>
+        <div class="depi-full">DEPI &nbsp;·&nbsp; Graduation Project</div>
+        <span class="track-pill">Track: <b>Full Stack .NET</b></span>
+      </div>
+    </div>
+    <div class="title-block">
+      <div class="eyebrow">Project Roadmap · One-Slide Overview</div>
+      <h1>Teacher Assistant LMS <span class="grad">— Tarabeza</span></h1>
+      <div class="subtitle">Multi-tenant SaaS platform — every teacher gets their own branded portal for lessons, groups, auto-graded quizzes &amp; local e-payments.</div>
+    </div>
+    <div class="live-chip">
+      <div class="live"><span class="dot"></span> LIVE · tarabeza.runasp.net</div>
+      <div class="grad-tag">Team of 5 · DEPI 2026</div>
+    </div>
+  </header>
+
+  <!-- ================= ROADMAP ================= -->
+  <div class="roadmap">
+
+    <!-- 01 PROBLEM -->
+    <div class="card c-orange">
+      <div class="card-head">
+        <div class="step">01</div>
+        <div class="icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div>
+          <div class="card-title">The Problem</div>
+          <div class="card-sub">How teachers work today</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">WhatsApp &amp; Facebook groups<small>Students managed in scattered chats</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Scattered PDF files<small>Lessons spread across devices &amp; drives</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">YouTube video links<small>No structure, no tracking, no control</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Cash fee collection<small>Manual payments, no records</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">No single system<small>Fragmented tools, wasted time</small></div></div>
+      </div>
+    </div>
+
+    <div class="arrow"><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+
+    <!-- 02 SOLUTION -->
+    <div class="card c-blue">
+      <div class="card-head">
+        <div class="step">02</div>
+        <div class="icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <div class="card-title">The Solution</div>
+          <div class="card-sub">One platform, everything in it</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Own site per teacher<small>Personal subdomain, e.g. tarek.platform.com</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Lessons &amp; subjects<small>Video / PDF, modules, drip scheduling</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Groups with join codes<small>Students join by code, one group per subject</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Auto-graded quizzes<small>MCQ, deadlines, pre-lesson gating</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Sell lectures online<small>Fawry · Vodafone Cash · Paymob</small></div></div>
+        <div class="role-chips">
+          <div class="role-chip">Admin</div>
+          <div class="role-chip">Instructor</div>
+          <div class="role-chip">Assistant</div>
+          <div class="role-chip">Student</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow"><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+
+    <!-- 03 FEATURES -->
+    <div class="card c-purple">
+      <div class="card-head">
+        <div class="step">03</div>
+        <div class="icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Core Features</div>
+          <div class="card-sub">Built for teachers &amp; students</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="feat-grid">
+          <div class="feat">
+            <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div>
+            <div class="f-t">Landing Builder</div>
+            <div class="f-d">No-code page, drag &amp; drop, 4 templates</div>
+          </div>
+          <div class="feat">
+            <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+            <div class="f-t">Subjects &amp; Lessons</div>
+            <div class="f-d">Video / PDF, drip release, sequential</div>
+          </div>
+          <div class="feat">
+            <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div class="f-t">Groups &amp; Join Codes</div>
+            <div class="f-d">8-char codes, 1 group per subject</div>
+          </div>
+          <div class="feat">
+            <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div class="f-t">Auto-graded Quizzes</div>
+            <div class="f-d">MCQ, passing score, deadlines</div>
+          </div>
+          <div class="feat">
+            <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+            <div class="f-t">Local Payments</div>
+            <div class="f-d">Fawry · Vodafone Cash · Paymob (mock)</div>
+          </div>
+          <div class="feat">
+            <div class="f-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg></div>
+            <div class="f-t">Student Tracking</div>
+            <div class="f-d">Progress, quiz scores, 360° view</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow"><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+
+    <!-- 04 ARCHITECTURE -->
+    <div class="card c-cyan">
+      <div class="card-head">
+        <div class="step">04</div>
+        <div class="icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Architecture</div>
+          <div class="card-sub">4-layer Clean Architecture</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="flow">
+          <div class="flow-node">
+            <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <div><div class="fn-t">Users</div><div class="fn-d">Admin · Instructor · Assistant · Student</div></div>
+          </div>
+          <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="16"/><polyline points="6 12 12 18 18 12"/></svg></div>
+          <div class="flow-node">
+            <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+            <div><div class="fn-t">Frontend — React 19 SPA</div><div class="fn-d">TypeScript · Vite 6 · Tailwind CSS</div></div>
+          </div>
+          <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="16"/><polyline points="6 12 12 18 18 12"/></svg></div>
+          <div class="flow-node">
+            <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg></div>
+            <div><div class="fn-t">Backend API — ASP.NET Core 10</div><div class="fn-d">REST /api/v1 · Scalar docs · JWT + RBAC</div></div>
+          </div>
+          <div class="flow-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="16"/><polyline points="6 12 12 18 18 12"/></svg></div>
+          <div class="flow-node">
+            <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+            <div><div class="fn-t">Data — SQL Server · EF Core 10</div><div class="fn-d">12-table ERD · 12 migrations · Global query filter</div></div>
+          </div>
+        </div>
+        <div class="arch-chips">
+          <div class="arch-chip">X-Tenant Middleware</div>
+          <div class="arch-chip">Tenant Isolation</div>
+          <div class="arch-chip">Rate Limiting</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="arrow"><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div></div>
+
+    <!-- 05 DEPLOYED -->
+    <div class="card c-green">
+      <div class="card-head">
+        <div class="step">05</div>
+        <div class="icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+        </div>
+        <div>
+          <div class="card-title">Deployed &amp; Proven</div>
+          <div class="card-sub">Live in production</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="stat-row">
+          <div class="stat"><div class="s-num">82/82</div><div class="s-lbl">Integration tests</div></div>
+          <div class="stat"><div class="s-num">0</div><div class="s-lbl">Cross-tenant leaks</div></div>
+          <div class="stat"><div class="s-num">&lt;150ms</div><div class="s-lbl">Read latency</div></div>
+        </div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Live deployment<small>tarabeza.runasp.net — MonsterASP IIS + SQL Server</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">REST API /api/v1<small>Unified ApiResponse envelope · Scalar docs in dev</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Security built-in<small>JWT validation · role policies · strong passwords</small></div></div>
+        <div class="bullet"><span class="b-dot"></span><div class="b-text">Arabic RTL interface<small>Full RTL UI · demo tenants &amp; accounts seeded</small></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ================= ROW B ================= -->
+  <div class="rowb">
+
+    <!-- TECH STACK -->
+    <div class="panel p-stack">
+      <div class="panel-head">
+        <div class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <h2>Technology Stack</h2><span>· as documented</span>
+      </div>
+      <div class="badges">
+        <div class="badge hot">ASP.NET Core 10</div>
+        <div class="badge hot">EF Core 10</div>
+        <div class="badge hot">SQL Server</div>
+        <div class="badge hot">React 19</div>
+        <div class="badge">TypeScript</div>
+        <div class="badge">Vite 6</div>
+        <div class="badge">Tailwind CSS</div>
+        <div class="badge">xUnit</div>
+        <div class="badge">JWT</div>
+        <div class="badge">TanStack Query</div>
+        <div class="badge">dnd-kit</div>
+        <div class="badge">Radix UI</div>
+        <div class="badge">Axios</div>
+        <div class="badge">Zod</div>
+        <div class="badge">Scalar</div>
+        <div class="badge">SQLite · Tests</div>
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="panel p-time">
+      <div class="panel-head">
+        <div class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <h2>Development Timeline</h2><span>· Oct – Dec 2026</span>
+      </div>
+      <div class="timeline">
+        <div class="tl-line"></div>
+        <div class="tl-nodes">
+          <div class="tl-node">
+            <div class="tl-dot"></div>
+            <div class="tl-name">Planning &amp;<br>Research</div>
+            <div class="tl-date">P1</div>
+            <div class="tl-range">Oct 2 – 16</div>
+          </div>
+          <div class="tl-node">
+            <div class="tl-dot"></div>
+            <div class="tl-name">Requirements<br>&amp; Design</div>
+            <div class="tl-date">P2</div>
+            <div class="tl-range">Oct 9 – Nov 6</div>
+          </div>
+          <div class="tl-node">
+            <div class="tl-dot"></div>
+            <div class="tl-name">Backend &amp;<br>Multi-Tenancy</div>
+            <div class="tl-date">P3</div>
+            <div class="tl-range">Oct 16 – Nov 18</div>
+          </div>
+          <div class="tl-node">
+            <div class="tl-dot"></div>
+            <div class="tl-name">Frontend, Quizzes<br>&amp; Payments</div>
+            <div class="tl-date">P4</div>
+            <div class="tl-range">Nov 18 – 30</div>
+          </div>
+          <div class="tl-node">
+            <div class="tl-dot"></div>
+            <div class="tl-name">QA, Fixes &amp;<br>Live Deploy</div>
+            <div class="tl-date">P5</div>
+            <div class="tl-range">Nov 26 – Dec 4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OUTCOMES -->
+    <div class="panel p-out">
+      <div class="panel-head">
+        <div class="p-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <h2>Project Outcomes</h2>
+      </div>
+      <div class="out-row"><div class="out-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="out-text"><b>Live system</b> — tarabeza.runasp.net</div></div>
+      <div class="out-row"><div class="out-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="out-text"><b>REST API /api/v1</b> + Scalar docs</div></div>
+      <div class="out-row"><div class="out-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="out-text"><b>82/82</b> xUnit integration tests</div></div>
+      <div class="out-row"><div class="out-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="out-text"><b>12-table ERD</b> · 12 migrations</div></div>
+      <div class="out-row"><div class="out-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="out-text"><b>DEPI docs package</b> — 4 documents</div></div>
+      <div class="out-row"><div class="out-check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="out-text"><b>Demo tenants</b> &amp; accounts seeded</div></div>
+    </div>
+
+  </div>
+
+  <!-- ================= FUTURE ================= -->
+  <div class="future">
+    <div class="future-label">
+      <div class="fl-eyebrow">NEXT ON THE ROADMAP</div>
+      <div class="fl-title">Future Enhancements</div>
+    </div>
+    <div class="future-chips">
+      <div class="f-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Real Paymob / Fawry gateway + HMAC webhook</div>
+      <div class="f-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg><span class="ai-tag">AI</span>Quiz generation from PDFs · OpenAI</div>
+      <div class="f-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Email verification &amp; forgot password</div>
+      <div class="f-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Attendance + announcements</div>
+      <div class="f-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Audit log for sensitive operations</div>
+      <div class="f-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>CI/CD via GitHub Actions + pagination</div>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div>Team of 5 · Team Leader: <b>Moaaz Ali Ali Abdo</b> — Solutions Architect</div>
+    <div class="mono">github.com/moaazali3/TeacherAssistant</div>
+  </footer>
+
+</div>
+</body>
+</html>
