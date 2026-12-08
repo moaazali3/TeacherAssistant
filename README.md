@@ -6,13 +6,14 @@
 > - **Team Leader:** معاذ علي علي عبده (Moaaz Ali Ali Abdo)
 > - **Team Members:** عبدالرحمن أحمد عبدالرحيم أبوزيد · عبدالرحمن أحمد عبدالرازق علي · يوسف أحمد محمد السيد · مازن محمود عبدالحميد محمود
 
-![Tarabeza DEPI Project Infographic](docs/depi/project-infographic.png)
+![Tarabeza DEPI Project Roadmap](docs/depi/teacher-assistant-roadmap.png)
 
 ### 📚 DEPI Project Documentation Package (`docs/depi/`)
 1. [01 — Project Planning & Management](docs/depi/01-Project-Planning-and-Management.md) (Proposal, Gantt Plan, Team Roles, Risk Matrix, KPIs)
 2. [02 — Literature Review & Requirements](docs/depi/02-Literature-Review-and-Requirements.md) (Market Comparison, Stakeholders, User Stories, FR/NFRs)
 3. [03 — System Analysis & Design](docs/depi/03-System-Analysis-and-Design.md) (4-Layer Clean Architecture, 12-Table ERD, DFD, Sequence/Activity/State/Class Diagrams, UI/UX, Deployment)
 4. [04 — Testing, QA & User Manual](docs/depi/04-Testing-QA-and-User-Manual.md) (Test Plan, **82/82** xUnit Integration Tests, Bug Reports, Live Demo Guide)
+- Roadmap Slide: [PNG](docs/depi/teacher-assistant-roadmap.png) · [PDF](docs/depi/teacher-assistant-roadmap.pdf) · [HTML Source](docs/depi/teacher-assistant-roadmap.html)
 - API Reference: [API_CONTRACT.md](API_CONTRACT.md) · As-Built Schema: [docs/ERD.md](docs/ERD.md)
 
 ---
