@@ -77,8 +77,8 @@ export const LessonViewerPage: React.FC = () => {
     let cancelled = false;
     quizzesApi
       .getSubjectQuizzes(subjectId)
-      .then((data) => {
-        if (!cancelled) setQuizzes(data);
+      .then((page) => {
+        if (!cancelled) setQuizzes(page.items);
       })
       .catch(() => {
         if (!cancelled) setQuizzes([]);

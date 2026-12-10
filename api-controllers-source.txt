@@ -724,20 +724,6 @@ public class QuizzesController : BaseApiController
         return response.Success ? Ok(response) : BadRequest(response);
     }
 
-    /// <summary>
-    /// POST /api/v1/quizzes/{id}/submit - طھط³ظ„ظٹظ… ط¥ط¬ط§ط¨ط§طھ ط§ظ„ط·ط§ظ„ط¨ ظ„ظ„طھظ‚ظٹظٹظ… ط§ظ„ط¢ظ„ظٹ
-    /// </summary>
-    [Authorize(Roles = "Student")]
-    [HttpPost("{id:guid}/submit")]
-    public async Task<ActionResult<ApiResponse<SubmissionResultDto>>> SubmitQuiz(
-        [FromRoute] Guid id,
-        [FromBody] SubmitQuizRequestDto request,
-        CancellationToken cancellationToken)
-    {
-        var response = await _aiAssessmentService.SubmitQuizAsync(id, request, cancellationToken);
-        return response.Success ? Ok(response) : BadRequest(response);
-    }
-
     private ActionResult<ApiResponse<T>> Map<T>(ServiceResult<T> result)
         => StatusCode(result.StatusCode, result.Response);
 }

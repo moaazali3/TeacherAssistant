@@ -42,8 +42,8 @@ export const StudentsTrackingPage: React.FC = () => {
     try {
       setIsLoading(true);
       setError(null);
-      const data = await studentsApi.getStudents();
-      setStudents(data);
+      const page = await studentsApi.getStudents();
+      setStudents(page.items);
     } catch (err) {
       setError(getApiErrorMessage(err, 'فشل تحميل قائمة الطلاب'));
     } finally {

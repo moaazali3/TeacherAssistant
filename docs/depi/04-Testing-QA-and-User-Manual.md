@@ -85,6 +85,7 @@ dotnet test tests/TeacherAssistant.IntegrationTests/TeacherAssistant.Integration
 
 ### Live Deployment & API Reference
 - **Live Platform URL:** `http://tarabeza.runasp.net/`
+  - ⚠️ **HTTP-only demo:** served over plain HTTP, so bearer tokens travel in clear text — do not use real credentials on it.
 - **Sample Branded Teacher Sites:**
   - `http://tarabeza.runasp.net/t/demo` (أ. طارق المنشاوي — كيمياء)
   - `http://tarabeza.runasp.net/t/maths` (أ. محمود الشافعي — رياضيات)

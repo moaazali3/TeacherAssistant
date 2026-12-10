@@ -12,7 +12,6 @@ using TeacherAssistant.API.Authorization;
 using TeacherAssistant.API.Configuration;
 using TeacherAssistant.API.Middlewares;
 using TeacherAssistant.API.Services;
-using TeacherAssistant.Application;
 using TeacherAssistant.Application.Common.Interfaces;
 using TeacherAssistant.Application.Common.Models;
 using TeacherAssistant.Domain.Enums;
@@ -23,7 +22,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration["Environment"] = builder.Environment.EnvironmentName;
 
 // 1. Add Clean Architecture Layers
-builder.Services.AddApplicationServices();
 builder.Services.AddInfrastructureServices(builder.Configuration);
 
 // 2. Add API Infrastructure Services

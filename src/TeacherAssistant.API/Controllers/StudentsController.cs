@@ -16,14 +16,16 @@ public class StudentsController : BaseApiController
         _studentService = studentService;
     }
 
-    /// <summary>List all students in the tenant with group & quiz progress summaries.</summary>
+    /// <summary>List students in the tenant with group &amp; quiz progress summaries (paged, default 50/page, max 100).</summary>
     [HttpGet]
     [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<StudentSummaryDto>>>> GetStudents(
+    public async Task<ActionResult<ApiResponse<PagedResult<StudentSummaryDto>>>> GetStudents(
         [FromQuery] string? search,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
     {
-        var result = await _studentService.GetStudentsAsync(search, cancellationToken);
+        var result = await _studentService.GetStudentsAsync(search, PaginationParams.From(page, pageSize), cancellationToken);
         return StatusCode(result.StatusCode, result.Response);
     }
 

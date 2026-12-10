@@ -16,8 +16,16 @@ export interface StudentQuizSubmissionSummaryDto {
   percentage?: number | null;
   passed: boolean;
   feedback?: string | null;
+  startedAt?: string | null;
   submittedAt: string;
   answers?: Record<string, number> | null;
+}
+
+export interface StartAttemptDto {
+  submissionId: string;
+  quizId: string;
+  startedAt: string;
+  durationMinutes?: number | null;
 }
 
 export interface QuizSummaryItemDto {
@@ -38,6 +46,7 @@ export interface QuizSummaryItemDto {
   submissionsCount: number;
   createdAt: string;
   mySubmission?: StudentQuizSubmissionSummaryDto | null;
+  myAttemptStartedAt?: string | null;
 }
 
 export interface QuizDetailDto extends QuizSummaryItemDto {

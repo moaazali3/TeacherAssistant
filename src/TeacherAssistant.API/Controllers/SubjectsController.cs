@@ -27,7 +27,14 @@ public class SubjectsController : BaseApiController
         CancellationToken cancellationToken)
         => Map(await _subjectService.GetMySubjectsAsync(cancellationToken));
 
-    /// <summary>Published subjects of the current tenant (students only see joined subjects).</summary>
+    /// <summary>
+    /// Published subjects of the current tenant (students only see joined subjects).
+    /// Public surface (finding #14): anonymous is allowed on purpose, so a prospective
+    /// student can browse a teacher's public subjects without logging in — BUT a
+    /// resolved tenant is still REQUIRED. GetSubjectsAsync returns NoTenant (404)
+    /// when no tenant was resolved, so an anonymous tenant-less request gets no data.
+    /// Only published subjects are returned; drafts are never listed here.
+    /// </summary>
     [HttpGet]
     [AllowAnonymous]
     public async Task<ActionResult<ApiResponse<IReadOnlyList<SubjectSummaryDto>>>> GetAll(
@@ -46,6 +53,12 @@ public class SubjectsController : BaseApiController
     /// <summary>
     /// Published subject with its published lessons (no ContentUrl).
     /// The owning instructor also sees drafts; students must be group members.
+    /// Public surface (finding #14): anonymous is allowed on purpose, so a prospective
+    /// student can open a teacher's public subject page without logging in — BUT a
+    /// resolved tenant is still REQUIRED. GetSubjectDetailAsync returns NoTenant (404)
+    /// when no tenant was resolved, so an anonymous tenant-less request gets no data.
+    /// Drafts stay hidden from non-owners, and AttachmentUrl is stripped from locked
+    /// lessons (and from all lessons for anonymous callers) — see SubjectService.MapDetail.
     /// </summary>
     [HttpGet("{id:guid}")]
     [AllowAnonymous]

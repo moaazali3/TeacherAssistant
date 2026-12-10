@@ -53,6 +53,35 @@ public class AuthController : BaseApiController
         return response.Success ? Ok(response) : Unauthorized(response);
     }
 
+    /// <summary>
+    /// Exchanges a valid refresh token for a new access + refresh token pair.
+    /// The presented token is rotated (revoked, its replacement recorded);
+    /// presenting an already-rotated token is treated as reuse/theft and
+    /// revokes every refresh token of that user.
+    /// </summary>
+    [HttpPost("refresh")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult<ApiResponse<AuthResponseDto>>> RefreshToken(
+        [FromBody] RefreshTokenRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _authService.RefreshTokenAsync(request, cancellationToken);
+        return response.Success ? Ok(response) : Unauthorized(response);
+    }
+
+    /// <summary>Revokes the presented refresh token. Always succeeds, even for an unknown token.</summary>
+    [HttpPost("logout")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitPolicies.Login)]
+    public async Task<ActionResult<ApiResponse<string>>> Logout(
+        [FromBody] RefreshTokenRequestDto request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _authService.LogoutAsync(request, cancellationToken);
+        return StatusCode(result.StatusCode, result.Response);
+    }
+
     /// <summary>Records a student password-reset request so the tenant instructor can reset it.</summary>
     [HttpPost("request-password-reset")]
     [AllowAnonymous]

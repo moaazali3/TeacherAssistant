@@ -36,7 +36,7 @@ Full Stack .NET
   - Group management (`JoinCode` generation/regeneration/toggle, student move/remove, 360° student tracking, password reset).
   - Pre/Post-Lesson & General Quizzes/Homeworks with MCQ auto-grading and deadlines.
   - Egyptian payment checkout flow simulation (`Fawry`, `VodafoneCash`, `PaymobCard`) unlocking individual paid lectures (`LessonPurchase`).
-  - Live deployment on MonsterASP IIS + SQL Server (`http://tarabeza.runasp.net`) and full integration test coverage.
+  - Live deployment on MonsterASP IIS + SQL Server (`http://tarabeza.runasp.net`) and full integration test coverage. ⚠️ **HTTP-only demo:** served over plain HTTP, so bearer tokens travel in clear text — do not use real credentials on it.
 - **Out of Scope (Future Phases):**
   - Live payment gateway production webhooks (Stripe/Paymob live keys), AI PDF-to-Quiz OpenAI key provisioning, native mobile apps, and live WebRTC video hosting (videos remain external links).
 
@@ -50,7 +50,7 @@ Full Stack .NET
 | **2. Literature Review** | 9 Oct 2026 | 16 Oct 2026 | Completed | LMS Market Comparison, Gap Analysis |
 | **3. Requirements Gathering** | 9 Oct 2026 | 16 Oct 2026 | Completed | Stakeholder Matrix, User Stories, SRS |
 | **4. System Analysis & Design** | 9 Oct 2026 | 6 Nov 2026 | Completed | 4-Layer Clean Architecture, 12-Table ERD, UML & DFD |
-| **5. Implementation (Source Code & Execution)** | 16 Oct 2026 | 30 Nov 2026 | Completed | .NET 10 API, EF Core (12 Migrations), React SPA, Seeders, Live Deploy |
+| **5. Implementation (Source Code & Execution)** | 16 Oct 2026 | 30 Nov 2026 | Completed | .NET 10 API, EF Core (13 Migrations), React SPA, Seeders, Live Deploy |
 | **6. Final Presentation, Testing & Reports** | 16 Oct 2026 | 4 Dec 2026 | Completed | 16 Integration Test Classes, Bug Reports, User Manual, DEPI Docs & Infographic |
 
 ### Delivery Gantt Overview

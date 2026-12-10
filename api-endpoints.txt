@@ -76,8 +76,6 @@ src\TeacherAssistant.API\Controllers\QuizzesController.cs:57:    [HttpPost("{id:
 src\TeacherAssistant.API\Controllers\QuizzesController.cs:58:    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
 src\TeacherAssistant.API\Controllers\QuizzesController.cs:70:    [Authorize(Policy = AuthorizationPolicies.InstructorOnly)]
 src\TeacherAssistant.API\Controllers\QuizzesController.cs:71:    [HttpPost("generate-from-pdf")]
-src\TeacherAssistant.API\Controllers\QuizzesController.cs:121:    [Authorize(Roles = "Student")]
-src\TeacherAssistant.API\Controllers\QuizzesController.cs:122:    [HttpPost("{id:guid}/submit")]
 src\TeacherAssistant.API\Controllers\StudentsController.cs:20:    [HttpGet]
 src\TeacherAssistant.API\Controllers\StudentsController.cs:21:    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
 src\TeacherAssistant.API\Controllers\StudentsController.cs:31:    [HttpGet("{id:guid}/progress")]

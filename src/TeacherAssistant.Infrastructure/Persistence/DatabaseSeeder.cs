@@ -60,8 +60,10 @@ public class DatabaseSeeder
 
         // 1. Seed Platform Admin
         var adminEmail = NormalizeEmail(_settings.AdminEmail);
-        var adminExists = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant
+        // resolved, so the tenant filter would hide every row, including the
+        // platform-admin row (TenantId null).
+        var adminExists = await _context.CrossTenant<User>()
             .AnyAsync(u => u.TenantId == null && u.Email == adminEmail, cancellationToken);
 
         if (!adminExists)
@@ -142,8 +144,8 @@ public class DatabaseSeeder
 
         // 3. Seed Demo Teacher
         var teacherEmail = NormalizeEmail(_settings.DemoTeacherEmail);
-        var teacher = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        var teacher = await _context.CrossTenant<User>()
             .FirstOrDefaultAsync(
                 u => u.TenantId == demoTenant.Id && u.Email == teacherEmail, cancellationToken);
 
@@ -192,8 +194,8 @@ public class DatabaseSeeder
         const string oldSubjectTitle = "Chemistry";
 
         // Check if subject exists under new or old title
-        var subject = await _context.Subjects
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        var subject = await _context.CrossTenant<Subject>()
             .FirstOrDefaultAsync(
                 s => s.TenantId == tenantId && s.InstructorId == teacherId &&
                      (s.Title == primarySubjectTitle || s.Title == oldSubjectTitle),
@@ -232,8 +234,8 @@ public class DatabaseSeeder
 
         // Seed Draft Subject (requirement: "keep one draft subject")
         const string draftSubjectTitle = "مراجعة ليلة الامتحان في الفيزياء (مسودة)";
-        var draftSubject = await _context.Subjects
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        var draftSubject = await _context.CrossTenant<Subject>()
             .FirstOrDefaultAsync(
                 s => s.TenantId == tenantId && s.InstructorId == teacherId && s.Title == draftSubjectTitle,
                 cancellationToken);
@@ -254,8 +256,8 @@ public class DatabaseSeeder
 
         // Seed Groups
         var groupOneCode = JoinCodeRules.Normalize(_settings.DemoGroupOneCode);
-        var groupOne = await _context.Groups
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        var groupOne = await _context.CrossTenant<Group>()
             .FirstOrDefaultAsync(g => g.TenantId == tenantId && g.JoinCode == groupOneCode, cancellationToken);
 
         if (groupOne is null)
@@ -283,8 +285,8 @@ public class DatabaseSeeder
         }
 
         var groupTwoCode = JoinCodeRules.Normalize(_settings.DemoGroupTwoCode);
-        var groupTwo = await _context.Groups
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        var groupTwo = await _context.CrossTenant<Group>()
             .FirstOrDefaultAsync(g => g.TenantId == tenantId && g.JoinCode == groupTwoCode, cancellationToken);
 
         if (groupTwo is null)
@@ -324,7 +326,7 @@ public class DatabaseSeeder
                 Title: "مقدمة الكيمياء العضوية وتصنيف الهيدروكربونات",
                 Description: "شرح تفصيلي للمفاهيم التأسيسية للكيمياء العضوية، الصيغ الجزيئية والبنائية وتصنيف المركبات الهيدروكربونية.",
                 Type: ContentType.Video,
-                Url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                Url: "https://www.youtube.com/watch?v=o7lXgTufgRo",
                 Order: 1,
                 ModuleTitle: "الباب الأول: الكيمياء العضوية والكهربية",
                 AttachmentUrl: (string?)samplePdfUrl,
@@ -364,7 +366,7 @@ public class DatabaseSeeder
                 Title: "محاضرة المراجعة المكثفة وحل كتاب مندليف",
                 Description: "حصة شاملة لحل أصعب أفكار كتاب مندليف والامتحان مع مذكرة التوقعات النهائية.",
                 Type: ContentType.Video,
-                Url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                Url: "https://www.youtube.com/watch?v=o7lXgTufgRo",
                 Order: 5,
                 ModuleTitle: "الباب الثاني: الاتزان والتحليل الكيميائي",
                 AttachmentUrl: (string?)samplePdfUrl,
@@ -374,7 +376,7 @@ public class DatabaseSeeder
                 Title: "ورشة حل نماذج الوزارة الشاملة وليلة الامتحان",
                 Description: "حصة تطبيقية مكثفة لحل أحدث نماذج الوزارة والامتحانات التجريبية مع مراجعة التركات الهامة.",
                 Type: ContentType.Video,
-                Url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                Url: "https://www.youtube.com/watch?v=o7lXgTufgRo",
                 Order: 6,
                 ModuleTitle: "الباب الثاني: الاتزان والتحليل الكيميائي",
                 AttachmentUrl: (string?)samplePdfUrl,
@@ -385,8 +387,8 @@ public class DatabaseSeeder
         var seededLessons = new Dictionary<int, Lesson>();
         foreach (var seed in lessonSeeds)
         {
-            var lesson = await _context.Lessons
-                .IgnoreQueryFilters()
+            // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+            var lesson = await _context.CrossTenant<Lesson>()
                 .FirstOrDefaultAsync(l => l.SubjectId == subjectId && l.Title == seed.Title, cancellationToken);
 
             if (lesson is null)
@@ -532,8 +534,8 @@ public class DatabaseSeeder
 
         foreach (var item in assessments)
         {
-            var existing = await _context.Quizzes
-                .IgnoreQueryFilters()
+            // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+            var existing = await _context.CrossTenant<Quiz>()
                 .FirstOrDefaultAsync(q => q.SubjectId == subjectId && q.Title == item.Title, cancellationToken);
 
             if (existing is null)
@@ -589,8 +591,8 @@ public class DatabaseSeeder
         {
             var email = NormalizeEmail(seed.Email);
 
-            var student = await _context.Users
-                .IgnoreQueryFilters()
+            // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+            var student = await _context.CrossTenant<User>()
                 .FirstOrDefaultAsync(u => u.TenantId == tenantId && u.Email == email, cancellationToken);
 
             if (student is null)
@@ -608,8 +610,8 @@ public class DatabaseSeeder
             }
 
             // Ensure student has membership in the target group for this subject
-            var membership = await _context.GroupMemberships
-                .IgnoreQueryFilters()
+            // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+            var membership = await _context.CrossTenant<GroupMembership>()
                 .FirstOrDefaultAsync(m => m.StudentId == student.Id && m.SubjectId == subjectId, cancellationToken);
 
             if (membership is null)

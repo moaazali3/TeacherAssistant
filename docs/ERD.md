@@ -1,6 +1,6 @@
 # ERD — TeacherAssistantLms
 
-> Generated from the real EF Core configurations (`src/TeacherAssistant.Infrastructure/Persistence/Configurations/*.cs`), Domain entities (`src/TeacherAssistant.Domain/Entities/*.cs`), and the 12 applied migrations through `20261126190830_AddQuizPlacementAndDeadlines`.
+> Generated from the real EF Core configurations (`src/TeacherAssistant.Infrastructure/Persistence/Configurations/*.cs`), Domain entities (`src/TeacherAssistant.Domain/Entities/*.cs`), and the 13 applied migrations through `20261201173022_AddPasswordResetRequestedAt`.
 
 ```mermaid
 erDiagram

@@ -1,7 +1,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { toast } from 'sonner';
 import { getTenantSlug, tenantPath, platformPath } from './tenant';
-import { isStaffRole } from '@/features/auth/types';
+import { isStaffRole, type AuthResponseDto } from '@/features/auth/types';
 
 /**
  * Unified API Response structure matching the backend's ApiResponse<T>
@@ -67,13 +67,57 @@ apiClient.interceptors.request.use(
  *    - Displays a sonner toast with Arabic text ("محاولات كتير، حاول بعد دقيقة" or backend message).
  *    - Dispatches 'api:rate-limited' window event to trigger 30s cooldowns on relevant forms.
  * 2. On 401 Unauthorized:
- *    - Clears session credentials from localStorage.
- *    - Dispatches a custom event to notify React AuthContext.
- *    - Redirects to the appropriate login page.
+ *    - First tries a silent refresh (finding #13): the 15-minute access token
+ *      is exchanged for a fresh pair using the stored refresh token, and the
+ *      original request is retried once. Parallel 401s share one refresh.
+ *    - Only if the refresh fails (expired/revoked/no refresh token) does it
+ *      clear the session, notify AuthContext, and redirect to login.
+ *    Auth endpoints themselves (/auth/login, /auth/refresh, ...) never trigger
+ *    a refresh — a 401 there means bad credentials, not an expired session.
  */
+
+// Shared in-flight refresh so parallel 401s trigger exactly one refresh call.
+let refreshPromise: Promise<AuthResponseDto> | null = null;
+
+function refreshAccessToken(): Promise<AuthResponseDto> {
+  if (refreshPromise) return refreshPromise;
+
+  const storedRefreshToken = localStorage.getItem('refresh_token');
+  if (!storedRefreshToken) {
+    return Promise.reject(new Error('No refresh token available'));
+  }
+
+  // Bare axios call (NOT apiClient): a 401 from /auth/refresh must not
+  // recurse into this interceptor. The refresh endpoint is tenant-agnostic
+  // (server looks the token up cross-tenant), so no X-Tenant header is needed.
+  refreshPromise = axios
+    .post<ApiResponse<AuthResponseDto>>(`${API_BASE_URL}/auth/refresh`, {
+      refreshToken: storedRefreshToken,
+    })
+    .then((res) => {
+      if (!res.data.success || !res.data.data) {
+        throw new Error(res.data.message || 'تعذر تجديد الجلسة');
+      }
+      return res.data.data;
+    });
+
+  // Release the slot once settled (both handlers so the derived promise never
+  // carries an unhandled rejection).
+  refreshPromise.then(
+    () => {
+      refreshPromise = null;
+    },
+    () => {
+      refreshPromise = null;
+    }
+  );
+
+  return refreshPromise;
+}
+
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<ApiResponse>) => {
+  async (error: AxiosError<ApiResponse>) => {
     // Global 429 handling
     if (error.response?.status === 429) {
       const serverMsg = error.response.data?.message;
@@ -99,8 +143,35 @@ apiClient.interceptors.response.use(
       );
     }
 
-    // Global 401 handling
+    // Global 401 handling — try a silent refresh first (finding #13).
     if (error.response?.status === 401) {
+      const originalRequest = error.config as
+        | (InternalAxiosRequestConfig & { _retry?: boolean })
+        | undefined;
+      const url = originalRequest?.url ?? '';
+      const isAuthRequest =
+        url.includes('/auth/login') ||
+        url.includes('/auth/refresh') ||
+        url.includes('/auth/register') ||
+        url.includes('/auth/logout');
+
+      if (!isAuthRequest && originalRequest && !originalRequest._retry) {
+        try {
+          const authData = await refreshAccessToken();
+          localStorage.setItem('auth_token', authData.token);
+          if (authData.refreshToken) {
+            localStorage.setItem('refresh_token', authData.refreshToken);
+          }
+
+          originalRequest._retry = true;
+          originalRequest.headers.Authorization = `Bearer ${authData.token}`;
+          return apiClient(originalRequest);
+        } catch {
+          // Refresh failed (expired/revoked/no token) — fall through to the
+          // session-clear + redirect below.
+        }
+      }
+
       let wasTeacher = false;
       try {
         const storedUser = localStorage.getItem('auth_user');
@@ -113,6 +184,7 @@ apiClient.interceptors.response.use(
       }
 
       localStorage.removeItem('auth_token');
+      localStorage.removeItem('refresh_token');
       localStorage.removeItem('auth_user');
 
       // Dispatch custom event so AuthProvider can sync state without a hard reload

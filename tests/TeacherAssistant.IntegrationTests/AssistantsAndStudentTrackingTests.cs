@@ -1,4 +1,5 @@
 using System.Net;
+using TeacherAssistant.Application.Common.Models;
 using TeacherAssistant.Application.DTOs.Assistants;
 using TeacherAssistant.Application.DTOs.Auth;
 using TeacherAssistant.Application.DTOs.Students;
@@ -126,7 +127,7 @@ public class AssistantsAndStudentTrackingTests : IAsyncLifetime
         var studentsRes = await _client.SendAsync(ApiTestHelpers.CreateRequest(
             HttpMethod.Get, "/api/v1/students", Tenant, trackerAuth.Token));
         Assert.Equal(HttpStatusCode.OK, studentsRes.StatusCode);
-        var students = (await ApiTestHelpers.ReadApiResponseAsync<List<StudentSummaryDto>>(studentsRes)).Data!;
+        var students = (await ApiTestHelpers.ReadApiResponseAsync<PagedResult<StudentSummaryDto>>(studentsRes)).Data!.Items;
         var ali = Assert.Single(students, s => s.Email == "ali@example.com");
         Assert.Equal("01099887766", ali.PhoneNumber);
         Assert.Equal("01299887766", ali.ParentPhoneNumber);

@@ -292,8 +292,8 @@ public class RichDemoDataSeeder
 
         // 2. Teacher
         var teacherEmail = spec.TeacherEmail.ToLowerInvariant().Trim();
-        var teacher = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        var teacher = await _context.CrossTenant<User>()
             .FirstOrDefaultAsync(u => u.TenantId == tenant.Id && u.Email == teacherEmail, ct);
 
         if (teacher is null)
@@ -326,7 +326,10 @@ public class RichDemoDataSeeder
     private async Task SeedSubjectAsync(
         Tenant tenant, User teacher, SubjectSpec spec, CancellationToken ct)
     {
-        var subject = await _context.Subjects
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        // This plain read previously relied on the old "no tenant => no filter" behaviour;
+        // under the deny-by-default filter it would always return null and duplicate the subject.
+        var subject = await _context.CrossTenant<Subject>()
             .Include(s => s.Groups)
             .Include(s => s.Lessons)
             .FirstOrDefaultAsync(s => s.TenantId == tenant.Id && s.Title == spec.Title, ct);
@@ -356,7 +359,10 @@ public class RichDemoDataSeeder
         foreach (var gs in spec.Groups)
         {
             var code = JoinCodeRules.Normalize(gs.Code);
-            var existingGroup = await _context.Groups
+            // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+            // Previously relied on the old "no tenant => no filter" behaviour; under the
+            // deny-by-default filter a plain read would always return null and duplicate the group.
+            var existingGroup = await _context.CrossTenant<Group>()
                 .FirstOrDefaultAsync(g => g.TenantId == tenant.Id && g.JoinCode == code, ct);
 
             if (existingGroup is null)
@@ -387,7 +393,10 @@ public class RichDemoDataSeeder
             var attachmentUrl = ls.ContentType == ContentType.Video ? samplePdfUrl : null;
             var targetPrice = ResolveDemoLessonPrice(spec.Lessons.Length, sortOrder);
 
-            var existingLesson = await _context.Lessons
+            // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+            // Previously relied on the old "no tenant => no filter" behaviour; under the
+            // deny-by-default filter a plain read would always return null and duplicate the lesson.
+            var existingLesson = await _context.CrossTenant<Lesson>()
                 .FirstOrDefaultAsync(l => l.SubjectId == subject.Id && l.Title == ls.Title, ct);
 
             if (existingLesson is null)
@@ -554,7 +563,10 @@ public class RichDemoDataSeeder
         System.Text.Json.JsonSerializerOptions jsonOptions,
         CancellationToken ct)
     {
-        if (await _context.Quizzes.AnyAsync(q => q.SubjectId == subjectId && q.Title == title, ct))
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        // Previously relied on the old "no tenant => no filter" behaviour; under the
+        // deny-by-default filter a plain read would always return false and duplicate the quiz.
+        if (await _context.CrossTenant<Quiz>().AnyAsync(q => q.SubjectId == subjectId && q.Title == title, ct))
             return;
 
         _context.Quizzes.Add(new Quiz
@@ -617,14 +629,19 @@ public class RichDemoDataSeeder
         Tenant tenant, string[] emails, CancellationToken ct)
     {
         // Get all published subjects for this tenant (to distribute students)
-        var publishedSubjects = await _context.Subjects
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        // Previously relied on the old "no tenant => no filter" behaviour; under the
+        // deny-by-default filter a plain read would return no subjects and no students
+        // would be enrolled.
+        var publishedSubjects = await _context.CrossTenant<Subject>()
             .Where(s => s.TenantId == tenant.Id && s.IsPublished)
             .ToListAsync(ct);
 
         if (publishedSubjects.Count == 0) return;
 
         // Get all groups indexed by subject
-        var groups = await _context.Groups
+        // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+        var groups = await _context.CrossTenant<Group>()
             .Where(g => g.TenantId == tenant.Id)
             .ToListAsync(ct);
 
@@ -633,8 +650,8 @@ public class RichDemoDataSeeder
         {
             var normalizedEmail = email.ToLowerInvariant().Trim();
 
-            var student = await _context.Users
-                .IgnoreQueryFilters()
+            // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+            var student = await _context.CrossTenant<User>()
                 .FirstOrDefaultAsync(u => u.TenantId == tenant.Id && u.Email == normalizedEmail, ct);
 
             if (student is null)
@@ -661,7 +678,10 @@ public class RichDemoDataSeeder
 
                 var group = subjectGroups[studentIndex % subjectGroups.Count];
 
-                var alreadyMember = await _context.GroupMemberships
+                // Cross-tenant read (sanctioned): seeding runs at startup with no tenant resolved.
+                // Previously relied on the old "no tenant => no filter" behaviour; under the
+                // deny-by-default filter a plain read would always return false and duplicate memberships.
+                var alreadyMember = await _context.CrossTenant<GroupMembership>()
                     .AnyAsync(m => m.GroupId == group.Id && m.StudentId == student.Id, ct);
 
                 if (!alreadyMember)

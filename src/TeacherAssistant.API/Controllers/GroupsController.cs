@@ -73,10 +73,12 @@ public class GroupsController : BaseApiController
 
     [HttpGet("{id:guid}/students")]
     [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<GroupMemberDto>>>> GetStudents(
+    public async Task<ActionResult<ApiResponse<PagedResult<GroupMemberDto>>>> GetStudents(
         [FromRoute] Guid id,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
-        => Map(await _groupService.GetStudentsAsync(id, cancellationToken));
+        => Map(await _groupService.GetStudentsAsync(id, PaginationParams.From(page, pageSize), cancellationToken));
 
     [HttpPut("{id:guid}/students/{studentId:guid}/move")]
     [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]

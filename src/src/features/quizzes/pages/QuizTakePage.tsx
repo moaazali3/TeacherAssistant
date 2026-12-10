@@ -54,8 +54,34 @@ export const QuizTakePage: React.FC = () => {
       if (data.mySubmission?.answers) {
         setAnswers(data.mySubmission.answers);
       }
-      if (!data.mySubmission && data.durationMinutes && data.durationMinutes > 0) {
-        setSecondsLeft(data.durationMinutes * 60);
+      if (data.mySubmission || !isStudent) {
+        // Already submitted (or not a student): no timer.
+        setSecondsLeft(null);
+      } else if (data.durationMinutes && data.durationMinutes > 0) {
+        // Timed quiz: resume a live attempt, or start one now so the server
+        // (not just the browser) enforces the duration from this moment.
+        const resumeFrom = data.myAttemptStartedAt
+          ? new Date(data.myAttemptStartedAt).getTime()
+          : null;
+        if (resumeFrom) {
+          const elapsed = Math.max(0, Math.floor((Date.now() - resumeFrom) / 1000));
+          setSecondsLeft(Math.max(0, data.durationMinutes * 60 - elapsed));
+        } else {
+          try {
+            const attempt = await quizzesApi.startAttempt(quizId);
+            const total = (attempt.durationMinutes ?? data.durationMinutes) * 60;
+            const elapsed = Math.max(
+              0,
+              Math.floor((Date.now() - new Date(attempt.startedAt).getTime()) / 1000)
+            );
+            setSecondsLeft(Math.max(0, total - elapsed));
+          } catch {
+            // 409 (attempt already started / already submitted in another
+            // tab) or a lock error: show the questions and let the server
+            // reject a late submit. Fall back to the full duration.
+            setSecondsLeft(data.durationMinutes * 60);
+          }
+        }
       } else {
         setSecondsLeft(null);
       }
@@ -64,7 +90,7 @@ export const QuizTakePage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [quizId]);
+  }, [quizId, isStudent]);
 
   useEffect(() => {
     void loadQuiz();

@@ -2,7 +2,7 @@
 
 > **DEPI — Digital Egypt Pioneers Initiative | Track: Full Stack .NET**
 >
-> - **Live Deployment:** http://tarabeza.runasp.net/ (Sample demo teacher: http://tarabeza.runasp.net/t/demo)
+> - **Live Deployment:** http://tarabeza.runasp.net/ (Sample demo teacher: http://tarabeza.runasp.net/t/demo) — ⚠️ **HTTP-only demo:** the public demo is served over plain HTTP, so bearer tokens travel in clear text. Do not use real credentials on it.
 > - **Team Leader:** معاذ علي علي عبده (Moaaz Ali Ali Abdo)
 > - **Team Members:** عبدالرحمن أحمد عبدالرحيم أبوزيد · عبدالرحمن أحمد عبدالرازق علي · يوسف أحمد محمد السيد · مازن محمود عبدالحميد محمود
 

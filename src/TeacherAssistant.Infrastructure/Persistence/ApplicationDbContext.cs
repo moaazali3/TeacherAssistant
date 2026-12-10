@@ -28,6 +28,24 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
     public DbSet<LessonPurchase> LessonPurchases => Set<LessonPurchase>();
     public DbSet<Quiz> Quizzes => Set<Quiz>();
     public DbSet<Submission> Submissions => Set<Submission>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Hides <see cref="DbContext.Add{TEntity}(TEntity)"/> (which returns an
+    /// <c>EntityEntry</c>) with a void signature matching
+    /// <see cref="IApplicationDbContext.Add{TEntity}(TEntity)"/>.
+    /// </remarks>
+    public new void Add<TEntity>(TEntity entity) where TEntity : class
+        => Set<TEntity>().Add(entity);
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Hides <see cref="DbContext.Remove{TEntity}(TEntity)"/> for the same
+    /// reason as <see cref="Add{TEntity}(TEntity)"/>.
+    /// </remarks>
+    public new void Remove<TEntity>(TEntity entity) where TEntity : class
+        => Set<TEntity>().Remove(entity);
 
     private Guid? CurrentTenantId => _tenantService.TenantId;
 
@@ -55,8 +73,10 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     /// <summary>
     /// Adds a global query filter and an index for every tenant-owned entity.
-    /// Platform-level requests (no resolved tenant) are not filtered so that
-    /// platform admins can work across tenants.
+    /// Deny by default: when no tenant is resolved (platform-level requests),
+    /// the filter matches NOTHING, so platform admins cannot accidentally read
+    /// across tenants. Platform-admin cross-tenant reads must go through the
+    /// explicit <see cref="CrossTenant{TEntity}"/> escape hatch instead.
     /// </summary>
     private void ApplyTenantIsolation(ModelBuilder modelBuilder)
     {
@@ -79,8 +99,18 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
             .HasIndex(e => e.TenantId);
 
         modelBuilder.Entity<TEntity>()
-            .HasQueryFilter(e => CurrentTenantId == null || e.TenantId == CurrentTenantId);
+            .HasQueryFilter(e => CurrentTenantId != null && e.TenantId == CurrentTenantId);
     }
+
+    /// <summary>
+    /// The ONLY sanctioned cross-tenant escape hatch. Bypasses the global tenant
+    /// query filter. For platform-admin reads and seeding only; each call site
+    /// must carry a comment justifying why cross-tenant access is needed there.
+    /// Do not use it to work around the tenant filter in ordinary request code.
+    /// </summary>
+    public IQueryable<TEntity> CrossTenant<TEntity>()
+        where TEntity : class, ITenantEntity
+        => Set<TEntity>().IgnoreQueryFilters();
 
     /// <summary>
     /// Stamps the current tenant on newly added tenant-owned entities and blocks

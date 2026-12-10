@@ -525,8 +525,8 @@ public class GroupsTests : IAsyncLifetime
     {
         var response = await SendAsync(HttpMethod.Get, $"/api/v1/groups/{groupId}/students", token);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var body = await ApiTestHelpers.ReadApiResponseAsync<List<GroupMemberDto>>(response);
-        return body.Data!;
+        var body = await ApiTestHelpers.ReadApiResponseAsync<PagedResult<GroupMemberDto>>(response);
+        return body.Data!.Items;
     }
 
     private async Task<List<MyGroupDto>> GetMyGroupsAsync(string token)

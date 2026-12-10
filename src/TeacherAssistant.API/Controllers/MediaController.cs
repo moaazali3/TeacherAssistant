@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -19,6 +20,7 @@ public class UploadedImageDto
 public class MediaController : BaseApiController
 {
     private const long MaxImageBytes = 5 * 1024 * 1024; // 5 MB
+    private const long MaxPdfBytes = 10 * 1024 * 1024; // 10 MB (same as the quiz PDF limit)
 
     private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -111,6 +113,86 @@ public class MediaController : BaseApiController
             SizeBytes = file.Length,
             ContentType = file.ContentType ?? "application/octet-stream"
         }, "تم رفع الصورة بنجاح."));
+    }
+
+    /// <summary>
+    /// Uploads a lecture PDF into the local backend `storage` folder and returns its public
+    /// `/storage/...` URL, which teachers paste into a lesson's AttachmentUrl field.
+    /// Mirrors UploadImage: same authorization, permission and tenant checks, but accepts
+    /// only real PDFs (extension .pdf, content type application/pdf, and %PDF magic bytes).
+    /// </summary>
+    [HttpPost("upload-pdf")]
+    [Authorize(Policy = AuthorizationPolicies.InstructorOrAssistant)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(10 * 1024 * 1024)]
+    public async Task<ActionResult<ApiResponse<UploadedImageDto>>> UploadPdf(
+        IFormFile file,
+        CancellationToken cancellationToken = default)
+    {
+        if (!_currentUserService.HasPermission(AssistantPermissions.ManageContent))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden,
+                ApiResponse<UploadedImageDto>.FailureResponse("ليس لديك صلاحية رفع الملفات."));
+        }
+
+        if (!_tenantService.HasTenant || string.IsNullOrWhiteSpace(_tenantService.Subdomain))
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse(
+                "يجب تحديد المنصة لرفع الملف."));
+        }
+
+        if (file is null || file.Length == 0)
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse("يرجى اختيار ملف PDF صالح."));
+        }
+
+        if (file.Length > MaxPdfBytes)
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse(
+                "حجم ملف PDF يجب ألا يتجاوز 10 ميجابايت."));
+        }
+
+        var ext = Path.GetExtension(file.FileName)?.ToLowerInvariant() ?? string.Empty;
+        if (ext != ".pdf" || !string.Equals(file.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse(
+                "نوع الملف غير مدعوم. المسموح به فقط ملفات PDF."));
+        }
+
+        // Buffer the file so the magic-byte check and the save both read from memory.
+        using var memoryStream = new MemoryStream();
+        await file.CopyToAsync(memoryStream, cancellationToken);
+
+        // A real PDF starts with the "%PDF" magic bytes; a renamed non-PDF is rejected here.
+        if (memoryStream.Length < 5 ||
+            Encoding.ASCII.GetString(memoryStream.GetBuffer(), 0, 5) != "%PDF")
+        {
+            return BadRequest(ApiResponse<UploadedImageDto>.FailureResponse(
+                "الملف ليس ملف PDF صالحاً."));
+        }
+
+        var safeTenant = SanitizeSegment(_tenantService.Subdomain, "shared");
+        var storedFileName = $"{Guid.NewGuid():N}.pdf";
+
+        var targetDir = Path.Combine(_environment.ContentRootPath, "storage", safeTenant, "documents");
+        Directory.CreateDirectory(targetDir);
+
+        var fullPath = Path.Combine(targetDir, storedFileName);
+        memoryStream.Position = 0;
+        await using (var stream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            await memoryStream.CopyToAsync(stream, cancellationToken);
+        }
+
+        var publicUrl = $"/storage/{safeTenant}/documents/{storedFileName}";
+
+        return Ok(ApiResponse<UploadedImageDto>.SuccessResponse(new UploadedImageDto
+        {
+            Url = publicUrl,
+            FileName = storedFileName,
+            SizeBytes = file.Length,
+            ContentType = "application/pdf"
+        }, "تم رفع ملف PDF بنجاح."));
     }
 
     private static string SanitizeSegment(string? raw, string fallback)

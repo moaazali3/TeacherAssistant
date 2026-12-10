@@ -1,4 +1,7 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using TeacherAssistant.Application.Common;
 using TeacherAssistant.Application.Common.Interfaces;
 using TeacherAssistant.Application.Common.Models;
@@ -11,6 +14,8 @@ namespace TeacherAssistant.Infrastructure.Services.Auth;
 
 public class AuthService : IAuthService
 {
+    private const int RefreshTokenLifetimeDays = 7;
+
     private readonly IApplicationDbContext _context;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly IPasswordHasher _passwordHasher;
@@ -62,8 +67,9 @@ public class AuthService : IAuthService
 
         // Platform and staff accounts (Admins, Instructors, Assistants) log in on the
         // main domain without an X-Tenant header, so their emails must be globally unique.
-        var emailUsedByStaff = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): teacher registration runs on the platform
+        // domain with no tenant resolved, and staff emails must be globally unique.
+        var emailUsedByStaff = await _context.CrossTenant<User>()
             .AnyAsync(u => u.Email == email && (u.TenantId == null || u.Role != UserRole.Student), cancellationToken);
         if (emailUsedByStaff)
         {
@@ -89,12 +95,12 @@ public class AuthService : IAuthService
         instructor.PasswordHash = _passwordHasher.HashPassword(instructor, request.Password);
 
         // Both entities are written by a single SaveChanges call, which EF wraps in a transaction.
-        _context.Tenants.Add(tenant);
-        _context.Users.Add(instructor);
+        _context.Add(tenant);
+        _context.Add(instructor);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<AuthResponseDto>.SuccessResponse(
-            BuildAuthResponse(instructor, tenant.Subdomain),
+            await BuildAuthResponseAsync(instructor, tenant.Subdomain, cancellationToken),
             "Teacher account created successfully.");
     }
 
@@ -178,12 +184,12 @@ public class AuthService : IAuthService
         };
 
         // Both rows are written by one SaveChanges call, which EF wraps in a transaction.
-        _context.Users.Add(student);
-        _context.GroupMemberships.Add(membership);
+        _context.Add(student);
+        _context.Add(membership);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<AuthResponseDto>.SuccessResponse(
-            BuildAuthResponse(student, _tenantService.Subdomain),
+            await BuildAuthResponseAsync(student, _tenantService.Subdomain, cancellationToken),
             "Student account created successfully.");
     }
 
@@ -197,8 +203,12 @@ public class AuthService : IAuthService
         // Platform login (currentTenantId is null) permits platform Admins (TenantId == null),
         // Instructors, and Assistants (who manage their teacher's platform from the control panel).
         // Tenant login (currentTenantId is not null) restricts login to users of that tenant.
+        // Cross-tenant read (sanctioned) for the platform branch: it runs with no tenant
+        // resolved, so the deny-by-default tenant filter would hide every row, including
+        // the platform admin's own (TenantId == null). The tenant branch uses the
+        // ordinary filtered query, so a student can never log in on another tenant.
         var user = currentTenantId is null
-            ? await _context.Users.FirstOrDefaultAsync(
+            ? await _context.CrossTenant<User>().FirstOrDefaultAsync(
                 u => (u.TenantId == null || u.Role == UserRole.Instructor || u.Role == UserRole.Assistant)
                     && u.Email == email, cancellationToken)
             : await _context.Users.FirstOrDefaultAsync(
@@ -219,8 +229,108 @@ public class AuthService : IAuthService
         }
 
         return ApiResponse<AuthResponseDto>.SuccessResponse(
-            BuildAuthResponse(user, tenantSubdomain),
+            await BuildAuthResponseAsync(user, tenantSubdomain, cancellationToken),
             "Login successful.");
+    }
+
+    public async Task<ApiResponse<AuthResponseDto>> RefreshTokenAsync(
+        RefreshTokenRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.RefreshToken))
+        {
+            return ApiResponse<AuthResponseDto>.FailureResponse("A refresh token is required.");
+        }
+
+        var tokenHash = ComputeSha256Hex(request.RefreshToken.Trim());
+
+        // Cross-tenant read (sanctioned): the token hash itself is the credential,
+        // and the request can arrive on a different host than issuance (platform
+        // domain vs tenant subdomain). Platform users' tokens also carry
+        // TenantId == null, which the deny-by-default tenant filter would hide.
+        var stored = await _context.CrossTenant<RefreshToken>()
+            .FirstOrDefaultAsync(t => t.TokenHash == tokenHash, cancellationToken);
+
+        if (stored is null)
+        {
+            return ApiResponse<AuthResponseDto>.FailureResponse("Invalid refresh token.");
+        }
+
+        if (stored.RevokedAt is not null)
+        {
+            if (stored.ReplacedByTokenHash is not null)
+            {
+                // This token was already rotated once and is being presented
+                // again: suspected theft — revoke the whole token family.
+                await RevokeAllUserTokensAsync(stored.UserId, cancellationToken);
+                return ApiResponse<AuthResponseDto>.FailureResponse(
+                    "Refresh token reuse detected. All sessions have been revoked; please log in again.");
+            }
+
+            return ApiResponse<AuthResponseDto>.FailureResponse("Refresh token has been revoked.");
+        }
+
+        if (stored.ExpiresAt <= DateTime.UtcNow)
+        {
+            return ApiResponse<AuthResponseDto>.FailureResponse("Refresh token has expired.");
+        }
+
+        // Cross-tenant read (sanctioned): same reason as the token lookup above —
+        // the token owner may be a platform user with no tenant resolved here.
+        var user = await _context.CrossTenant<User>()
+            .FirstOrDefaultAsync(u => u.Id == stored.UserId, cancellationToken);
+
+        if (user is null)
+        {
+            return ApiResponse<AuthResponseDto>.FailureResponse("Invalid refresh token.");
+        }
+
+        // Rotate: revoke the presented token, recording its replacement, and
+        // issue a fresh pair.
+        var (rawToken, newEntity) = CreateRefreshToken(user);
+        stored.RevokedAt = DateTime.UtcNow;
+        stored.ReplacedByTokenHash = newEntity.TokenHash;
+        stored.UpdatedAt = DateTime.UtcNow;
+        _context.Add(newEntity);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        var tenantSubdomain = _tenantService.Subdomain;
+        if (tenantSubdomain is null && user.TenantId is not null)
+        {
+            tenantSubdomain = await _context.Tenants
+                .Where(t => t.Id == user.TenantId)
+                .Select(t => t.Subdomain)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        var accessToken = _jwtTokenGenerator.GenerateToken(user);
+        return ApiResponse<AuthResponseDto>.SuccessResponse(
+            MapAuthResponse(user, accessToken, rawToken, newEntity.ExpiresAt, tenantSubdomain),
+            "Token refreshed successfully.");
+    }
+
+    public async Task<ServiceResult<string>> LogoutAsync(
+        RefreshTokenRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!string.IsNullOrWhiteSpace(request.RefreshToken))
+        {
+            var tokenHash = ComputeSha256Hex(request.RefreshToken.Trim());
+            // Cross-tenant read (sanctioned): same reason as in RefreshTokenAsync.
+            var stored = await _context.CrossTenant<RefreshToken>()
+                .FirstOrDefaultAsync(t => t.TokenHash == tokenHash, cancellationToken);
+
+            if (stored is not null && stored.RevokedAt is null)
+            {
+                stored.RevokedAt = DateTime.UtcNow;
+                stored.UpdatedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+        }
+
+        // Always succeed (even for an unknown token) so logout never leaks
+        // whether a token existed.
+        return ServiceResult<string>.Ok(string.Empty, "Logged out successfully.");
     }
 
     public async Task<ServiceResult<string>> RequestPasswordResetAsync(
@@ -255,8 +365,10 @@ public class AuthService : IAuthService
         if (!_currentUserService.IsAuthenticated || _currentUserService.UserId is null)
             return ServiceResult<string>.Unauthorized();
 
-        var user = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): lookup by the authenticated user's own id.
+        // Platform admins/instructors log in with no tenant resolved, so the
+        // deny-by-default tenant filter would hide their own row.
+        var user = await _context.CrossTenant<User>()
             .FirstOrDefaultAsync(u => u.Id == _currentUserService.UserId.Value, cancellationToken);
 
         if (user is null)
@@ -279,8 +391,10 @@ public class AuthService : IAuthService
         if (!_currentUserService.IsAuthenticated || _currentUserService.UserId is null)
             return ServiceResult<UserProfileDto>.Unauthorized();
 
-        var user = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): lookup by the authenticated user's own id.
+        // Platform admins/instructors log in with no tenant resolved, so the
+        // deny-by-default tenant filter would hide their own row.
+        var user = await _context.CrossTenant<User>()
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Id == _currentUserService.UserId.Value, cancellationToken);
 
@@ -297,8 +411,10 @@ public class AuthService : IAuthService
         if (!_currentUserService.IsAuthenticated || _currentUserService.UserId is null)
             return ServiceResult<UserProfileDto>.Unauthorized();
 
-        var user = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): lookup by the authenticated user's own id.
+        // Platform admins/instructors log in with no tenant resolved, so the
+        // deny-by-default tenant filter would hide their own row.
+        var user = await _context.CrossTenant<User>()
             .FirstOrDefaultAsync(u => u.Id == _currentUserService.UserId.Value, cancellationToken);
 
         if (user is null)
@@ -351,10 +467,27 @@ public class AuthService : IAuthService
         CreatedAt = user.CreatedAt
     };
 
-    private AuthResponseDto BuildAuthResponse(User user, string? tenantSubdomain)
+    private async Task<AuthResponseDto> BuildAuthResponseAsync(
+        User user,
+        string? tenantSubdomain,
+        CancellationToken cancellationToken)
     {
-        var token = _jwtTokenGenerator.GenerateToken(user);
+        var accessToken = _jwtTokenGenerator.GenerateToken(user);
+        var (rawRefreshToken, refreshTokenEntity) = CreateRefreshToken(user);
 
+        _context.Add(refreshTokenEntity);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return MapAuthResponse(user, accessToken, rawRefreshToken, refreshTokenEntity.ExpiresAt, tenantSubdomain);
+    }
+
+    private static AuthResponseDto MapAuthResponse(
+        User user,
+        JwtTokenResult accessToken,
+        string refreshToken,
+        DateTime refreshTokenExpiresAt,
+        string? tenantSubdomain)
+    {
         return new AuthResponseDto
         {
             UserId = user.Id,
@@ -364,9 +497,54 @@ public class AuthService : IAuthService
             Permissions = user.Role == UserRole.Instructor ? AssistantPermissions.All : user.Permissions,
             TenantId = user.TenantId,
             TenantSubdomain = tenantSubdomain,
-            Token = token.Token,
-            ExpiresAt = token.ExpiresAt
+            Token = accessToken.Token,
+            ExpiresAt = accessToken.ExpiresAt,
+            RefreshToken = refreshToken,
+            RefreshTokenExpiresAt = refreshTokenExpiresAt
         };
+    }
+
+    /// <summary>
+    /// Generates a fresh refresh token (32 random bytes, base64url) and the
+    /// entity to persist. Only the SHA-256 hash is stored; the raw token is
+    /// returned to the caller and shown to the client once.
+    /// </summary>
+    private static (string RawToken, RefreshToken Entity) CreateRefreshToken(User user)
+    {
+        var rawToken = Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));
+        var now = DateTime.UtcNow;
+
+        var entity = new RefreshToken
+        {
+            UserId = user.Id,
+            TenantId = user.TenantId,
+            TokenHash = ComputeSha256Hex(rawToken),
+            ExpiresAt = now.AddDays(RefreshTokenLifetimeDays),
+            CreatedAt = now
+        };
+
+        return (rawToken, entity);
+    }
+
+    private static string ComputeSha256Hex(string value)
+        => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
+
+    private async Task RevokeAllUserTokensAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        // Cross-tenant read (sanctioned): revoking the family must reach tokens
+        // issued on any host, including platform-domain tokens (TenantId null).
+        var active = await _context.CrossTenant<RefreshToken>()
+            .Where(t => t.UserId == userId && t.RevokedAt == null)
+            .ToListAsync(cancellationToken);
+
+        foreach (var token in active)
+        {
+            token.RevokedAt = now;
+            token.UpdatedAt = now;
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();

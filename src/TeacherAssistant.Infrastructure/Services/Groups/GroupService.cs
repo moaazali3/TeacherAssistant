@@ -102,7 +102,7 @@ public class GroupService : IGroupService
             IsOpen = request.IsOpen
         };
 
-        _context.Groups.Add(group);
+        _context.Add(group);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<GroupDto>.Created(Map(group, subject.Title, 0), "Group created successfully.");
@@ -164,7 +164,7 @@ public class GroupService : IGroupService
             return ServiceResult<string>.Forbidden("You can only manage groups of your own subjects.");
 
         // Memberships are removed by cascade; the student accounts stay.
-        _context.Groups.Remove(group);
+        _context.Remove(group);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<string>.Ok(groupId.ToString(), "Group deleted successfully.");
@@ -242,31 +242,39 @@ public class GroupService : IGroupService
     // Instructor: group members
     // ---------------------------------------------------------------------
 
-    public async Task<ServiceResult<IReadOnlyList<GroupMemberDto>>> GetStudentsAsync(
+    public async Task<ServiceResult<PagedResult<GroupMemberDto>>> GetStudentsAsync(
         Guid groupId,
+        PaginationParams? pagination = null,
         CancellationToken cancellationToken = default)
     {
         if (!CanReadGroups(out var instructorId))
-            return ServiceResult<IReadOnlyList<GroupMemberDto>>.Forbidden();
+            return ServiceResult<PagedResult<GroupMemberDto>>.Forbidden();
 
         if (!HasTenant)
-            return NoTenant<IReadOnlyList<GroupMemberDto>>();
+            return NoTenant<PagedResult<GroupMemberDto>>();
 
         var group = await _context.Groups
             .Include(g => g.Subject)
             .FirstOrDefaultAsync(g => g.Id == groupId, cancellationToken);
 
         if (group is null)
-            return ServiceResult<IReadOnlyList<GroupMemberDto>>.NotFound("Group not found.");
+            return ServiceResult<PagedResult<GroupMemberDto>>.NotFound("Group not found.");
 
         if (group.Subject is null || (instructorId is not null && group.Subject.InstructorId != instructorId.Value))
-            return ServiceResult<IReadOnlyList<GroupMemberDto>>.Forbidden(
+            return ServiceResult<PagedResult<GroupMemberDto>>.Forbidden(
                 "You can only view students of your own groups.");
+
+        pagination ??= new PaginationParams();
+
+        var totalCount = await _context.GroupMemberships
+            .AsNoTracking()
+            .CountAsync(m => m.GroupId == groupId, cancellationToken);
 
         var students = await _context.GroupMemberships
             .AsNoTracking()
             .Where(m => m.GroupId == groupId)
             .OrderBy(m => m.JoinedAt)
+            .ThenBy(m => m.StudentId)
             .Select(m => new GroupMemberDto
             {
                 GroupId = groupId,
@@ -280,9 +288,13 @@ public class GroupService : IGroupService
                 Gender = m.Student != null ? m.Student.Gender : null,
                 JoinedAt = m.JoinedAt
             })
+            .Skip(pagination.Skip)
+            .Take(pagination.NormalizedPageSize)
             .ToListAsync(cancellationToken);
 
-        return ServiceResult<IReadOnlyList<GroupMemberDto>>.Ok(students, "Students fetched successfully.");
+        return ServiceResult<PagedResult<GroupMemberDto>>.Ok(
+            PagedResult<GroupMemberDto>.Create(students, totalCount, pagination),
+            "Students fetched successfully.");
     }
 
     public async Task<ServiceResult<GroupMemberDto>> MoveStudentAsync(
@@ -377,7 +389,7 @@ public class GroupService : IGroupService
         if (membership is null)
             return ServiceResult<string>.NotFound("Student is not a member of this group.");
 
-        _context.GroupMemberships.Remove(membership);
+        _context.Remove(membership);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<string>.Ok(studentId.ToString(), "Student removed from the group successfully.");
@@ -428,7 +440,7 @@ public class GroupService : IGroupService
             StudentId = studentId
         };
 
-        _context.GroupMemberships.Add(membership);
+        _context.Add(membership);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<MyGroupDto>.Created(

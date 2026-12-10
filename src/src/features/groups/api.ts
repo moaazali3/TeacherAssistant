@@ -10,6 +10,15 @@ import {
   JoinGroupDto,
 } from './types';
 
+/** Mirrors the backend PagedResult<T> (camelCase JSON): one page plus totals. */
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export const groupsApi = {
   // Instructor: Get groups for a subject
   getSubjectGroups: async (subjectId: string): Promise<GroupDto[]> => {
@@ -59,10 +68,17 @@ export const groupsApi = {
     return res.data.data;
   },
 
-  // Instructor: Get students of a group
-  getGroupStudents: async (groupId: string): Promise<GroupMemberDto[]> => {
-    const res = await apiClient.get<ApiResponse<GroupMemberDto[]>>(`/groups/${groupId}/students`);
-    return res.data.data || [];
+  // Instructor: Get students of a group (paged, default 50/page, max 100)
+  getGroupStudents: async (
+    groupId: string,
+    page?: number,
+    pageSize?: number
+  ): Promise<PagedResult<GroupMemberDto>> => {
+    const res = await apiClient.get<ApiResponse<PagedResult<GroupMemberDto>>>(
+      `/groups/${groupId}/students`,
+      { params: { ...(page ? { page } : {}), ...(pageSize ? { pageSize } : {}) } }
+    );
+    return res.data.data!;
   },
 
   // Instructor: Move student to another group in the same subject

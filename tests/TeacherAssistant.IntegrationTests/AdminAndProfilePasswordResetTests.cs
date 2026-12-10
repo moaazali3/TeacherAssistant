@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using TeacherAssistant.Application.Common.Interfaces;
+using TeacherAssistant.Application.Common.Models;
 using TeacherAssistant.Application.DTOs.Admin;
 using TeacherAssistant.Application.DTOs.Auth;
 using TeacherAssistant.Application.DTOs.Students;
@@ -124,7 +125,7 @@ public class AdminAndProfilePasswordResetTests : IAsyncLifetime
         var list1Res = await _client.SendAsync(ApiTestHelpers.CreateRequest(
             HttpMethod.Get, "/api/v1/students", Tenant, _teacher.Token));
         Assert.Equal(HttpStatusCode.OK, list1Res.StatusCode);
-        var list1 = (await ApiTestHelpers.ReadApiResponseAsync<List<StudentSummaryDto>>(list1Res)).Data!;
+        var list1 = (await ApiTestHelpers.ReadApiResponseAsync<PagedResult<StudentSummaryDto>>(list1Res)).Data!.Items;
         var studentRow1 = Assert.Single(list1, s => s.StudentId == _student.UserId);
         Assert.NotNull(studentRow1.PasswordResetRequestedAt);
 
@@ -140,7 +141,7 @@ public class AdminAndProfilePasswordResetTests : IAsyncLifetime
         // Flag clears automatically
         var list2Res = await _client.SendAsync(ApiTestHelpers.CreateRequest(
             HttpMethod.Get, "/api/v1/students", Tenant, _teacher.Token));
-        var list2 = (await ApiTestHelpers.ReadApiResponseAsync<List<StudentSummaryDto>>(list2Res)).Data!;
+        var list2 = (await ApiTestHelpers.ReadApiResponseAsync<PagedResult<StudentSummaryDto>>(list2Res)).Data!.Items;
         var studentRow2 = Assert.Single(list2, s => s.StudentId == _student.UserId);
         Assert.Null(studentRow2.PasswordResetRequestedAt);
 
