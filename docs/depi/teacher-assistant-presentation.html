@@ -119,16 +119,33 @@ figcaption { font-size:21px; font-weight:700; margin-top:12px; text-align:center
   70% { box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 0 14px rgba(241,179,64,0); }
   100% { box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 0 0 rgba(241,179,64,0); } }
 
-/* ---- slide 1 : title ---- */
-#s1 { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+/* ---- slide 1 : title — split hero ---- */
+#s1 { display:flex; flex-direction:row; align-items:center; gap:60px; }
+#s1 .hero-text { flex:0 0 980px; display:flex; flex-direction:column; justify-content:center; text-align:right; }
 #s1 .kicker { font-size:32px; }
-#s1 h1 { font-size:108px; font-weight:900; color:#fff; letter-spacing:1px; margin-top:16px; line-height:1.15; }
+#s1 h1 { font-size:108px; font-weight:900; color:#fff; letter-spacing:1px; margin-top:16px; line-height:1.08; }
 #s1 h1::after { content:""; display:block; width:120px; height:6px; border-radius:3px; background:#F1B340;
-  margin:18px auto 0; transform:scaleX(0); transform-origin:center; }
+  margin:20px 0 0 auto; transform:scaleX(0); transform-origin:right center; }
 #s1.active h1::after { animation:growBar .8s .45s cubic-bezier(.2,.7,.25,1) both; }
-#s1 .sub { font-size:36px; line-height:1.6; color:#fff; max-width:1400px; margin-top:14px; font-weight:400; }
+#s1 .sub { font-size:36px; line-height:1.6; color:#fff; margin-top:20px; font-weight:400; }
 #s1 .tech { font-size:32px; font-weight:700; color:#F1B340; margin-top:22px; line-height:1.5; }
-#s1 .shot-wrap { width:760px; flex:none; margin-top:28px; }
+#s1 .hero-visual { flex:0 0 720px; position:relative; height:100%; }
+#s1 .browser { position:absolute; top:195px; left:0; width:720px; border-radius:18px; overflow:hidden;
+  background:#0D0A2E; border:1px solid rgba(139,124,246,.35); box-shadow:0 18px 44px rgba(0,0,0,.45); }
+#s1 .browser-bar { height:44px; background:#1C1951; display:flex; align-items:center; gap:10px; padding:0 18px; }
+#s1 .browser-bar span { width:14px; height:14px; border-radius:50%; }
+#s1 .browser-bar span:nth-child(1) { background:#F1B340; }
+#s1 .browser-bar span:nth-child(2) { background:#5A4FDF; }
+#s1 .browser-bar span:nth-child(3) { background:rgba(255,255,255,.45); }
+#s1 .browser .shot { border-radius:0; border:none; box-shadow:none; }
+#s1 .hero-visual figcaption { position:absolute; top:701px; left:0; right:0; margin-top:0; }
+#s1 .chip-links { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+#s1 .chip-links line { stroke:#8B7CF6; stroke-width:2.5; stroke-linecap:round; stroke-dasharray:6 6; opacity:0; }
+#s1 .chip { position:absolute; z-index:2; }
+#s1 .chip-in { display:inline-flex; align-items:center; gap:10px; background:#1C1951; border:1px solid rgba(139,124,246,.45);
+  color:#fff; font-size:24px; font-weight:800; line-height:1.3; padding:12px 20px; border-radius:999px;
+  box-shadow:0 10px 26px rgba(0,0,0,.45); white-space:nowrap; }
+#s1 .chip-in svg { width:26px; height:26px; flex:none; color:#F1B340; }
 /* ---- slide 2 : problem ---- */
 #s2 .cards { margin-top:56px; perspective:1200px; }
 #s2 .card { flex:1; }
@@ -251,7 +268,13 @@ figcaption { font-size:21px; font-weight:700; margin-top:12px; text-align:center
 .slide.active.fx-kinetic .kicker.anim { animation:blurIn .8s ease var(--d,0s) both; }
 .slide.active.fx-kinetic .sub.anim { animation:blurIn .9s ease var(--d,0s) both; }
 .slide.active.fx-kinetic .tech.anim { animation:popIn .7s cubic-bezier(.2,1.5,.3,1) var(--d,0s) both; }
-.slide.active.fx-kinetic .shot-wrap.anim { animation:heroZoom 1s cubic-bezier(.2,.8,.25,1) var(--d,0s) both; }
+.slide.active.fx-kinetic .browser.anim { animation:heroZoom 1s cubic-bezier(.2,.8,.25,1) var(--d,0s) both, heroGlow 4.5s ease-in-out 1.8s infinite; }
+.slide.active.fx-kinetic .chip.anim { animation:popIn .6s cubic-bezier(.2,1.5,.3,1) both; animation-delay:var(--d,0s); }
+.slide.active.fx-kinetic .chip-in { animation:chipFloat 4.5s ease-in-out infinite; animation-delay:var(--fd,1.7s); }
+.slide.active.fx-kinetic .chip-links line { animation:linkIn .5s ease 1.05s both; }
+@keyframes chipFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes heroGlow { 0%,100%{box-shadow:0 18px 44px rgba(0,0,0,.45), 0 0 0 0 rgba(241,179,64,.16)} 50%{box-shadow:0 18px 44px rgba(0,0,0,.45), 0 0 44px 8px rgba(241,179,64,.30)} }
+@keyframes linkIn { from{opacity:0} to{opacity:1} }
 
 /* S2 — 3D slam + accent bars */
 .slide.active.fx-slam .card.anim { animation:tiltIn .8s cubic-bezier(.2,.9,.3,1.1) var(--d,0s) both; }
@@ -362,6 +385,8 @@ figcaption { font-size:21px; font-weight:700; margin-top:12px; text-align:center
   .slide .shot img, .slide.active .shot img { animation:none !important; opacity:1 !important; }
   .wipe, .bgfx { display:none !important; }
   #s1 h1 .w { opacity:1 !important; animation:none !important; }
+  #s1 .browser, #s1 .chip, #s1 .chip-in { animation:none !important; opacity:1 !important; }
+  #s1 .chip-links line { opacity:1 !important; animation:none !important; }
   .dnode { opacity:1 !important; animation:none !important; }
   .dnode .node-box { animation:none !important; }
   .flow-line, .jwt-link, .farrow .flowline { animation:none !important; }
@@ -380,6 +405,7 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
 .slide { position:relative; left:auto; top:auto; transform:none; translate:none; scale:none; opacity:1 !important; visibility:visible !important; margin:0 auto 24px; }
 .nav-btn, .counter, .progress { display:none; }
 #s1 h1 .w { opacity:1 !important; }
+#s1 .chip-links line { opacity:1 !important; }
 .dnode { opacity:1 !important; }
 .road-fill { stroke-dashoffset:0 !important; }
 .road-dash { opacity:1 !important; }
@@ -389,16 +415,33 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
 <!-- ============ SLIDE 1 : TITLE ============ -->
 <section class="slide dark fx-kinetic" id="s1">
   <div class="bgfx" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="pt" style="right:18%;bottom:-20px;--d:0s"></span><span class="pt" style="right:42%;bottom:-20px;--d:3.5s"></span><span class="pt" style="right:66%;bottom:-20px;--d:7s"></span><span class="pt" style="right:85%;bottom:-20px;--d:10.5s"></span><span class="pt" style="right:30%;bottom:-20px;--d:5s"></span></div>
-  <div class="kicker anim" style="--d:.05s"><span class="ltr">SaaS</span> · مشروع تخرج</div>
-  <h1 class="ltr"><span class="w" style="--d:.12s">Teacher</span> <span class="w" style="--d:.24s">Assistant</span> <span class="w gold" style="--d:.36s">LMS</span></h1>
-  <p class="sub anim" style="--d:.25s">منصة تدّي كل مدرّس موقعه الخاص: محاضرات، جروبات، كويزات بتتصحّح لوحدها، ودفع إلكتروني مصري.</p>
-  <div class="tech anim" style="--d:.3s"><span class="ltr">ASP.NET Core · EF Core · SQL Server · React · TypeScript</span></div>
-  <figure class="shot-wrap anim" style="--d:.4s">
-    <div class="shot" id="shot-landing-hero">
-      <img src="shots/landing-hero.png" alt="الصفحة الرئيسية لمنصة طرابيزة">
-    </div>
-    <figcaption>المنصة الحيّة — tarabeza.runasp.net</figcaption>
-  </figure>
+  <div class="hero-text">
+    <div class="kicker anim" style="--d:.05s"><span class="ltr">SaaS</span> · مشروع تخرج</div>
+    <h1 class="ltr"><span class="w" style="--d:.12s">Teacher</span><br><span class="w" style="--d:.24s">Assistant</span><br><span class="w gold" style="--d:.36s">LMS</span></h1>
+    <p class="sub anim" style="--d:.25s">منصة تدّي كل مدرّس موقعه الخاص: محاضرات، جروبات، كويزات بتتصحّح لوحدها، ودفع إلكتروني مصري.</p>
+    <div class="tech anim" style="--d:.3s"><span class="ltr">ASP.NET Core · EF Core · SQL Server · React · TypeScript</span></div>
+  </div>
+  <div class="hero-visual">
+    <figure>
+      <div class="browser anim" style="--d:.4s">
+        <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="shot" id="shot-landing-hero">
+          <img src="shots/landing-hero.png" alt="الصفحة الرئيسية لمنصة طرابيزة">
+        </div>
+      </div>
+      <figcaption class="anim" style="--d:.55s">المنصة الحيّة — tarabeza.runasp.net</figcaption>
+    </figure>
+    <svg class="chip-links" viewBox="0 0 720 962" aria-hidden="true">
+      <line x1="600" y1="157" x2="600" y2="195" />
+      <line x1="150" y1="157" x2="150" y2="195" />
+      <line x1="540" y1="689" x2="540" y2="800" />
+      <line x1="190" y1="689" x2="190" y2="800" />
+    </svg>
+    <div class="chip anim" style="--d:.55s; --fd:1.7s; top:105px; right:30px;"><span class="chip-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6 4 8 4 12 5.5C16 4 18 4 20 5.5V18C18 16.5 16 16.5 12 18C8 16.5 6 16.5 4 18Z"/><path d="M12 5.5V18"/></svg>محاضرات</span></div>
+    <div class="chip anim" style="--d:.7s; --fd:1.9s; top:105px; left:30px;"><span class="chip-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M4 20c.8-3.6 2.8-5.5 5-5.5s4.2 1.9 5 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.6 14.6c2.6.3 4.3 1.9 4.9 4.4"/></svg>جروبات بكود</span></div>
+    <div class="chip anim" style="--d:.85s; --fd:2.1s; top:800px; right:20px;"><span class="chip-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.7 2.7L16.5 9"/></svg>كويزات بتتصحّح لوحدها</span></div>
+    <div class="chip anim" style="--d:1s; --fd:2.3s; top:800px; left:60px;"><span class="chip-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M6.5 15.5h4"/></svg>دفع إلكتروني</span></div>
+  </div>
 </section>
 
 <!-- ============ SLIDE 2 : PROBLEM ============ -->
