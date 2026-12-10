@@ -18,7 +18,7 @@ body { background:#0B091F; font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans
   transform:scale(var(--fit));
   opacity:0; visibility:hidden; translate:110px 0; scale:.965;
   transition:opacity .55s ease, translate .65s cubic-bezier(.22,.8,.3,1), scale .65s cubic-bezier(.22,.8,.3,1), visibility 0s linear .65s; }
-.deck[data-dir="prev"] .slide { translate:-110px 0; }
+.deck[data-dir="prev"] .slide:not(.active) { translate:-110px 0; }
 .slide.active { opacity:1; visibility:visible; translate:0 0; scale:1;
   transition:opacity .55s ease, translate .65s cubic-bezier(.22,.8,.3,1), scale .65s cubic-bezier(.22,.8,.3,1), visibility 0s; }
 .slide > * { position:relative; z-index:1; }
