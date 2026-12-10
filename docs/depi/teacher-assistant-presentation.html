@@ -69,10 +69,14 @@ figcaption { font-size:22px; font-weight:700; margin-top:12px; text-align:center
 #s3 .shots { margin-top:30px; }
 #s3 .shot { height:236px; }
 /* ---- slide 4 : architecture ---- */
-#s4 .cards { margin-top:64px; }
-#s4 .card { flex:1; }
-#s4 .card .ln { margin-top:4px; line-height:1.6; }
-#s4 .card h3 { font-size:38px; }
+#s4 .diagram { margin-top:18px; }
+#s4 .diagram svg { display:block; width:100%; height:auto; }
+#s4 .timeline { display:flex; align-items:stretch; gap:12px; margin-top:22px; }
+#s4 .phase { flex:1; background:#fff; border:1px solid #E7E2D6; border-radius:14px; padding:9px 12px 10px; box-shadow:0 2px 10px rgba(22,17,63,.05); text-align:center; }
+#s4 .phase .p { font-size:21px; font-weight:800; color:#5A4FDF; }
+#s4 .phase .name { font-size:22px; font-weight:800; color:#16113F; margin-top:2px; line-height:1.35; }
+#s4 .phase .date { font-size:19px; font-weight:700; color:#55516E; margin-top:3px; }
+#s4 .tarrow { color:#5A4FDF; font-size:30px; font-weight:900; align-self:center; flex:none; }
 #s4 .bottom-line { margin-top:60px; }
 /* ---- slide 5 : multi-tenancy ---- */
 #s5 .cards { margin-top:56px; }
@@ -202,31 +206,89 @@ figcaption { font-size:22px; font-weight:700; margin-top:12px; text-align:center
 <section class="slide light" id="s4">
   <div class="kicker">المعمارية</div>
   <h2 class="title">بـ 4 طبقات <span class="ltr">Clean Architecture</span></h2>
-  <div class="cards">
-    <div class="card">
-      <span class="num">1</span>
-      <h3><span class="ltr">API</span></h3>
-      <div class="ln"><span class="ltr">Controllers</span></div>
-      <div class="ln">و<span class="ltr">Middlewares</span></div>
-      <div class="ln">و<span class="ltr">Program.cs</span></div>
+  <div class="diagram">
+    <svg viewBox="0 0 1740 510" role="img" aria-label="Clean Architecture — الاعتماد بيمشي ناحية الـ Domain">
+      <defs>
+        <filter id="s4Shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#16113F" flood-opacity="0.06"/>
+        </filter>
+        <marker id="s4Arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="22" markerHeight="22" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M 1 1 L 11 6 L 1 11 z" fill="#5A4FDF"/>
+        </marker>
+      </defs>
+      <g font-family="'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif">
+        <text x="870" y="40" text-anchor="middle" direction="rtl" font-size="28" font-weight="800" fill="#55516E">Clean Architecture — الاعتماد بيمشي ناحية الـ Domain</text>
+
+        <g>
+          <rect x="1200" y="70" width="420" height="180" rx="20" fill="#FFFFFF" stroke="#E7E2D6" stroke-width="1.5" filter="url(#s4Shadow)"/>
+          <text x="1590" y="112" text-anchor="end" direction="ltr" font-size="32" font-weight="800" fill="#5A4FDF">1</text>
+          <text x="1590" y="158" text-anchor="end" direction="ltr" font-size="36" font-weight="800" fill="#16113F">API</text>
+          <text x="1590" y="198" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">Controllers و Middlewares</text>
+          <text x="1590" y="230" text-anchor="end" direction="ltr" font-size="24" fill="#55516E">Program.cs</text>
+        </g>
+
+        <g>
+          <rect x="640" y="170" width="400" height="200" rx="20" fill="#FFFFFF" stroke="#E7E2D6" stroke-width="1.5" filter="url(#s4Shadow)"/>
+          <text x="1010" y="212" text-anchor="end" direction="ltr" font-size="32" font-weight="800" fill="#5A4FDF">2</text>
+          <text x="1010" y="258" text-anchor="end" direction="ltr" font-size="36" font-weight="800" fill="#16113F">Application</text>
+          <text x="1010" y="298" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">DTOs و Interfaces</text>
+          <text x="1010" y="332" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">وقواعد الأعمال العامة</text>
+        </g>
+
+        <g>
+          <rect x="90" y="170" width="400" height="200" rx="20" fill="#FFFFFF" stroke="#E7E2D6" stroke-width="1.5" filter="url(#s4Shadow)"/>
+          <text x="460" y="212" text-anchor="end" direction="ltr" font-size="32" font-weight="800" fill="#5A4FDF">3</text>
+          <text x="460" y="258" text-anchor="end" direction="ltr" font-size="36" font-weight="800" fill="#16113F">Domain</text>
+          <text x="460" y="298" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">Entities و Enums</text>
+          <text x="460" y="332" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">بدون أي dependency</text>
+        </g>
+
+        <g>
+          <rect x="1200" y="310" width="420" height="180" rx="20" fill="#FFFFFF" stroke="#E7E2D6" stroke-width="1.5" filter="url(#s4Shadow)"/>
+          <text x="1590" y="352" text-anchor="end" direction="ltr" font-size="32" font-weight="800" fill="#5A4FDF">4</text>
+          <text x="1590" y="398" text-anchor="end" direction="ltr" font-size="36" font-weight="800" fill="#16113F">Infrastructure</text>
+          <text x="1590" y="438" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">EF Core و Services</text>
+          <text x="1590" y="470" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">JWT و Migrations</text>
+        </g>
+
+        <g fill="none" stroke="#5A4FDF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#s4Arrow)">
+          <path d="M 1185 165 L 1055 235"/>
+          <path d="M 1185 405 L 1055 335"/>
+          <path d="M 628 270 L 508 270"/>
+          <path d="M 1400 490 L 1400 506 L 290 506 L 290 382"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="timeline">
+    <div class="phase">
+      <div class="p">P1</div>
+      <div class="name"><span class="ltr">Auth &amp; Tenancy</span></div>
+      <div class="date"><span class="ltr">16 Nov</span></div>
     </div>
-    <div class="card">
-      <span class="num">2</span>
-      <h3><span class="ltr">Application</span></h3>
-      <div class="ln"><span class="ltr">DTOs</span> و<span class="ltr">Interfaces</span></div>
-      <div class="ln">وقواعد الأعمال العامة</div>
+    <div class="tarrow">←</div>
+    <div class="phase">
+      <div class="p">P2</div>
+      <div class="name"><span class="ltr">Subjects &amp; Lessons</span></div>
+      <div class="date"><span class="ltr">16 Nov</span></div>
     </div>
-    <div class="card">
-      <span class="num">3</span>
-      <h3><span class="ltr">Domain</span></h3>
-      <div class="ln"><span class="ltr">Entities</span> و<span class="ltr">Enums</span>، وبدون</div>
-      <div class="ln">أي <span class="ltr">dependency</span></div>
+    <div class="tarrow">←</div>
+    <div class="phase">
+      <div class="p">P3</div>
+      <div class="name"><span class="ltr">Groups &amp; Join Codes</span></div>
+      <div class="date"><span class="ltr">17 Nov</span></div>
     </div>
-    <div class="card">
-      <span class="num">4</span>
-      <h3><span class="ltr">Infrastructure</span></h3>
-      <div class="ln"><span class="ltr">EF Core</span> و<span class="ltr">Services</span></div>
-      <div class="ln">و<span class="ltr">JWT</span> و<span class="ltr">Migrations</span></div>
+    <div class="tarrow">←</div>
+    <div class="phase">
+      <div class="p">P4</div>
+      <div class="name"><span class="ltr">Drip, Quizzes &amp; Payments</span></div>
+      <div class="date"><span class="ltr">25–26 Nov</span></div>
+    </div>
+    <div class="tarrow">←</div>
+    <div class="phase">
+      <div class="p">P5</div>
+      <div class="name"><span class="ltr">Admin &amp; Docs</span></div>
+      <div class="date"><span class="ltr">24 Nov – 1 Dec</span></div>
     </div>
   </div>
   <p class="bottom-line">الاعتماد بيمشي ناحية الـ <span class="ltr">Domain</span>، فالـ <span class="ltr">Business Logic</span> مستقل عن الـ <span class="ltr">Framework</span>.</p>
@@ -331,7 +393,7 @@ figcaption { font-size:22px; font-weight:700; margin-top:12px; text-align:center
     </div>
     <div class="card">
       <h3><span class="ltr">Frontend</span></h3>
-      <div class="tech-list"><span class="ltr">React 18 · TypeScript · Vite · Tailwind · TanStack Query · Zod</span></div>
+      <div class="tech-list"><span class="ltr">React 19 · TypeScript · Vite · Tailwind · TanStack Query · Zod</span></div>
     </div>
   </div>
   <div class="shots">
