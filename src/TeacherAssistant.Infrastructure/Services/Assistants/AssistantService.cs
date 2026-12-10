@@ -72,8 +72,10 @@ public class AssistantService : IAssistantService
         if (emailExistsInTenant)
             return ServiceResult<AssistantDto>.Conflict("يوجد حساب بنفس البريد الإلكتروني في هذه المنصة بالفعل.");
 
-        var emailExistsGloballyForStaff = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): staff emails must be globally unique across
+        // tenants so platform login never collides; checked in addition to the
+        // in-tenant check above.
+        var emailExistsGloballyForStaff = await _context.CrossTenant<User>()
             .AnyAsync(u => u.Email == email && u.Role != UserRole.Student, cancellationToken);
         if (emailExistsGloballyForStaff)
             return ServiceResult<AssistantDto>.Conflict("هذا البريد الإلكتروني مستخدم بالفعل لحساب إدارة أو معلم آخر.");
@@ -89,7 +91,7 @@ public class AssistantService : IAssistantService
         };
         assistant.PasswordHash = _passwordHasher.HashPassword(assistant, request.Password);
 
-        _context.Users.Add(assistant);
+        _context.Add(assistant);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<AssistantDto>.Created(new AssistantDto
@@ -152,7 +154,7 @@ public class AssistantService : IAssistantService
         if (assistant is null)
             return ServiceResult<string>.NotFound("Assistant not found in this tenant.");
 
-        _context.Users.Remove(assistant);
+        _context.Remove(assistant);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<string>.Ok(assistantId.ToString(), "Assistant removed successfully.");

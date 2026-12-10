@@ -3,6 +3,7 @@ using TeacherAssistant.Application.Common.Interfaces;
 using TeacherAssistant.Application.Common.Models;
 using TeacherAssistant.Application.DTOs.Admin;
 using TeacherAssistant.Application.Interfaces;
+using TeacherAssistant.Domain.Entities;
 using TeacherAssistant.Domain.Enums;
 
 namespace TeacherAssistant.Infrastructure.Services.Admin;
@@ -29,31 +30,35 @@ public class AdminService : IAdminService
             .OrderByDescending(t => t.CreatedAt)
             .ToListAsync(cancellationToken);
 
-        var instructors = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): platform-admin overview aggregates instructors
+        // across all tenants; Admin role checked above.
+        var instructors = await _context.CrossTenant<User>()
             .AsNoTracking()
             .Where(u => u.TenantId != null && u.Role == UserRole.Instructor)
             .Select(u => new { TenantId = u.TenantId!.Value, u.Name, u.Email })
             .ToListAsync(cancellationToken);
 
-        var studentCounts = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): platform-admin overview aggregates student
+        // counts across all tenants; Admin role checked above.
+        var studentCounts = await _context.CrossTenant<User>()
             .AsNoTracking()
             .Where(u => u.TenantId != null && u.Role == UserRole.Student)
             .GroupBy(u => u.TenantId!.Value)
             .Select(g => new { TenantId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.TenantId, x => x.Count, cancellationToken);
 
-        var subjectCounts = await _context.Subjects
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): platform-admin overview aggregates subject
+        // counts across all tenants; Admin role checked above.
+        var subjectCounts = await _context.CrossTenant<Subject>()
             .AsNoTracking()
             .Where(s => s.TenantId != null)
             .GroupBy(s => s.TenantId!.Value)
             .Select(g => new { TenantId = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.TenantId, x => x.Count, cancellationToken);
 
-        var totalQuizzes = await _context.Quizzes
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): platform-admin overview counts quizzes
+        // across all tenants; Admin role checked above.
+        var totalQuizzes = await _context.CrossTenant<Quiz>()
             .AsNoTracking()
             .CountAsync(cancellationToken);
 
@@ -107,20 +112,23 @@ public class AdminService : IAdminService
         tenant.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync(cancellationToken);
 
-        var instructor = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): platform admin reads one tenant's instructor
+        // after toggling that tenant; Admin role checked above.
+        var instructor = await _context.CrossTenant<User>()
             .AsNoTracking()
             .Where(u => u.TenantId == tenant.Id && u.Role == UserRole.Instructor)
             .Select(u => new { u.Name, u.Email })
             .FirstOrDefaultAsync(cancellationToken);
 
-        var studentsCount = await _context.Users
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): platform admin counts one tenant's students
+        // after toggling that tenant; Admin role checked above.
+        var studentsCount = await _context.CrossTenant<User>()
             .AsNoTracking()
             .CountAsync(u => u.TenantId == tenant.Id && u.Role == UserRole.Student, cancellationToken);
 
-        var subjectsCount = await _context.Subjects
-            .IgnoreQueryFilters()
+        // Cross-tenant read (sanctioned): platform admin counts one tenant's subjects
+        // after toggling that tenant; Admin role checked above.
+        var subjectsCount = await _context.CrossTenant<Subject>()
             .AsNoTracking()
             .CountAsync(s => s.TenantId == tenant.Id, cancellationToken);
 

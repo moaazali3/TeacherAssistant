@@ -55,8 +55,20 @@ public class StudentQuizSubmissionSummaryDto
     public decimal? Percentage { get; set; }
     public bool Passed { get; set; }
     public string? Feedback { get; set; }
+
+    /// <summary>When this attempt was started (server clock); null for legacy rows.</summary>
+    public DateTime? StartedAt { get; set; }
+
     public DateTime SubmittedAt { get; set; }
     public Dictionary<string, int>? Answers { get; set; }
+}
+
+public class StartAttemptDto
+{
+    public Guid SubmissionId { get; set; }
+    public Guid QuizId { get; set; }
+    public DateTime StartedAt { get; set; }
+    public int? DurationMinutes { get; set; }
 }
 
 public class QuizSummaryItemDto
@@ -78,6 +90,13 @@ public class QuizSummaryItemDto
     public int SubmissionsCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public StudentQuizSubmissionSummaryDto? MySubmission { get; set; }
+
+    /// <summary>
+    /// Start of the student's latest still-running (unsubmitted, unexpired)
+    /// attempt, if any. Lets the frontend resume the countdown after a reload
+    /// without starting a second attempt. Null when there is no live attempt.
+    /// </summary>
+    public DateTime? MyAttemptStartedAt { get; set; }
 }
 
 public class QuizDetailDto : QuizSummaryItemDto

@@ -1,5 +1,6 @@
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { apiClient, ApiResponse } from '@/lib/api';
+import { authApi } from './api';
 import {
   User,
   AuthResponseDto,
@@ -61,6 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const isExpired = Date.now() >= payload.exp * 1000;
           if (isExpired) {
             localStorage.removeItem('auth_token');
+            localStorage.removeItem('refresh_token');
             localStorage.removeItem('auth_user');
             setToken(null);
             setUser(null);
@@ -74,6 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch {
       localStorage.removeItem('auth_token');
+      localStorage.removeItem('refresh_token');
       localStorage.removeItem('auth_user');
     } finally {
       setIsLoading(false);
@@ -81,6 +84,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Listen for unauthorized events triggered by axios interceptor
     const handleUnauthorized = () => {
+      localStorage.removeItem('refresh_token');
       setToken(null);
       setUser(null);
     };
@@ -102,6 +106,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
 
     localStorage.setItem('auth_token', authData.token);
+    if (authData.refreshToken) {
+      localStorage.setItem('refresh_token', authData.refreshToken);
+    }
     localStorage.setItem('auth_user', JSON.stringify(resolvedUser));
     setToken(authData.token);
     setUser(resolvedUser);
@@ -151,7 +158,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const logout = useCallback(() => {
+    // Revoke the refresh token server-side (best-effort); local session is
+    // cleared regardless of the outcome.
+    const storedRefreshToken = localStorage.getItem('refresh_token');
+    if (storedRefreshToken) {
+      authApi.logout(storedRefreshToken).catch(() => {
+        // Ignore: the local session is cleared below either way.
+      });
+    }
     localStorage.removeItem('auth_token');
+    localStorage.removeItem('refresh_token');
     localStorage.removeItem('auth_user');
     setToken(null);
     setUser(null);

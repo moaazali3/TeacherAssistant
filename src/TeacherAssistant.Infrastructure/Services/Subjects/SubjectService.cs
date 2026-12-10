@@ -14,15 +14,18 @@ public class SubjectService : ISubjectService
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUserService;
     private readonly ITenantService _tenantService;
+    private readonly IQuizService _quizService;
 
     public SubjectService(
         IApplicationDbContext context,
         ICurrentUserService currentUserService,
-        ITenantService tenantService)
+        ITenantService tenantService,
+        IQuizService quizService)
     {
         _context = context;
         _currentUserService = currentUserService;
         _tenantService = tenantService;
+        _quizService = quizService;
     }
 
     // ---------------------------------------------------------------------
@@ -92,7 +95,7 @@ public class SubjectService : ISubjectService
             Price = request.Price
         };
 
-        _context.Subjects.Add(subject);
+        _context.Add(subject);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<SubjectSummaryDto>.Created(
@@ -154,8 +157,19 @@ public class SubjectService : ISubjectService
         if (instructorId is not null && subject.InstructorId != instructorId.Value)
             return ServiceResult<string>.Forbidden("You can only delete your own subjects.");
 
+        // Paid purchases must survive: deleting a subject cascades to its
+        // lessons and from there to their LessonPurchases, which would
+        // destroy completed payment records. Block the delete instead.
+        var hasCompletedPurchases = await _context.LessonPurchases
+            .AnyAsync(lp => lp.Status == PaymentStatus.Completed
+                && _context.Lessons.Any(l => l.Id == lp.LessonId && l.SubjectId == subjectId),
+                cancellationToken);
+
+        if (hasCompletedPurchases)
+            return ServiceResult<string>.Conflict("لا يمكن حذف هذه المادة لأن بعض الطلاب اشتروا دروساً منها.");
+
         // Lessons, groups, memberships, enrollments and quizzes are removed by cascade.
-        _context.Subjects.Remove(subject);
+        _context.Remove(subject);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<string>.Ok(subjectId.ToString(), "Subject deleted successfully.");
@@ -211,7 +225,7 @@ public class SubjectService : ISubjectService
             AttachmentUrl = NormalizeOptional(request.AttachmentUrl)
         };
 
-        _context.Lessons.Add(lesson);
+        _context.Add(lesson);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<LessonDto>.Created(
@@ -283,7 +297,16 @@ public class SubjectService : ISubjectService
         if (lesson.Subject is null || (instructorId is not null && lesson.Subject.InstructorId != instructorId.Value))
             return ServiceResult<string>.Forbidden("You can only delete lessons of your own subjects.");
 
-        _context.Lessons.Remove(lesson);
+        // Paid purchases must survive: deleting a lesson cascades to its
+        // LessonPurchases, which would destroy completed payment records.
+        // Block the delete instead.
+        var hasCompletedPurchases = await _context.LessonPurchases
+            .AnyAsync(lp => lp.LessonId == lessonId && lp.Status == PaymentStatus.Completed, cancellationToken);
+
+        if (hasCompletedPurchases)
+            return ServiceResult<string>.Conflict("لا يمكن حذف هذه المحاضرة لأن بعض الطلاب اشتروها.");
+
+        _context.Remove(lesson);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<string>.Ok(lessonId.ToString(), "Lesson deleted successfully.");
@@ -492,17 +515,17 @@ public class SubjectService : ISubjectService
 
             if (preQuizzes.Count > 0)
             {
-                var preQuizIds = preQuizzes.Select(q => q.Id).ToList();
-                var solvedQuizIds = (await _context.Submissions
-                        .AsNoTracking()
-                        .Where(s => s.StudentId == progressStudentId && preQuizIds.Contains(s.QuizId))
-                        .Select(s => s.QuizId)
-                        .Distinct()
-                        .ToListAsync(cancellationToken))
-                    .ToHashSet();
+                // Finding #3: a pre-quiz counts only when its LATEST submission
+                // passed; a failed attempt leaves the lesson locked.
+                var passedQuizIds = new HashSet<Guid>();
+                foreach (var preQuiz in preQuizzes)
+                {
+                    if (await _quizService.HasPassedPreQuizAsync(progressStudentId, preQuiz.Id, cancellationToken))
+                        passedQuizIds.Add(preQuiz.Id);
+                }
 
                 unmetPreQuizLessonIds = preQuizzes
-                    .Where(q => !solvedQuizIds.Contains(q.Id))
+                    .Where(q => !passedQuizIds.Contains(q.Id))
                     .Select(q => q.LessonId)
                     .ToHashSet();
             }
@@ -571,7 +594,7 @@ public class SubjectService : ISubjectService
                     ViewCount = 1,
                     LastViewedAt = DateTime.UtcNow
                 };
-                _context.LessonProgresses.Add(progress);
+                _context.Add(progress);
             }
             else
             {
@@ -630,7 +653,7 @@ public class SubjectService : ISubjectService
                 ViewCount = 1,
                 LastViewedAt = DateTime.UtcNow
             };
-            _context.LessonProgresses.Add(progress);
+            _context.Add(progress);
         }
         else
         {
@@ -746,14 +769,20 @@ public class SubjectService : ISubjectService
 
         if (preQuizIds.Count > 0)
         {
-            var solvedCount = await _context.Submissions
-                .AsNoTracking()
-                .Where(s => s.StudentId == studentId && preQuizIds.Contains(s.QuizId))
-                .Select(s => s.QuizId)
-                .Distinct()
-                .CountAsync(cancellationToken);
+            // Finding #3: a lesson unlocks only when EVERY published BeforeLesson
+            // pre-quiz is PASSED, not merely submitted. A failed (or
+            // started-but-unsubmitted) attempt does not unlock the lesson.
+            var allPassed = true;
+            foreach (var preQuizId in preQuizIds)
+            {
+                if (!await _quizService.HasPassedPreQuizAsync(studentId, preQuizId, cancellationToken))
+                {
+                    allPassed = false;
+                    break;
+                }
+            }
 
-            if (solvedCount < preQuizIds.Count)
+            if (!allPassed)
                 return "يجب حل كويز ما قبل المحاضرة أولاً لفتح هذه المحاضرة.";
         }
 
@@ -784,7 +813,11 @@ public class SubjectService : ISubjectService
             : $"يجب إتمام المحاضرة السابقة ({prevLesson.Title}) أولاً لفتح هذه المحاضرة.";
     }
 
-    private static LessonSummaryDto MapSummary(Lesson lesson) => new()
+    // NOTE (finding #2): AttachmentUrl is included only when includeAttachmentUrl is
+    // true. Only call with true in owner contexts (e.g. ReorderLessonsAsync) or when
+    // the caller has already established the lesson is unlocked for this caller.
+    // MapDetail passes false for locked lessons and for anonymous callers.
+    private static LessonSummaryDto MapSummary(Lesson lesson, bool includeAttachmentUrl = true) => new()
     {
         Id = lesson.Id,
         Title = lesson.Title,
@@ -797,7 +830,7 @@ public class SubjectService : ISubjectService
         ModuleTitle = lesson.ModuleTitle,
         AvailableAt = lesson.AvailableAt,
         RequiresPreviousCompletion = lesson.RequiresPreviousCompletion,
-        AttachmentUrl = lesson.AttachmentUrl
+        AttachmentUrl = includeAttachmentUrl ? lesson.AttachmentUrl : null
     };
 
     private static SubjectDetailDto MapDetail(
@@ -822,36 +855,52 @@ public class SubjectService : ISubjectService
             LessonProgress? progress = null;
             progressByLesson?.TryGetValue(lesson.Id, out progress);
 
-            var dto = MapSummary(lesson);
-            dto.IsCompleted = progress?.IsCompleted ?? false;
-            dto.ViewCount = progress?.ViewCount ?? 0;
-
+            // Lock / purchase state for this caller, computed BEFORE mapping so the
+            // attachment URL can be withheld from locked lessons (finding #2).
+            // progressByLesson is only populated for students (see GetSubjectDetailAsync):
+            // owners pass includeDrafts, anonymous / non-student callers get null here.
+            var isPurchased = lesson.Price <= 0;
+            var isLocked = false;
+            string? lockReason = null;
             if (progressByLesson is not null)
             {
-                var isPurchased = lesson.Price <= 0 || (purchasedLessonIds?.Contains(lesson.Id) ?? false);
-                dto.IsPurchased = isPurchased;
+                isPurchased = lesson.Price <= 0 || (purchasedLessonIds?.Contains(lesson.Id) ?? false);
 
                 if (lesson.AvailableAt.HasValue && lesson.AvailableAt.Value > now)
                 {
-                    dto.IsLocked = true;
-                    dto.LockReason = "scheduled";
+                    isLocked = true;
+                    lockReason = "scheduled";
                 }
                 else if (lesson.Price > 0 && !isPurchased)
                 {
-                    dto.IsLocked = true;
-                    dto.LockReason = "payment_required";
+                    isLocked = true;
+                    lockReason = "payment_required";
                 }
                 else if (unmetPreQuizLessonIds?.Contains(lesson.Id) == true)
                 {
-                    dto.IsLocked = true;
-                    dto.LockReason = "pre_quiz_required";
+                    isLocked = true;
+                    lockReason = "pre_quiz_required";
                 }
                 else if (lesson.RequiresPreviousCompletion && i > 0 && !summaries[i - 1].IsCompleted)
                 {
-                    dto.IsLocked = true;
-                    dto.LockReason = $"يجب إتمام الدرس السابق ({summaries[i - 1].Title}) أولاً.";
+                    isLocked = true;
+                    lockReason = $"يجب إتمام الدرس السابق ({summaries[i - 1].Title}) أولاً.";
                 }
             }
+
+            // AttachmentUrl is exposed only when the lesson is unlocked FOR THIS CALLER:
+            // owner (includeDrafts) -> always; student with progress info -> only when
+            // purchased and not locked (any lock reason); anonymous / no progress info
+            // (progressByLesson is null) -> never.
+            var includeAttachmentUrl = includeDrafts
+                || (progressByLesson is not null && isPurchased && !isLocked);
+
+            var dto = MapSummary(lesson, includeAttachmentUrl);
+            dto.IsCompleted = progress?.IsCompleted ?? false;
+            dto.ViewCount = progress?.ViewCount ?? 0;
+            dto.IsPurchased = isPurchased;
+            dto.IsLocked = isLocked;
+            dto.LockReason = lockReason;
 
             summaries.Add(dto);
         }

@@ -45,8 +45,8 @@ export const GroupStudentsModal: React.FC<GroupStudentsModalProps> = ({
     if (!group) return;
     try {
       setIsLoading(true);
-      const data = await groupsApi.getGroupStudents(group.id);
-      setStudents(data);
+      const page = await groupsApi.getGroupStudents(group.id);
+      setStudents(page.items);
     } catch (err) {
       toastError(getApiErrorMessage(err, 'فشل جلب قائمة الطلاب في المجموعة'));
     } finally {

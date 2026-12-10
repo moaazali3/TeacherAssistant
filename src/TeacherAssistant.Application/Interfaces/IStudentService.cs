@@ -5,8 +5,8 @@ namespace TeacherAssistant.Application.Interfaces;
 
 public interface IStudentService
 {
-    Task<ServiceResult<IReadOnlyList<StudentSummaryDto>>> GetStudentsAsync(
-        string? search = null, CancellationToken cancellationToken = default);
+    Task<ServiceResult<PagedResult<StudentSummaryDto>>> GetStudentsAsync(
+        string? search = null, PaginationParams? pagination = null, CancellationToken cancellationToken = default);
     Task<ServiceResult<StudentProgressDto>> GetStudentProgressAsync(
         Guid studentId, CancellationToken cancellationToken = default);
     Task<ServiceResult<string>> ResetPasswordAsync(

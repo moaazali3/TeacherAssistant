@@ -31,28 +31,29 @@ public class QuizService : IQuizService
         _tenantService = tenantService;
     }
 
-    public async Task<ServiceResult<IReadOnlyList<QuizSummaryItemDto>>> GetSubjectQuizzesAsync(
+    public async Task<ServiceResult<PagedResult<QuizSummaryItemDto>>> GetSubjectQuizzesAsync(
         Guid subjectId,
+        PaginationParams? pagination = null,
         CancellationToken cancellationToken = default)
     {
         if (!HasTenant)
-            return NoTenant<IReadOnlyList<QuizSummaryItemDto>>();
+            return NoTenant<PagedResult<QuizSummaryItemDto>>();
 
         if (_currentUserService.UserId is not { } userId || !_currentUserService.IsAuthenticated)
-            return ServiceResult<IReadOnlyList<QuizSummaryItemDto>>.Forbidden();
+            return ServiceResult<PagedResult<QuizSummaryItemDto>>.Forbidden();
 
         var subject = await _context.Subjects
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
 
         if (subject is null)
-            return ServiceResult<IReadOnlyList<QuizSummaryItemDto>>.NotFound("Subject not found.");
+            return ServiceResult<PagedResult<QuizSummaryItemDto>>.NotFound("Subject not found.");
 
         var isStaff = CanStaffReadSubject(subject.InstructorId);
         if (!isStaff)
         {
             if (!IsStudent || !subject.IsPublished || !await IsMemberAsync(subjectId, userId, cancellationToken))
-                return ServiceResult<IReadOnlyList<QuizSummaryItemDto>>.NotFound("Subject not found.");
+                return ServiceResult<PagedResult<QuizSummaryItemDto>>.NotFound("Subject not found.");
         }
 
         var quizQuery = _context.Quizzes
@@ -64,15 +65,24 @@ public class QuizService : IQuizService
         if (!isStaff)
             quizQuery = quizQuery.Where(q => q.IsPublished);
 
+        pagination ??= new PaginationParams();
+
+        var totalCount = await quizQuery.CountAsync(cancellationToken);
+
         var quizzes = await quizQuery
             .OrderByDescending(q => q.CreatedAt)
+            .ThenBy(q => q.Id)
+            .Skip(pagination.Skip)
+            .Take(pagination.NormalizedPageSize)
             .ToListAsync(cancellationToken);
 
         var result = quizzes
             .Select(q => MapSummaryItem(q, isStaff ? null : userId))
             .ToList();
 
-        return ServiceResult<IReadOnlyList<QuizSummaryItemDto>>.Ok(result, "Quizzes fetched successfully.");
+        return ServiceResult<PagedResult<QuizSummaryItemDto>>.Ok(
+            PagedResult<QuizSummaryItemDto>.Create(result, totalCount, pagination),
+            "Quizzes fetched successfully.");
     }
 
     public async Task<ServiceResult<QuizDetailDto>> GetQuizDetailAsync(
@@ -146,6 +156,7 @@ public class QuizService : IQuizService
             SubmissionsCount = summary.SubmissionsCount,
             CreatedAt = summary.CreatedAt,
             MySubmission = summary.MySubmission,
+            MyAttemptStartedAt = summary.MyAttemptStartedAt,
             Questions = questions
         };
 
@@ -247,7 +258,7 @@ public class QuizService : IQuizService
             TotalScore = totalScore
         };
 
-        _context.Quizzes.Add(quiz);
+        _context.Add(quiz);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<QuizDetailDto>.Created(new QuizDetailDto
@@ -292,7 +303,7 @@ public class QuizService : IQuizService
         if (instructorId is not null && (quiz.Subject is null || quiz.Subject.InstructorId != instructorId.Value))
             return ServiceResult<string>.Forbidden("You can only delete assessments of your own subjects.");
 
-        _context.Quizzes.Remove(quiz);
+        _context.Remove(quiz);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<string>.Ok(quizId.ToString(), "Quiz deleted successfully.");
@@ -333,14 +344,54 @@ public class QuizService : IQuizService
                 "انتهى الموعد النهائي (الديدلاين) لتسليم هذا التقييم.");
         }
 
+        // Latest attempt for this student+quiz. A row with Score == null is an
+        // attempt started via StartAttemptAsync but not yet submitted.
         var existing = await _context.Submissions
-            .AsNoTracking()
-            .FirstOrDefaultAsync(s => s.QuizId == quizId && s.StudentId == studentId, cancellationToken);
+            .Where(s => s.QuizId == quizId && s.StudentId == studentId)
+            .OrderByDescending(s => s.SubmittedAt)
+            .ThenByDescending(s => s.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
 
+        Submission? attemptToUpdate = null;
         if (existing is not null)
         {
-            return ServiceResult<StudentQuizSubmissionSummaryDto>.Conflict(
-                "تم تسليم هذا التقييم بالفعل ولا يمكن إعادة التسليم.");
+            if (existing.Score.HasValue)
+            {
+                // Already submitted. Retry policy (finding #3): pre-lesson
+                // (BeforeLesson) quizzes may be retaken until passed — unlimited
+                // attempts — because they gate a lesson and a failed attempt must
+                // not lock the student out of the lesson forever. Every other
+                // quiz keeps the single-attempt rule.
+                if (quiz.Placement == AssessmentPlacement.BeforeLesson && !IsPassing(quiz, existing))
+                {
+                    // Fall through: a new Submission row is inserted below.
+                }
+                else
+                {
+                    return ServiceResult<StudentQuizSubmissionSummaryDto>.Conflict(
+                        "تم تسليم هذا التقييم بالفعل ولا يمكن إعادة التسليم.");
+                }
+            }
+            else if (IsAttemptExpired(quiz, existing, now))
+            {
+                // The started attempt ran out of time. It counts as consumed:
+                // the student cannot submit it, and cannot start a fresh one —
+                // except for a BeforeLesson quiz, where the expired attempt
+                // counts as a failed attempt under the retry policy above.
+                if (quiz.Placement != AssessmentPlacement.BeforeLesson)
+                {
+                    return ServiceResult<StudentQuizSubmissionSummaryDto>.Forbidden(
+                        "انتهت مدة هذا التقييم ولا يمكن التسليم.");
+                }
+
+                return ServiceResult<StudentQuizSubmissionSummaryDto>.Forbidden(
+                    "انتهت مدة هذه المحاولة. ابدأ محاولة جديدة لإعادة المحاولة.");
+            }
+            else
+            {
+                // In-progress attempt within its duration: grade into this row.
+                attemptToUpdate = existing;
+            }
         }
 
         var questions = DeserializeQuestions(quiz.QuestionsData);
@@ -365,17 +416,34 @@ public class QuizService : IQuizService
             ? $"أحسنت! اجتزت التقييم بنسبة {percentage}%."
             : $"تم التسليم بنسبة {percentage}% (نسبة النجاح المطلوبة {quiz.PassingScorePercent}%).";
 
-        var submission = new Submission
+        Submission submission;
+        if (attemptToUpdate is not null)
         {
-            QuizId = quizId,
-            StudentId = studentId,
-            Score = earnedScore,
-            AnswersData = JsonSerializer.Serialize(answers, JsonOptions),
-            Feedback = feedback,
-            SubmittedAt = DateTime.UtcNow
-        };
+            // Complete the started attempt in place — do not insert a second row.
+            submission = attemptToUpdate;
+            submission.Score = earnedScore;
+            submission.AnswersData = JsonSerializer.Serialize(answers, JsonOptions);
+            submission.Feedback = feedback;
+            submission.SubmittedAt = now;
+        }
+        else
+        {
+            // No started attempt (direct submit, or a new BeforeLesson retry):
+            // auto-start now so the duration is anchored to this submit.
+            submission = new Submission
+            {
+                QuizId = quizId,
+                StudentId = studentId,
+                Score = earnedScore,
+                AnswersData = JsonSerializer.Serialize(answers, JsonOptions),
+                Feedback = feedback,
+                StartedAt = now,
+                SubmittedAt = now
+            };
 
-        _context.Submissions.Add(submission);
+            _context.Add(submission);
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<StudentQuizSubmissionSummaryDto>.Ok(new StudentQuizSubmissionSummaryDto
@@ -386,19 +454,182 @@ public class QuizService : IQuizService
             Percentage = percentage,
             Passed = passed,
             Feedback = feedback,
+            StartedAt = submission.StartedAt,
             SubmittedAt = submission.SubmittedAt,
             Answers = answers
         }, "Quiz submitted and graded successfully.");
     }
 
+    public async Task<bool> HasPassedPreQuizAsync(
+        Guid studentId,
+        Guid quizId,
+        CancellationToken cancellationToken = default)
+    {
+        var quiz = await _context.Quizzes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(q => q.Id == quizId, cancellationToken);
+
+        if (quiz is null)
+            return false;
+
+        var latest = await _context.Submissions
+            .AsNoTracking()
+            .Where(s => s.QuizId == quizId && s.StudentId == studentId)
+            .OrderByDescending(s => s.SubmittedAt)
+            .ThenByDescending(s => s.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        // No submission, a started-but-unsubmitted attempt, or an unscored row:
+        // none of these is a pass.
+        if (latest is null || !latest.Score.HasValue)
+            return false;
+
+        return IsPassing(quiz, latest);
+    }
+
+    public async Task<ServiceResult<StartAttemptDto>> StartAttemptAsync(
+        Guid quizId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!HasTenant)
+            return NoTenant<StartAttemptDto>();
+
+        if (_currentUserService.UserId is not { } studentId || !IsStudent)
+            return ServiceResult<StartAttemptDto>.Forbidden("Only students can start quizzes.");
+
+        var quiz = await _context.Quizzes
+            .AsNoTracking()
+            .Include(q => q.Subject)
+            .FirstOrDefaultAsync(q => q.Id == quizId, cancellationToken);
+
+        if (quiz is null || quiz.Subject is null || !quiz.Subject.IsPublished || !quiz.IsPublished ||
+            !await IsMemberAsync(quiz.SubjectId, studentId, cancellationToken))
+        {
+            return ServiceResult<StartAttemptDto>.NotFound("Quiz not found.");
+        }
+
+        var now = DateTime.UtcNow;
+        if (quiz.AvailableFrom.HasValue && quiz.AvailableFrom.Value > now)
+        {
+            return ServiceResult<StartAttemptDto>.Forbidden(
+                "لم يحن موعد فتح هذا التقييم بعد.");
+        }
+
+        if (quiz.DueAt.HasValue && quiz.DueAt.Value < now)
+        {
+            return ServiceResult<StartAttemptDto>.Forbidden(
+                "انتهى الموعد النهائي (الديدلاين) لتسليم هذا التقييم.");
+        }
+
+        var existing = await _context.Submissions
+            .Where(s => s.QuizId == quizId && s.StudentId == studentId)
+            .OrderByDescending(s => s.SubmittedAt)
+            .ThenByDescending(s => s.CreatedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (existing is not null)
+        {
+            if (existing.Score.HasValue)
+            {
+                // Submitted already: new attempt only for a failed BeforeLesson
+                // quiz, under the same retry policy as SubmitQuizAnswersAsync.
+                if (quiz.Placement != AssessmentPlacement.BeforeLesson || IsPassing(quiz, existing))
+                {
+                    return ServiceResult<StartAttemptDto>.Conflict(
+                        "تم تسليم هذا التقييم بالفعل ولا يمكن بدء محاولة جديدة.");
+                }
+            }
+            else if (IsAttemptExpired(quiz, existing, now))
+            {
+                // Started attempt expired: it counts as consumed, except a
+                // BeforeLesson quiz may start a fresh attempt (retry policy).
+                if (quiz.Placement != AssessmentPlacement.BeforeLesson)
+                {
+                    return ServiceResult<StartAttemptDto>.Conflict(
+                        "انتهت مدة هذا التقييم ولا يمكن بدء محاولة جديدة.");
+                }
+            }
+            else
+            {
+                return ServiceResult<StartAttemptDto>.Conflict(
+                    "بدأت محاولة لهذا التقييم بالفعل.");
+            }
+        }
+
+        var attempt = new Submission
+        {
+            QuizId = quizId,
+            StudentId = studentId,
+            Score = null,
+            AnswersData = string.Empty,
+            Feedback = null,
+            StartedAt = now,
+            // Placeholder until the student submits; only meaningful after submit.
+            SubmittedAt = now
+        };
+
+        _context.Add(attempt);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return ServiceResult<StartAttemptDto>.Ok(new StartAttemptDto
+        {
+            SubmissionId = attempt.Id,
+            QuizId = quizId,
+            StartedAt = attempt.StartedAt!.Value,
+            DurationMinutes = quiz.DurationMinutes
+        }, "Quiz attempt started successfully.");
+    }
+
+    /// <summary>
+    /// Percentage for a scored submission, using the same rounding as submit
+    /// (Math.Round(score / total * 100, 1)). Null when the score cannot be
+    /// expressed as a percentage (no score, or TotalScore &lt;= 0).
+    /// </summary>
+    private static decimal? ComputePercentage(Quiz quiz, Submission submission)
+    {
+        if (!submission.Score.HasValue)
+            return null;
+
+        var totalScore = quiz.TotalScore > 0
+            ? quiz.TotalScore
+            : 0m;
+
+        if (totalScore <= 0)
+            return null;
+
+        return Math.Round(submission.Score.Value / totalScore * 100m, 1);
+    }
+
+    private static bool IsPassing(Quiz quiz, Submission submission)
+    {
+        var percentage = ComputePercentage(quiz, submission);
+        return percentage.HasValue && percentage.Value >= quiz.PassingScorePercent;
+    }
+
+    /// <summary>True when a started attempt has run past quiz.DurationMinutes.</summary>
+    private static bool IsAttemptExpired(Quiz quiz, Submission attempt, DateTime now)
+        => quiz.DurationMinutes.HasValue
+            && attempt.StartedAt.HasValue
+            && (now - attempt.StartedAt.Value).TotalMinutes > quiz.DurationMinutes.Value;
+
     private QuizSummaryItemDto MapSummaryItem(Quiz quiz, Guid? studentId)
     {
         var questions = DeserializeQuestions(quiz.QuestionsData);
         StudentQuizSubmissionSummaryDto? mySubDto = null;
+        DateTime? myAttemptStartedAt = null;
 
         if (studentId.HasValue)
         {
-            var mySub = quiz.Submissions.FirstOrDefault(s => s.StudentId == studentId.Value);
+            // Latest SUBMITTED attempt (Score set): with BeforeLesson retakes there
+            // can be several rows. A started-but-unsubmitted attempt must NOT
+            // appear as MySubmission — other screens treat any MySubmission as
+            // "done" (result banner, answer key, completion counts) — so the
+            // in-progress start is exposed separately as MyAttemptStartedAt.
+            var mySub = quiz.Submissions
+                .Where(s => s.StudentId == studentId.Value && s.Score.HasValue)
+                .OrderByDescending(s => s.SubmittedAt)
+                .ThenByDescending(s => s.CreatedAt)
+                .FirstOrDefault();
             if (mySub is not null)
             {
                 var pct = mySub.Score.HasValue && quiz.TotalScore > 0
@@ -413,10 +644,24 @@ public class QuizService : IQuizService
                     Percentage = pct,
                     Passed = pct.HasValue && pct.Value >= quiz.PassingScorePercent,
                     Feedback = mySub.Feedback,
+                    StartedAt = mySub.StartedAt,
                     SubmittedAt = mySub.SubmittedAt,
                     Answers = DeserializeAnswers(mySub.AnswersData)
                 };
             }
+
+            // Start of the latest still-running attempt, if any. An expired
+            // started attempt is NOT exposed here: the frontend treats a null
+            // here as "no live attempt" and calls StartAttemptAsync, which lets
+            // a BeforeLesson quiz start a fresh attempt (retry policy).
+            myAttemptStartedAt = quiz.Submissions
+                .Where(s => s.StudentId == studentId.Value && !s.Score.HasValue)
+                .OrderByDescending(s => s.SubmittedAt)
+                .ThenByDescending(s => s.CreatedAt)
+                .Select(s => new { s.StartedAt, Expired = IsAttemptExpired(quiz, s, DateTime.UtcNow) })
+                .FirstOrDefault() is { Expired: false, StartedAt: { } startedAt }
+                    ? startedAt
+                    : null;
         }
 
         return new QuizSummaryItemDto
@@ -437,7 +682,8 @@ public class QuizService : IQuizService
             TotalScore = quiz.TotalScore,
             SubmissionsCount = quiz.Submissions.Count,
             CreatedAt = quiz.CreatedAt,
-            MySubmission = mySubDto
+            MySubmission = mySubDto,
+            MyAttemptStartedAt = myAttemptStartedAt
         };
     }
 

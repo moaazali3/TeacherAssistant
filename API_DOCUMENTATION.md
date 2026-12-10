@@ -233,12 +233,37 @@ Returns the current user's profile.
                                                   value.
   -----------------------------------------------------------------------
 
+### `POST /api/v1/auth/refresh`
+
+**Access:** Public (allow-anonymous; `Login` rate-limit policy)\
+**Body:** `{ "refreshToken": string }`\
+**Success response:** `AuthResponseDto` (`200 OK`)
+
+Exchanges a valid refresh token for a new short-lived access token
+(15 minutes) plus a rotated refresh token (7 days). The presented token
+is revoked and its replacement hash recorded. Presenting an already
+rotated token is treated as suspected theft: all of that user's refresh
+tokens are revoked. An expired or revoked token returns an error and the
+client must log in again.
+
+### `POST /api/v1/auth/logout`
+
+**Access:** Public (allow-anonymous; `Login` rate-limit policy)\
+**Body:** `{ "refreshToken": string }`\
+**Success response:** `200 OK`
+
+Revokes the presented refresh token server-side. Always returns success,
+even for an unknown token, so logout never leaks token existence. The
+client clears its local session regardless of the outcome.
+
 ### Authentication DTOs
 
 **`AuthResponseDto`** - `userId: Guid` - `name: string` -
 `email: string` - `role: UserRole` -
 `permissions: AssistantPermissions` - `tenantId: Guid?` -
-`tenantSubdomain: string?` - `token: string` - `expiresAt: DateTime`
+`tenantSubdomain: string?` - `token: string` - `expiresAt: DateTime` -
+`refreshToken: string?` (raw token, shown once at issue/refresh time) -
+`refreshTokenExpiresAt: DateTime?`
 
 **`UserProfileDto`** - `id: Guid`, `name: string`, `email: string`,
 `role: UserRole` - `phoneNumber: string?`,
@@ -550,9 +575,9 @@ Nested progress models: - `StudentGroupSummaryDto`: `groupId`,
 
   POST           `/api/v1/quizzes/{id}/submit-answers`    Student         `SubmitQuizAnswersDto`   `StudentQuizSubmissionSummaryDto`
 
-  POST           `/api/v1/quizzes/generate-from-pdf`      Instructor      multipart form           `QuizDto`
+  POST           `/api/v1/quizzes/{id}/start-attempt`      Student         ---                      `StartAttemptDto`
 
-  POST           `/api/v1/quizzes/{id}/submit`            Student role    `SubmitQuizRequestDto`   `SubmissionResultDto`
+  POST           `/api/v1/quizzes/generate-from-pdf`      Instructor      multipart form           `QuizDto`
   ------------------------------------------------------------------------------------------------------------------------------------
 
 Behavior notes: - Staff can see all quizzes for a subject; students see
@@ -595,10 +620,17 @@ from students before submission. - `points: decimal` --- defaults to 1.
 `answers` is a required dictionary mapping question IDs to selected
 option indexes.
 
-### `SubmitQuizRequestDto`
+### `StartAttemptDto`
 
--   `answersData: string` --- JSON structure representing the student's
-    submitted choices.
+-   `submissionId: Guid` --- the attempt row created for this start.
+-   `quizId: Guid`.
+-   `startedAt: DateTime` --- server time the attempt clock started.
+-   `durationMinutes: int?` --- the quiz time limit in minutes.
+
+A student starts an attempt with `POST /api/v1/quizzes/{id}/start-attempt`
+before answering; the server rejects `submit-answers` after
+`durationMinutes` have elapsed since `startedAt`. Pre-lesson quizzes may
+be re-attempted until passed; other quizzes allow a single attempt.
 
 ### `generate-from-pdf` multipart fields
 
@@ -631,17 +663,14 @@ option indexes.
     `title`, `type`, `placement`, `availableFrom`, `dueAt`,
     `durationMinutes`, `passingScorePercent`, `isPublished`,
     `questionsCount`, `totalScore`, `submissionsCount`, `createdAt`,
-    `mySubmission`.
+    `mySubmission`, `myAttemptStartedAt`.
 -   `QuizDetailDto`: all `QuizSummaryItemDto` fields plus
     `questions: QuizQuestionDto[]`.
 -   `StudentQuizSubmissionSummaryDto`: `submissionId`, `score`,
     `totalScore`, `percentage`, `passed`, `feedback`, `submittedAt`,
-    `answers`.
+    `startedAt`, `answers`.
 -   `QuizDto`: `id`, `subjectId`, `lessonId`, `title`, `questionsData`,
     `totalScore`, `createdAt`.
--   `SubmissionResultDto`: `submissionId`, `quizId`, `studentId`,
-    `score`, `totalScore`, calculated `percentage`, `feedback`,
-    `submittedAt`.
 
 ------------------------------------------------------------------------
 
@@ -662,6 +691,20 @@ by the controller. - The uploaded file is stored in the backend's local
 
 `UploadedImageDto` fields: `url`, `fileName`, `sizeBytes`,
 `contentType`.
+
+### `POST /api/v1/media/upload-pdf`
+
+**Access:** Instructor or Assistant, with `ManageContent` permission\
+**Content type:** `multipart/form-data`\
+**Form fields:** `file` (required PDF file)\
+**Response:** `UploadedImageDto` (same shape as the image upload)
+
+Controller constraints: - Maximum file size: 10 MB. - Only `.pdf`
+files with content type `application/pdf` are accepted, and the file
+must start with the `%PDF` magic bytes. - Tenant subdomain is required
+by the controller. - The uploaded file is stored under
+`storage/{tenant}/documents` and a public `/storage/...` URL is
+returned; teachers paste that URL into a lesson's `AttachmentUrl`.
 
 ------------------------------------------------------------------------
 

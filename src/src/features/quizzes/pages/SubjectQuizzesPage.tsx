@@ -102,8 +102,8 @@ export const SubjectQuizzesPage: React.FC = () => {
     try {
       setIsLoading(true);
       setError(null);
-      const data = await quizzesApi.getSubjectQuizzes(subjectId);
-      setQuizzes(data);
+      const page = await quizzesApi.getSubjectQuizzes(subjectId);
+      setQuizzes(page.items);
     } catch (err) {
       setError(getApiErrorMessage(err, 'تعذر تحميل الواجبات والامتحانات'));
     } finally {

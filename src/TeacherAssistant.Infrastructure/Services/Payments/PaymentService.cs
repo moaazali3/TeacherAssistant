@@ -92,7 +92,7 @@ public class PaymentService : IPaymentService
             Status = PaymentStatus.Pending
         };
 
-        _context.LessonPurchases.Add(purchase);
+        _context.Add(purchase);
         await _context.SaveChangesAsync(cancellationToken);
 
         return ServiceResult<LessonPaymentSessionDto>.Ok(

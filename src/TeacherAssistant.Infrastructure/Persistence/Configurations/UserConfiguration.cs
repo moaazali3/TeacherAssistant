@@ -22,6 +22,14 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(u => new { u.TenantId, u.Email })
             .IsUnique();
 
+        // SQL Server treats NULLs as distinct in a unique index, so the
+        // composite index above does not stop two platform admins
+        // (TenantId == null) from sharing an email. This filtered index
+        // closes that gap without affecting per-tenant uniqueness.
+        builder.HasIndex(u => u.Email)
+            .IsUnique()
+            .HasFilter("[TenantId] IS NULL");
+
         builder.Property(u => u.PasswordHash)
             .IsRequired();
 

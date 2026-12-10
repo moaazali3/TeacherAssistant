@@ -20,13 +20,15 @@ public class QuizzesController : BaseApiController
         _quizService = quizService;
     }
 
-    /// <summary>List Homeworks & Exams for a subject (staff sees all; student sees published + own submission).</summary>
+    /// <summary>List Homeworks &amp; Exams for a subject (staff sees all; student sees published + own submission). Paged, default 50/page, max 100.</summary>
     [HttpGet("/api/v1/subjects/{subjectId:guid}/quizzes")]
     [Authorize]
-    public async Task<ActionResult<ApiResponse<IReadOnlyList<QuizSummaryItemDto>>>> GetSubjectQuizzes(
+    public async Task<ActionResult<ApiResponse<PagedResult<QuizSummaryItemDto>>>> GetSubjectQuizzes(
         [FromRoute] Guid subjectId,
+        [FromQuery] int? page,
+        [FromQuery] int? pageSize,
         CancellationToken cancellationToken)
-        => Map(await _quizService.GetSubjectQuizzesAsync(subjectId, cancellationToken));
+        => Map(await _quizService.GetSubjectQuizzesAsync(subjectId, PaginationParams.From(page, pageSize), cancellationToken));
 
     /// <summary>Create a Homework or timed MCQ Exam for a subject.</summary>
     [HttpPost("/api/v1/subjects/{subjectId:guid}/quizzes")]
@@ -115,19 +117,13 @@ public class QuizzesController : BaseApiController
         return response.Success ? Ok(response) : BadRequest(response);
     }
 
-    /// <summary>
-    /// POST /api/v1/quizzes/{id}/submit - تسليم إجابات الطالب للتقييم الآلي
-    /// </summary>
-    [Authorize(Roles = "Student")]
-    [HttpPost("{id:guid}/submit")]
-    public async Task<ActionResult<ApiResponse<SubmissionResultDto>>> SubmitQuiz(
+    /// <summary>Start a timed quiz attempt as a student (server clock starts the duration).</summary>
+    [HttpPost("{id:guid}/start-attempt")]
+    [Authorize(Policy = AuthorizationPolicies.StudentOnly)]
+    public async Task<ActionResult<ApiResponse<StartAttemptDto>>> StartAttempt(
         [FromRoute] Guid id,
-        [FromBody] SubmitQuizRequestDto request,
         CancellationToken cancellationToken)
-    {
-        var response = await _aiAssessmentService.SubmitQuizAsync(id, request, cancellationToken);
-        return response.Success ? Ok(response) : BadRequest(response);
-    }
+        => Map(await _quizService.StartAttemptAsync(id, cancellationToken));
 
     private ActionResult<ApiResponse<T>> Map<T>(ServiceResult<T> result)
         => StatusCode(result.StatusCode, result.Response);

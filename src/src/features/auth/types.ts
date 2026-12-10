@@ -64,6 +64,8 @@ export interface AuthResponseDto {
   tenantSubdomain?: string | null;
   token: string;
   expiresAt: string;
+  refreshToken?: string;
+  refreshTokenExpiresAt?: string;
 }
 
 export interface LoginRequestDto {

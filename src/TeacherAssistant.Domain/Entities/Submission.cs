@@ -15,5 +15,13 @@ public class Submission : BaseEntity, ITenantEntity
     public decimal? Score { get; set; }
     public string AnswersData { get; set; } = string.Empty; // JSON structure for student answers
     public string? Feedback { get; set; }
+
+    /// <summary>
+    /// When the student started this attempt (server clock). Null for submissions
+    /// created before attempt tracking existed. A row with Score == null is an
+    /// attempt that was started but not yet submitted.
+    /// </summary>
+    public DateTime? StartedAt { get; set; }
+
     public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
 }

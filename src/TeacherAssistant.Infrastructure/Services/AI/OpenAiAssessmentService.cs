@@ -44,23 +44,8 @@ public class OpenAiAssessmentService : IAIAssessmentService
         }, "AI Quiz generation stub executed.");
     }
 
-    public async Task<ApiResponse<SubmissionResultDto>> SubmitQuizAsync(Guid quizId, SubmitQuizRequestDto request, CancellationToken cancellationToken = default)
-    {
-        // TODO (Graduation Project Team):
-        // 1. Fetch Quiz by quizId
-        // 2. Compare student's answers with Quiz questions key (or pass to AI for evaluation)
-        // 3. Calculate Score and generate automated feedback
-        // 4. Store Submission entity into _context.Submissions
-        await Task.CompletedTask;
-        return ApiResponse<SubmissionResultDto>.SuccessResponse(new SubmissionResultDto
-        {
-            SubmissionId = Guid.NewGuid(),
-            QuizId = quizId,
-            StudentId = _currentUserService.UserId ?? Guid.NewGuid(),
-            Score = 10,
-            TotalScore = 10,
-            Feedback = "Well done! Auto-graded by Teacher Assistant AI engine.",
-            SubmittedAt = DateTime.UtcNow
-        }, "Quiz submission stub evaluated.");
-    }
+    // NOTE (finding #4): the legacy SubmitQuizAsync stub (hardcoded 10/10, never
+    // graded or saved anything) was removed together with the
+    // POST /api/v1/quizzes/{id}/submit route. Real submissions go through
+    // QuizService.SubmitQuizAnswersAsync (POST .../submit-answers).
 }

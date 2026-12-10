@@ -25,8 +25,8 @@ public interface IGroupService
         Guid groupId, CancellationToken cancellationToken = default);
 
     // Instructor: members of one group
-    Task<ServiceResult<IReadOnlyList<GroupMemberDto>>> GetStudentsAsync(
-        Guid groupId, CancellationToken cancellationToken = default);
+    Task<ServiceResult<PagedResult<GroupMemberDto>>> GetStudentsAsync(
+        Guid groupId, PaginationParams? pagination = null, CancellationToken cancellationToken = default);
 
     Task<ServiceResult<GroupMemberDto>> MoveStudentAsync(
         Guid groupId, Guid studentId, MoveStudentDto request, CancellationToken cancellationToken = default);

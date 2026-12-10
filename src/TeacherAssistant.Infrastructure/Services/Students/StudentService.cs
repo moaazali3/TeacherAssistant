@@ -26,15 +26,18 @@ public class StudentService : IStudentService
         _passwordHasher = passwordHasher;
     }
 
-    public async Task<ServiceResult<IReadOnlyList<StudentSummaryDto>>> GetStudentsAsync(
+    public async Task<ServiceResult<PagedResult<StudentSummaryDto>>> GetStudentsAsync(
         string? search = null,
+        PaginationParams? pagination = null,
         CancellationToken cancellationToken = default)
     {
         if (!_currentUserService.HasPermission(AssistantPermissions.ViewStudentProgress))
-            return ServiceResult<IReadOnlyList<StudentSummaryDto>>.Forbidden();
+            return ServiceResult<PagedResult<StudentSummaryDto>>.Forbidden();
 
         if (!_tenantService.HasTenant || _tenantService.TenantId is null)
-            return ServiceResult<IReadOnlyList<StudentSummaryDto>>.NotFound("No tenant was resolved for this request.");
+            return ServiceResult<PagedResult<StudentSummaryDto>>.NotFound("No tenant was resolved for this request.");
+
+        pagination ??= new PaginationParams();
 
         var query = _context.Users
             .AsNoTracking()
@@ -50,10 +53,13 @@ public class StudentService : IStudentService
                 (u.ParentPhoneNumber != null && u.ParentPhoneNumber.Contains(term)));
         }
 
+        var totalCount = await query.CountAsync(cancellationToken);
+
         var students = await query
             .OrderByDescending(u => u.PasswordResetRequestedAt != null)
             .ThenByDescending(u => u.PasswordResetRequestedAt)
             .ThenByDescending(u => u.CreatedAt)
+            .ThenBy(u => u.Id)
             .Select(u => new
             {
                 u.Id,
@@ -66,6 +72,8 @@ public class StudentService : IStudentService
                 u.PasswordResetRequestedAt,
                 u.CreatedAt
             })
+            .Skip(pagination.Skip)
+            .Take(pagination.NormalizedPageSize)
             .ToListAsync(cancellationToken);
 
         var studentIds = students.Select(s => s.Id).ToList();
@@ -144,7 +152,9 @@ public class StudentService : IStudentService
             };
         }).ToList();
 
-        return ServiceResult<IReadOnlyList<StudentSummaryDto>>.Ok(summaries, "Students fetched successfully.");
+        return ServiceResult<PagedResult<StudentSummaryDto>>.Ok(
+            PagedResult<StudentSummaryDto>.Create(summaries, totalCount, pagination),
+            "Students fetched successfully.");
     }
 
     public async Task<ServiceResult<StudentProgressDto>> GetStudentProgressAsync(

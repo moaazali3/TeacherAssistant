@@ -448,6 +448,50 @@ namespace TeacherAssistant.Infrastructure.Persistence.Migrations
                     b.ToTable("Quizzes");
                 });
 
+            modelBuilder.Entity("TeacherAssistant.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReplacedByTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TokenHash");
+
+                    b.HasIndex("UserId", "ExpiresAt");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("TeacherAssistant.Domain.Entities.Subject", b =>
                 {
                     b.Property<Guid>("Id")
@@ -525,6 +569,9 @@ namespace TeacherAssistant.Infrastructure.Persistence.Migrations
                     b.Property<decimal?>("Score")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<Guid>("StudentId")
                         .HasColumnType("uniqueidentifier");
@@ -657,6 +704,10 @@ namespace TeacherAssistant.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("[TenantId] IS NOT NULL");
 
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasFilter("[TenantId] IS NULL");
+
                     b.ToTable("Users");
                 });
 
@@ -785,6 +836,17 @@ namespace TeacherAssistant.Infrastructure.Persistence.Migrations
                     b.Navigation("Lesson");
 
                     b.Navigation("Subject");
+                });
+
+            modelBuilder.Entity("TeacherAssistant.Domain.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("TeacherAssistant.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("TeacherAssistant.Domain.Entities.Subject", b =>

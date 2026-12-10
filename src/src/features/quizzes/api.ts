@@ -3,16 +3,31 @@ import {
   CreateQuizDto,
   QuizDetailDto,
   QuizSummaryItemDto,
+  StartAttemptDto,
   StudentQuizSubmissionSummaryDto,
   SubmitQuizAnswersDto,
 } from './types';
 
+/** Mirrors the backend PagedResult<T> (camelCase JSON): one page plus totals. */
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export const quizzesApi = {
-  getSubjectQuizzes: async (subjectId: string): Promise<QuizSummaryItemDto[]> => {
-    const res = await apiClient.get<ApiResponse<QuizSummaryItemDto[]>>(
-      `/subjects/${subjectId}/quizzes`
+  getSubjectQuizzes: async (
+    subjectId: string,
+    page?: number,
+    pageSize?: number
+  ): Promise<PagedResult<QuizSummaryItemDto>> => {
+    const res = await apiClient.get<ApiResponse<PagedResult<QuizSummaryItemDto>>>(
+      `/subjects/${subjectId}/quizzes`,
+      { params: { ...(page ? { page } : {}), ...(pageSize ? { pageSize } : {}) } }
     );
-    return res.data.data || [];
+    return res.data.data!;
   },
 
   createQuiz: async (subjectId: string, dto: CreateQuizDto): Promise<QuizDetailDto> => {
@@ -39,6 +54,13 @@ export const quizzesApi = {
     const res = await apiClient.post<ApiResponse<StudentQuizSubmissionSummaryDto>>(
       `/quizzes/${quizId}/submit-answers`,
       dto
+    );
+    return res.data.data!;
+  },
+
+  startAttempt: async (quizId: string): Promise<StartAttemptDto> => {
+    const res = await apiClient.post<ApiResponse<StartAttemptDto>>(
+      `/quizzes/${quizId}/start-attempt`
     );
     return res.data.data!;
   },

@@ -1,5 +1,5 @@
 import { apiClient, ApiResponse } from '@/lib/api';
-import { Gender, UserRole } from './types';
+import { AuthResponseDto, Gender, UserRole } from './types';
 
 export interface UserProfileDto {
   id: string;
@@ -27,6 +27,22 @@ export interface ChangePasswordDto {
 }
 
 export const authApi = {
+  /** Exchanges a refresh token for a new access + refresh token pair (rotation). */
+  async refreshToken(refreshToken: string): Promise<AuthResponseDto> {
+    const res = await apiClient.post<ApiResponse<AuthResponseDto>>('/auth/refresh', {
+      refreshToken,
+    });
+    if (!res.data.success || !res.data.data) {
+      throw new Error(res.data.message || 'تعذر تجديد الجلسة');
+    }
+    return res.data.data;
+  },
+
+  /** Revokes the refresh token server-side. Best-effort: callers clear local state regardless. */
+  async logout(refreshToken: string): Promise<void> {
+    await apiClient.post<ApiResponse<string>>('/auth/logout', { refreshToken });
+  },
+
   async requestPasswordReset(email: string): Promise<string> {
     const res = await apiClient.post<ApiResponse<string>>('/auth/request-password-reset', { email });
     if (!res.data.success) {
