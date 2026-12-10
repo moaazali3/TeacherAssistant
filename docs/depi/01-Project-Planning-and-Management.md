@@ -25,7 +25,7 @@ Full Stack .NET
 2. **Structured Curriculum & Drip Access:** Organize subjects by grade level (`GradeLevel`), divide lectures into chapters (`ModuleTitle`) with PDF attachments, support scheduled release (`AvailableAt`), sequential completion (`RequiresPreviousCompletion`), paid lecture unlocks (Mock Fawry / Vodafone Cash / Paymob Card), and mandatory pre-lesson readiness quizzes.
 3. **Group-Code Onboarding & RBAC:** Restrict student registration and course visibility strictly to valid active group join codes (`JoinCode`), while enabling instructors to delegate content/student/group/quiz tasks to assistants via bitmask permissions (`AssistantPermissions`).
 4. **Automated Assessment & Student Tracking:** Support timed MCQ exams and homework assignments with `AfterLesson` / `BeforeLesson` / `General` placements, open/deadline scheduling (`AvailableFrom`, `DueAt`), instant auto-grading, and 360-degree student progress tracking.
-5. **Production-Grade Engineering:** Enforce Clean Architecture (Domain, Application, Infrastructure, API), strict tenant isolation via EF Core Global Query Filters and JWT `tenantId` claims, rate limiting, unified JSON `ApiResponse` error handling, and automated integration tests (**82/82 passing**).
+5. **Production-Grade Engineering:** Enforce Clean Architecture (Domain, Application, Infrastructure, API), strict tenant isolation via EF Core Global Query Filters and JWT `tenantId` claims, rate limiting, unified JSON `ApiResponse` error handling, and automated integration tests (**16 integration test classes**).
 
 ### Scope
 - **In Scope (Delivered):**
@@ -51,7 +51,7 @@ Full Stack .NET
 | **3. Requirements Gathering** | 9 Oct 2026 | 16 Oct 2026 | Completed | Stakeholder Matrix, User Stories, SRS |
 | **4. System Analysis & Design** | 9 Oct 2026 | 6 Nov 2026 | Completed | 4-Layer Clean Architecture, 12-Table ERD, UML & DFD |
 | **5. Implementation (Source Code & Execution)** | 16 Oct 2026 | 30 Nov 2026 | Completed | .NET 10 API, EF Core (12 Migrations), React SPA, Seeders, Live Deploy |
-| **6. Final Presentation, Testing & Reports** | 16 Oct 2026 | 4 Dec 2026 | Completed | 82/82 Integration Tests, Bug Reports, User Manual, DEPI Docs & Infographic |
+| **6. Final Presentation, Testing & Reports** | 16 Oct 2026 | 4 Dec 2026 | Completed | 16 Integration Test Classes, Bug Reports, User Manual, DEPI Docs & Infographic |
 
 ### Delivery Gantt Overview
 
@@ -60,7 +60,7 @@ flowchart LR
     P1["Planning & Research<br/>(Oct 2 - Oct 16)"] --> P2["Requirements & Design<br/>(Oct 9 - Nov 6)"]
     P2 --> P3["Core Backend & Multi-Tenancy<br/>(Oct 16 - Nov 18)"]
     P3 --> P4["Frontend SPA, Quizzes & Payments<br/>(Nov 18 - Nov 30)"]
-    P4 --> P5["QA (82 Tests), Bug Fixes & Live Deploy<br/>(Nov 26 - Dec 4)"]
+    P4 --> P5["QA (16 Integration Test Classes), Bug Fixes & Live Deploy<br/>(Nov 26 - Dec 4)"]
 ```
 
 ### Resource Allocation
@@ -79,7 +79,7 @@ flowchart LR
 | **عبدالرحمن أحمد عبدالرحيم أبوزيد**<br/>(Abdulrahman Ahmed Abdelrahim Abuzeid) | **Backend & Database Engineer** | Domain entities, EF Core Fluent configurations & 12 SQL Server migrations, `Subjects`, `Lessons`, Drip scheduling, PDF attachments, `LessonPurchase` & Egyptian mock payments (`Fawry`, `VodafoneCash`, `PaymobCard`), Demo Seeders |
 | **عبدالرحمن أحمد عبدالرازق علي**<br/>(Abdulrahman Ahmed Abdelrazek Ali) | **Backend API & Security Engineer** | `Groups` & `JoinCodeRules`, `Quizzes` (`AssessmentPlacement`, deadlines, pre-lesson gating, auto-grading), `Students` tracking, Rate limiting, `GlobalExceptionHandlingMiddleware` & `/api/*` 404 error handling |
 | **يوسف أحمد محمد السيد**<br/>(Youssef Ahmed Mohamed El-Sayed) | **Frontend Lead & UI/UX Developer** | React 19 + TypeScript architecture, Teacher Dashboard, Landing Page Builder (4 templates, live 390px mobile iframe preview, image uploads), Subject/Group/Quiz management UI |
-| **مازن محمود عبدالحميد محمود**<br/>(Mazen Mahmoud Abdelhamid Mahmoud) | **Frontend & QA Engineer** | Student Portal (Group-code onboarding, Lecture Study Room, Homework/Exam player, Checkout modal), Responsive RTL layout (`TenantLayout`), Integration Test authoring & live UAT verification (`82/82` passing) |
+| **مازن محمود عبدالحميد محمود**<br/>(Mazen Mahmoud Abdelhamid Mahmoud) | **Frontend & QA Engineer** | Student Portal (Group-code onboarding, Lecture Study Room, Homework/Exam player, Checkout modal), Responsive RTL layout (`TenantLayout`), Integration Test authoring & live UAT verification (16 integration test classes) |
 
 ---
 
@@ -100,7 +100,7 @@ flowchart LR
 
 | KPI Category | Metric | Target | Measured / Verified Result |
 | :--- | :--- | :--- | :--- |
-| **Automated Quality** | Integration test suite pass rate | 100% | **82 / 82 passed** (`0` failed across 14 test suites) |
+| **Automated Quality** | Integration test coverage | — | **16 integration test classes** (`xUnit` + `WebApplicationFactory`) |
 | **Security & Isolation** | Cross-tenant isolation enforcement | 0 leaks | Verified by `TenantIsolationTests.cs` & JWT `OnTokenValidated` |
 | **Error Contract** | Unified JSON `ApiResponse` on 4xx/5xx | 100% of `/api/*` | Verified by `ApiErrorHandlingTests.cs` (11 tests) |
 | **API Responsiveness** | Standard authenticated read latency | < 300 ms | Observed < 150 ms in local integration & live `/api/v1/tenants/current` checks |

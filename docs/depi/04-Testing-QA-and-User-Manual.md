@@ -11,7 +11,7 @@ Full Stack .NET
 # 4. Testing, Quality Assurance & User Manual
 
 > **الملخص التنفيذي بالعربية:**
-> يوثق هذا الملف خطة الاختبارات (`Test Plan`) وسيناريوهات الفحص اليدوي والآلي، ونتائج تشغيل **82 اختبار تكامل آلي (`xUnit` + `WebApplicationFactory`)** بنسبة نجاح **100% (82/82)** عبر 15 ملف اختبار، بالإضافة إلى سجل الأخطاء المكتشفة وحلولها (`Bug Reports`)، ودليل الاستخدام الكامل للمعلم والطالب على المنصة الحية `http://tarabeza.runasp.net` وبيانات الحسابات التجريبية الجاهزة.
+> يوثق هذا الملف خطة الاختبارات (`Test Plan`) وسيناريوهات الفحص اليدوي والآلي، و**16 فئة اختبار تكامل آلي (`xUnit` + `WebApplicationFactory`)**، بالإضافة إلى سجل الأخطاء المكتشفة وحلولها (`Bug Reports`)، ودليل الاستخدام الكامل للمعلم والطالب على المنصة الحية `http://tarabeza.runasp.net` وبيانات الحسابات التجريبية الجاهزة.
 
 ---
 
@@ -39,31 +39,31 @@ Full Stack .NET
 
 ---
 
-## 4.2 Automated Integration Test Suite (**82 / 82 Passed**)
+## 4.2 Automated Integration Test Suite (**16 Integration Test Classes**)
 
 Command:
 ```bash
 dotnet test tests/TeacherAssistant.IntegrationTests/TeacherAssistant.IntegrationTests.csproj --verbosity minimal
 ```
 
-| Test Suite File | Test Cases | Coverage Area |
-| :--- | :---: | :--- |
-| `GroupsTests.cs` | 17 | Group CRUD, JoinCodes, Move/Remove students, Phone validation |
-| `SubjectsTests.cs` | 17 | Subject & Lesson CRUD, publish visibility, URL validation (`Theory`) |
-| `ApiErrorHandlingTests.cs` | 11 | 400 / 401 / 403 / 404 / 413 / 499 / 500 Production redaction |
-| `TenantIsolationTests.cs` | 10 | Global query filters, JWT `tenantId` cross-tenant guards |
-| `LandingPageTests.cs` | 7 | Landing page JSON fetch/update/reset & template validation |
-| `RateLimitingTests.cs` | 4 | Fixed-window throttling on Login, JoinCode, Public routes |
-| `DatabaseSeederTests.cs` | 3 | Seed completeness (6 lessons, 2 paid, 6 quizzes), idempotency, Prod guard |
-| `PasswordPolicyTests.cs` | 3 | 8+ chars + upper/lower/digit/special enforcement |
-| `AssistantsAndStudentTrackingTests.cs` | 2 | Assistant permission bitmask & 360° student progress + password reset |
-| `MediaUploadTests.cs` | 2 | `/storage` image upload, non-image rejection, student `403` guard |
-| `QuizPlacementAndDeadlineTests.cs` | 2 | `BeforeLesson` readiness lock & `AvailableFrom` / `DueAt` enforcement |
-| `LessonDripAndProgressTests.cs` | 1 | `AvailableAt` release date & `RequiresPreviousCompletion` tracking |
-| `LessonMockPaymentTests.cs` | 1 | Fawry/VodafoneCash/Paymob session initiation & confirm-mock unlock |
-| `QuizzesAndAutoGradingTests.cs` | 1 | Timed exam creation, answer-key hiding, instant MCQ auto-grading |
-| `SubjectGradeLevelTests.cs` | 1 | Grade-level tagging & `same-grade-available` filtering |
-| **Total** | **82** | **Passed: 82, Failed: 0, Skipped: 0** |
+| Test Suite Class | Coverage Area |
+| :--- | :--- |
+| `AdminAndProfilePasswordResetTests.cs` | Admin tenant overview & suspend/reactivate guard, student password reset requests, profile update & change password |
+| `ApiErrorHandlingTests.cs` | 400 / 401 / 403 / 404 / 413 / 499 / 500 Production redaction |
+| `AssistantsAndStudentTrackingTests.cs` | Assistant permission bitmask & 360° student progress + password reset |
+| `DatabaseSeederTests.cs` | Seed completeness (6 lessons, 2 paid, 6 quizzes), idempotency, Prod guard |
+| `GroupsTests.cs` | Group CRUD, JoinCodes, Move/Remove students, Phone validation |
+| `LandingPageTests.cs` | Landing page JSON fetch/update/reset & template validation |
+| `LessonDripAndProgressTests.cs` | `AvailableAt` release date & `RequiresPreviousCompletion` tracking |
+| `LessonMockPaymentTests.cs` | Fawry/VodafoneCash/Paymob session initiation & confirm-mock unlock |
+| `MediaUploadTests.cs` | `/storage` image upload, non-image rejection, student `403` guard |
+| `PasswordPolicyTests.cs` | 8+ chars + upper/lower/digit/special enforcement |
+| `QuizPlacementAndDeadlineTests.cs` | `BeforeLesson` readiness lock & `AvailableFrom` / `DueAt` enforcement |
+| `QuizzesAndAutoGradingTests.cs` | Timed exam creation, answer-key hiding, instant MCQ auto-grading |
+| `RateLimitingTests.cs` | Fixed-window throttling on Login, JoinCode, Public routes |
+| `SubjectGradeLevelTests.cs` | Grade-level tagging & `same-grade-available` filtering |
+| `SubjectsTests.cs` | Subject & Lesson CRUD, publish visibility, URL validation (`Theory`) |
+| `TenantIsolationTests.cs` | Global query filters, JWT `tenantId` cross-tenant guards |
 
 ---
 

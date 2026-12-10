@@ -40,7 +40,7 @@ Independent teachers across Egypt and MENA typically assemble ad-hoc stacks from
 3. **Final Grading Criteria Breakdown (aligned to DEPI Guidelines):**
    - **Documentation & System Analysis:** Complete 7-section repository documentation, ERD, UML/DFD, and 16:9 infographic.
    - **Implementation Quality:** Clean 4-layer .NET 10 backend, EF Core migrations, modular React + TypeScript frontend.
-   - **Testing & QA:** Automated integration tests (`82/82` passing), unified error handling, live deployment verification.
+   - **Testing & QA:** Automated integration tests (16 integration test classes), unified error handling, live deployment verification.
    - **Final Presentation:** Clear 30-second executive infographic, live end-to-end demo (Teacher + Student + Payment + Quiz flows).
 
 ---

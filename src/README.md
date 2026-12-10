@@ -26,7 +26,7 @@
 
 ## 🛠️ التقنيات والمكتبات المعتمدة (Tech Stack & Approved Libraries)
 
-- **Vite 6** + **React 18** + **TypeScript** (Strict mode)
+- **Vite 6** + **React 19** + **TypeScript** (Strict mode)
 - **Tailwind CSS v3** (مع فئات منطقية RTL مثل `ms-`, `me-`, `ps-`, `pe-` ورموز التصميم في `tokens.css`)
 - **React Router v6** (مع تفعيل `v7_startTransition` و `v7_relativeSplatPath`)
 - **TanStack Query (React Query v5)** (إدارة وتخزين مؤقت للبيانات وإبطال الكاش)
