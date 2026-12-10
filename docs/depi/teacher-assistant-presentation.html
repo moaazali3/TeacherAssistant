@@ -14,8 +14,8 @@ body { background:#0B091F; font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans
 .deck { position:fixed; inset:0; overflow:hidden; }
 
 /* ---------- slide stage: fixed 1920x1080 design, scaled to fit viewport ---------- */
-.slide { position:absolute; left:50%; top:50%; width:1920px; height:1080px; padding:48px 80px 70px; direction:rtl; overflow:hidden;
-  transform:translate(-50%,-50%) scale(var(--fit));
+.slide { position:absolute; left:calc(50% - 960px); top:calc(50% - 540px); width:1920px; height:1080px; padding:48px 80px 70px; direction:rtl; overflow:hidden;
+  transform:scale(var(--fit));
   opacity:0; visibility:hidden; translate:110px 0; scale:.965;
   transition:opacity .55s ease, translate .65s cubic-bezier(.22,.8,.3,1), scale .65s cubic-bezier(.22,.8,.3,1), visibility 0s linear .65s; }
 .deck[data-dir="prev"] .slide { translate:-110px 0; }
@@ -103,8 +103,8 @@ figcaption { font-size:21px; font-weight:700; margin-top:12px; text-align:center
 .slide.active .shots .anim:nth-child(3) { --d:.65s; }
 
 /* ---------- navigation chrome ---------- */
-.chrome { position:fixed; left:50%; top:50%; width:1920px; height:1080px; z-index:60;
-  transform:translate(-50%,-50%) scale(var(--fit)); pointer-events:none; }
+.chrome { position:fixed; left:calc(50% - 960px); top:calc(50% - 540px); width:1920px; height:1080px; z-index:60;
+  transform:scale(var(--fit)); pointer-events:none; }
 .progress { position:absolute; top:0; left:0; right:0; height:6px; background:rgba(255,255,255,.12); }
 .progress .bar { position:absolute; top:0; right:0; height:100%; width:12.5%;
   background:linear-gradient(90deg,#5A4FDF,#F1B340); transition:width .5s ease; }
@@ -143,12 +143,16 @@ figcaption { font-size:21px; font-weight:700; margin-top:12px; text-align:center
 #s3 .card { flex:1 1 30%; padding:20px 28px; }
 #s3 .card p, #s3 .card .ln { font-size:23px; }
 #s3 .shots { margin-top:20px; }
-/* ---- slide 4 : architecture ---- */
-#s4 .cards { margin-top:56px; }
-#s4 .card { flex:1; }
-#s4 .card .ln { margin-top:4px; line-height:1.6; }
-#s4 .card h3 { font-size:36px; }
-#s4 .bottom-line { margin-top:56px; }
+/* ---- slide 4 : architecture diagram + delivery phases ---- */
+#s4 .diagram { margin-top:18px; }
+#s4 .diagram svg { display:block; width:100%; height:auto; }
+#s4 .timeline { display:flex; align-items:stretch; gap:12px; margin-top:22px; position:static; height:auto; }
+#s4 .phase { flex:1; background:#fff; border:1px solid #E7E2D6; border-radius:14px; padding:9px 12px 10px; box-shadow:0 2px 10px rgba(22,17,63,.05); text-align:center; }
+#s4 .phase .p { font-size:21px; font-weight:800; color:#5A4FDF; }
+#s4 .phase .name { font-size:22px; font-weight:800; color:#16113F; margin-top:2px; line-height:1.35; }
+#s4 .phase .date { font-size:19px; font-weight:700; color:#55516E; margin-top:3px; }
+#s4 .tarrow { color:#5A4FDF; font-size:30px; font-weight:900; align-self:center; flex:none; }
+#s4 .bottom-line { margin-top:46px; }
 /* ---- slide 5 : multi-tenancy (split layout: text | big image) ---- */
 #s5 { display:flex; flex-direction:column; }
 #s5 .title::after { margin-left:auto; }
@@ -247,10 +251,12 @@ figcaption { font-size:21px; font-weight:700; margin-top:12px; text-align:center
 /* S3 — 3D flip cascade */
 .slide.active.fx-flip .cards .anim { animation:flipIn .85s cubic-bezier(.2,.8,.3,1) var(--d,0s) both; }
 
-/* S4 — layers drop in, numbers pop */
-.slide.active.fx-stack .card.anim { animation:dropIn .8s cubic-bezier(.2,.9,.3,1.15) var(--d,0s) both; }
-.slide.active.fx-stack .num { animation:popIn .6s cubic-bezier(.2,1.5,.3,1) both; animation-delay:calc(var(--d,0s) + .4s); }
-.slide.active.fx-stack .bottom-line.anim { animation:blurIn .9s ease var(--d,0s) both; }
+/* S4 — architecture diagram: layers cascade in, phases pop */
+.slide.active.fx-arch .arch-node.anim { animation:sideR .8s cubic-bezier(.2,.9,.3,1.1) var(--d,0s) both; }
+.slide.active.fx-arch .arch-arrow.anim { animation:blurIn .7s ease var(--d,0s) both; }
+.slide.active.fx-arch .phase.anim { animation:popIn .6s cubic-bezier(.2,1.4,.3,1) var(--d,0s) both; }
+.slide.active.fx-arch .tarrow.anim { animation:rise .5s ease var(--d,0s) both; }
+.slide.active.fx-arch .bottom-line.anim { animation:blurIn .9s ease var(--d,0s) both; }
 
 /* S5 — animated architecture diagram */
 #s5 .diagram { margin-top:22px; }
@@ -441,37 +447,95 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
 </section>
 
 <!-- ============ SLIDE 4 : ARCHITECTURE ============ -->
-<section class="slide light fx-stack" id="s4">
+<section class="slide light fx-arch" id="s4">
   <div class="kicker anim" style="--d:.05s">المعمارية</div>
-  <h2 class="title anim" style="--d:.15s">بـ <span class="count" data-count="4">4</span> طبقات <span class="ltr">Clean Architecture</span></h2>
-  <div class="cards">
-    <div class="card anim">
-      <span class="num">1</span>
-      <h3><span class="ltr">API</span></h3>
-      <div class="ln"><span class="ltr">Controllers</span></div>
-      <div class="ln">و<span class="ltr">Middlewares</span></div>
-      <div class="ln">و<span class="ltr">Program.cs</span></div>
+  <h2 class="title anim" style="--d:.15s">بـ 4 طبقات <span class="ltr">Clean Architecture</span></h2>
+  <div class="diagram anim" style="--d:.3s">
+    <svg viewBox="0 0 1740 510" role="img" aria-label="Clean Architecture — الاعتماد بيمشي ناحية الـ Domain">
+      <defs>
+        <filter id="s4Shadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="3" stdDeviation="7" flood-color="#16113F" flood-opacity="0.06"/>
+        </filter>
+        <marker id="s4Arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="22" markerHeight="22" orient="auto" markerUnits="userSpaceOnUse">
+          <path d="M 1 1 L 11 6 L 1 11 z" fill="#5A4FDF"/>
+        </marker>
+      </defs>
+      <g font-family="'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif">
+        <text x="870" y="40" text-anchor="middle" direction="rtl" font-size="28" font-weight="800" fill="#55516E">Clean Architecture — الاعتماد بيمشي ناحية الـ Domain</text>
+
+        <g class="arch-node anim" style="--d:.4s">
+          <rect x="1200" y="70" width="420" height="180" rx="20" fill="#FFFFFF" stroke="#E7E2D6" stroke-width="1.5" filter="url(#s4Shadow)"/>
+          <text x="1590" y="112" text-anchor="end" direction="ltr" font-size="32" font-weight="800" fill="#5A4FDF">1</text>
+          <text x="1590" y="158" text-anchor="end" direction="ltr" font-size="36" font-weight="800" fill="#16113F">API</text>
+          <text x="1590" y="198" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">Controllers و Middlewares</text>
+          <text x="1590" y="230" text-anchor="end" direction="ltr" font-size="24" fill="#55516E">Program.cs</text>
+        </g>
+
+        <g class="arch-node anim" style="--d:.5s">
+          <rect x="640" y="170" width="400" height="200" rx="20" fill="#FFFFFF" stroke="#E7E2D6" stroke-width="1.5" filter="url(#s4Shadow)"/>
+          <text x="1010" y="212" text-anchor="end" direction="ltr" font-size="32" font-weight="800" fill="#5A4FDF">2</text>
+          <text x="1010" y="258" text-anchor="end" direction="ltr" font-size="36" font-weight="800" fill="#16113F">Application</text>
+          <text x="1010" y="298" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">DTOs و Interfaces</text>
+          <text x="1010" y="332" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">وقواعد الأعمال العامة</text>
+        </g>
+
+        <g class="arch-node anim" style="--d:.6s">
+          <rect x="90" y="170" width="400" height="200" rx="20" fill="#FFFFFF" stroke="#E7E2D6" stroke-width="1.5" filter="url(#s4Shadow)"/>
+          <text x="460" y="212" text-anchor="end" direction="ltr" font-size="32" font-weight="800" fill="#5A4FDF">3</text>
+          <text x="460" y="258" text-anchor="end" direction="ltr" font-size="36" font-weight="800" fill="#16113F">Domain</text>
+          <text x="460" y="298" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">Entities و Enums</text>
+          <text x="460" y="332" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">بدون أي dependency</text>
+        </g>
+
+        <g class="arch-node anim" style="--d:.7s">
+          <rect x="1200" y="310" width="420" height="180" rx="20" fill="#FFFFFF" stroke="#E7E2D6" stroke-width="1.5" filter="url(#s4Shadow)"/>
+          <text x="1590" y="352" text-anchor="end" direction="ltr" font-size="32" font-weight="800" fill="#5A4FDF">4</text>
+          <text x="1590" y="398" text-anchor="end" direction="ltr" font-size="36" font-weight="800" fill="#16113F">Infrastructure</text>
+          <text x="1590" y="438" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">EF Core و Services</text>
+          <text x="1590" y="470" text-anchor="start" direction="rtl" font-size="24" fill="#55516E">JWT و Migrations</text>
+        </g>
+
+        <g class="arch-arrow anim" style="--d:.85s" fill="none" stroke="#5A4FDF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#s4Arrow)">
+          <path d="M 1185 165 L 1055 235"/>
+          <path d="M 1185 405 L 1055 335"/>
+          <path d="M 628 270 L 508 270"/>
+          <path d="M 1400 490 L 1400 506 L 290 506 L 290 382"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="timeline">
+    <div class="phase anim" style="--d:.95s">
+      <div class="p">P1</div>
+      <div class="name"><span class="ltr">Auth &amp; Tenancy</span></div>
+      <div class="date"><span class="ltr">16 Nov</span></div>
     </div>
-    <div class="card anim">
-      <span class="num">2</span>
-      <h3><span class="ltr">Application</span></h3>
-      <div class="ln"><span class="ltr">DTOs</span> و<span class="ltr">Interfaces</span></div>
-      <div class="ln">وقواعد الأعمال العامة</div>
+    <div class="tarrow anim" style="--d:.95s">←</div>
+    <div class="phase anim" style="--d:1.05s">
+      <div class="p">P2</div>
+      <div class="name"><span class="ltr">Subjects &amp; Lessons</span></div>
+      <div class="date"><span class="ltr">16 Nov</span></div>
     </div>
-    <div class="card anim">
-      <span class="num">3</span>
-      <h3><span class="ltr">Domain</span></h3>
-      <div class="ln"><span class="ltr">Entities</span> و<span class="ltr">Enums</span>، وبدون</div>
-      <div class="ln">أي <span class="ltr">dependency</span></div>
+    <div class="tarrow anim" style="--d:1.05s">←</div>
+    <div class="phase anim" style="--d:1.15s">
+      <div class="p">P3</div>
+      <div class="name"><span class="ltr">Groups &amp; Join Codes</span></div>
+      <div class="date"><span class="ltr">17 Nov</span></div>
     </div>
-    <div class="card anim">
-      <span class="num">4</span>
-      <h3><span class="ltr">Infrastructure</span></h3>
-      <div class="ln"><span class="ltr">EF Core</span> و<span class="ltr">Services</span></div>
-      <div class="ln">و<span class="ltr">JWT</span> و<span class="ltr">Migrations</span></div>
+    <div class="tarrow anim" style="--d:1.15s">←</div>
+    <div class="phase anim" style="--d:1.25s">
+      <div class="p">P4</div>
+      <div class="name"><span class="ltr">Drip, Quizzes &amp; Payments</span></div>
+      <div class="date"><span class="ltr">25–26 Nov</span></div>
+    </div>
+    <div class="tarrow anim" style="--d:1.25s">←</div>
+    <div class="phase anim" style="--d:1.35s">
+      <div class="p">P5</div>
+      <div class="name"><span class="ltr">Admin &amp; Docs</span></div>
+      <div class="date"><span class="ltr">24 Nov – 1 Dec</span></div>
     </div>
   </div>
-  <p class="bottom-line anim" style="--d:.55s">الاعتماد بيمشي ناحية الـ <span class="ltr">Domain</span>، فالـ <span class="ltr">Business Logic</span> مستقل عن الـ <span class="ltr">Framework</span>.</p>
+  <p class="bottom-line anim" style="--d:1.45s">الاعتماد بيمشي ناحية الـ <span class="ltr">Domain</span>، فالـ <span class="ltr">Business Logic</span> مستقل عن الـ <span class="ltr">Framework</span>.</p>
 </section>
 
 <!-- ============ SLIDE 5 : MULTI-TENANCY ============ -->
@@ -488,10 +552,10 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
       </marker>
     </defs>
     <g class="jwt-badge dnode" style="--d:.7s">
-      <rect x="1000" y="4" width="270" height="38" rx="19"></rect>
-      <text x="1135" y="29" text-anchor="middle">مربوط بالـ JWT Tenant</text>
+      <rect x="1000" y="0" width="270" height="46" rx="23"></rect>
+      <text x="1135" y="31" text-anchor="middle">مربوط بالـ JWT Tenant</text>
     </g>
-    <line class="jwt-link" x1="1135" y1="42" x2="1135" y2="58"></line>
+    <line class="jwt-link" x1="1135" y1="46" x2="1135" y2="58"></line>
     <line class="flow-line" x1="1416" y1="133" x2="1294" y2="133" marker-end="url(#arr)"></line>
     <line class="flow-line" x1="946" y1="133" x2="824" y2="133" marker-end="url(#arr)"></line>
     <line class="flow-line" x1="476" y1="133" x2="354" y2="133" marker-end="url(#arr)"></line>
@@ -633,8 +697,8 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
       <p><span class="ltr">Migrations</span> بتحكي تطوّر المشروع</p>
     </div>
     <div class="card stat anim">
-      <span class="big count" data-count="15" data-prefix="+">+15</span>
-      <p>مجموعة <span class="ltr">Integration Tests</span></p>
+      <span class="big count" data-count="16">16</span>
+      <p><span class="ltr">Integration Test Classes</span></p>
     </div>
   </div>
   <div class="stacks">
@@ -644,7 +708,7 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
     </div>
     <div class="card anim">
       <h3><span class="ltr">Frontend</span></h3>
-      <div class="tech-list"><span class="ltr">React 18 · TypeScript · Vite · Tailwind · TanStack Query · Zod</span></div>
+      <div class="tech-list"><span class="ltr">React 19 · TypeScript · Vite · Tailwind · TanStack Query · Zod</span></div>
     </div>
   </div>
   <div class="shots">
