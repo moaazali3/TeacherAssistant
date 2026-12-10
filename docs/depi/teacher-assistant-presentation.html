@@ -214,7 +214,7 @@ figcaption { font-size:21px; font-weight:700; margin-top:12px; text-align:center
 @keyframes tiltIn { from{opacity:0;transform:translateY(48px) rotateX(16deg)} to{opacity:1;transform:translateY(0) rotateX(0)} }
 @keyframes flipIn { from{opacity:0;transform:rotateY(-26deg) translateX(-34px)} to{opacity:1;transform:rotateY(0) translateX(0)} }
 @keyframes dropIn { from{opacity:0;transform:translateY(-70px)} to{opacity:1;transform:translateY(0)} }
-@keyframes raceIn { from{opacity:0;transform:translateX(-90px)} to{opacity:1;transform:translateX(0)} }
+@keyframes raceIn { from{opacity:0;transform:translateX(90px)} to{opacity:1;transform:translateX(0)} }
 @keyframes zoomIn { from{opacity:0;transform:scale(.82)} to{opacity:1;transform:scale(1)} }
 @keyframes waveUp { from{opacity:0;transform:translateY(46px)} to{opacity:1;transform:translateY(0)} }
 @keyframes sideR { from{opacity:0;transform:translateX(70px)} to{opacity:1;transform:translateX(0)} }
@@ -294,15 +294,6 @@ figcaption { font-size:21px; font-weight:700; margin-top:12px; text-align:center
 .slide.active.fx-race .flow .pill.anim { animation:raceIn .8s cubic-bezier(.2,.9,.3,1.25) var(--d,0s) both; }
 .slide.active.fx-race .flow .farrow.anim { animation:popIn .5s cubic-bezier(.2,1.5,.3,1) var(--d,0s) both; }
 .slide.active.fx-race .flow .pill.gold.anim { animation:raceIn .8s cubic-bezier(.2,.9,.3,1.25) var(--d,0s) both, goldPulse 2.6s ease-in-out 1.8s infinite; }
-.slide.active.fx-race .flow .anim:nth-child(9) { --d:.35s; }
-.slide.active.fx-race .flow .anim:nth-child(8) { --d:.42s; }
-.slide.active.fx-race .flow .anim:nth-child(7) { --d:.50s; }
-.slide.active.fx-race .flow .anim:nth-child(6) { --d:.57s; }
-.slide.active.fx-race .flow .anim:nth-child(5) { --d:.65s; }
-.slide.active.fx-race .flow .anim:nth-child(4) { --d:.72s; }
-.slide.active.fx-race .flow .anim:nth-child(3) { --d:.80s; }
-.slide.active.fx-race .flow .anim:nth-child(2) { --d:.87s; }
-.slide.active.fx-race .flow .anim:nth-child(1) { --d:.95s; }
 .farrow { width:56px; }
 .farrow svg { display:block; width:56px; height:24px; }
 .farrow .flowline { stroke:#5A4FDF; stroke-width:5; stroke-linecap:round; stroke-dasharray:7 7; }
@@ -497,8 +488,8 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
       <figcaption>المواد الدراسية والمحاضرات</figcaption>
     </figure>
     <figure class="shot-wrap anim">
-      <div class="shot" id="shot-student-register">
-      <img src="shots/student-register.png" alt="تسجيل الطالب والانضمام للجروب — موقع المدرّس">
+      <div class="shot" id="shot-groups-join-code">
+      <img src="shots/groups-join-code.png" alt="الانضمام لمجموعة بكود — موقع المدرّس">
     </div>
       <figcaption>المجموعات وكود الانضمام</figcaption>
     </figure>
@@ -649,23 +640,23 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
   <div class="kicker anim" style="--d:.05s">رحلة الطالب</div>
   <h2 class="title anim" style="--d:.15s">المحاضرة بتتفتح إزاي؟</h2>
   <div class="flow">
-    <div class="pill gold anim">المحتوى</div>
-    <div class="farrow anim"><svg viewBox="0 0 56 24" aria-hidden="true"><path class="flowline" d="M52 12 H10 M17 5 L8 12 L17 19" fill="none"></path><circle class="dot" cx="48" cy="12" r="6"></circle></svg></div>
-    <div class="pill anim">إتمام الدرس السابق</div>
-    <div class="farrow anim"><svg viewBox="0 0 56 24" aria-hidden="true"><path class="flowline" d="M52 12 H10 M17 5 L8 12 L17 19" fill="none"></path><circle class="dot" cx="48" cy="12" r="6"></circle></svg></div>
-    <div class="pill anim">كويز قبل المحاضرة</div>
+    <div class="pill anim">ميعاد الفتح</div>
     <div class="farrow anim"><svg viewBox="0 0 56 24" aria-hidden="true"><path class="flowline" d="M52 12 H10 M17 5 L8 12 L17 19" fill="none"></path><circle class="dot" cx="48" cy="12" r="6"></circle></svg></div>
     <div class="pill anim">الدفع</div>
     <div class="farrow anim"><svg viewBox="0 0 56 24" aria-hidden="true"><path class="flowline" d="M52 12 H10 M17 5 L8 12 L17 19" fill="none"></path><circle class="dot" cx="48" cy="12" r="6"></circle></svg></div>
-    <div class="pill anim">ميعاد الفتح</div>
+    <div class="pill anim">كويز قبل المحاضرة</div>
+    <div class="farrow anim"><svg viewBox="0 0 56 24" aria-hidden="true"><path class="flowline" d="M52 12 H10 M17 5 L8 12 L17 19" fill="none"></path><circle class="dot" cx="48" cy="12" r="6"></circle></svg></div>
+    <div class="pill anim">إتمام الدرس السابق</div>
+    <div class="farrow anim"><svg viewBox="0 0 56 24" aria-hidden="true"><path class="flowline" d="M52 12 H10 M17 5 L8 12 L17 19" fill="none"></path><circle class="dot" cx="48" cy="12" r="6"></circle></svg></div>
+    <div class="pill gold anim">المحتوى</div>
   </div>
   <p class="bottom-line anim" style="--d:.55s">كل فحص بيفشل بيرجّع سبب القفل، والـ <span class="ltr">UI</span> بيعرضه للطالب بوضوح.</p>
   <div class="shots">
     <figure class="shot-wrap anim">
-      <div class="shot" id="shot-lesson-view">
-      <img src="shots/lesson-view.png" alt="عرض المحاضرة — فيديو وملزمة وواجب وامتحان">
+      <div class="shot" id="shot-payments">
+      <img src="shots/payments.png" alt="الدفع الإلكتروني — فوري وفودافون كاش وبطاقة بنكية (Mock)">
     </div>
-      <figcaption>عرض المحاضرة — فيديو + PDF</figcaption>
+      <figcaption>الدفع — Fawry / Vodafone Cash / Paymob (Mock)</figcaption>
     </figure>
     <figure class="shot-wrap anim">
       <div class="shot" id="shot-quiz">
@@ -674,10 +665,10 @@ body { overflow:auto; } .deck { position:static; overflow:visible; }
       <figcaption>كويز قبل المحاضرة — تصحيح فوري</figcaption>
     </figure>
     <figure class="shot-wrap anim">
-      <div class="shot" id="shot-payments">
-      <img src="shots/payments.png" alt="الدفع الإلكتروني — فوري وفودافون كاش وبطاقة بنكية (Mock)">
+      <div class="shot" id="shot-lesson-view">
+      <img src="shots/lesson-view.png" alt="عرض المحاضرة — فيديو وملزمة وواجب وامتحان">
     </div>
-      <figcaption>الدفع — Fawry / Vodafone Cash / Paymob (Mock)</figcaption>
+      <figcaption>عرض المحاضرة — فيديو + PDF</figcaption>
     </figure>
   </div>
 </section>
