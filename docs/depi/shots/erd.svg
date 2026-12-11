@@ -1,0 +1,390 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1500" viewBox="0 0 2400 1500">
+<defs>
+  <radialGradient id="g1" cx="38%" cy="0%" r="70%">
+    <stop offset="0%" stop-color="#2A2270" stop-opacity="0.55"/>
+    <stop offset="100%" stop-color="#0B091F" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="g2" cx="88%" cy="80%" r="55%">
+    <stop offset="0%" stop-color="#3C2F8F" stop-opacity="0.30"/>
+    <stop offset="100%" stop-color="#0B091F" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.1" fill="rgba(255,255,255,0.045)"/>
+  </pattern>
+</defs>
+<rect width="2400" height="1500" fill="#0B091F"/>
+<rect width="2400" height="1500" fill="url(#g1)"/>
+<rect width="2400" height="1500" fill="url(#g2)"/>
+<rect width="2400" height="1500" fill="url(#dots)"/>
+<text x="90" y="154" fill="#F6F4FF" font-size="50" font-weight="800" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="end">مخطط قاعدة البيانات</text>
+<text x="90" y="196" fill="#A9A4CB" font-size="23" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="end">اثنا عشر جدولاً · علاقات واحد إلى متعدد · عزل تلقائي لكل مستأجر</text>
+<text x="2310" y="150" text-anchor="end" fill="#F2B84B" font-size="76" font-weight="800" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="2">ERD</text>
+<text x="2310" y="186" text-anchor="end" fill="#7D77A8" font-size="18" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="4">DATABASE SCHEMA</text>
+<rect x="90" y="62" width="160" height="38" rx="19" fill="rgba(242,184,75,0.08)" stroke="rgba(242,184,75,0.30)"/>
+<text x="170" y="87" text-anchor="middle" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">SQL Server</text>
+<rect x="262" y="62" width="123.39999999999999" height="38" rx="19" fill="rgba(242,184,75,0.08)" stroke="rgba(242,184,75,0.30)"/>
+<text x="323.7" y="87" text-anchor="middle" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">EF Core</text>
+<rect x="397.4" y="62" width="184.39999999999998" height="38" rx="19" fill="rgba(242,184,75,0.08)" stroke="rgba(242,184,75,0.30)"/>
+<text x="489.59999999999997" y="87" text-anchor="middle" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">Multi-Tenant</text>
+<line x1="418" y1="314" x2="496" y2="314" stroke="#8B84FF" stroke-width="3.2" />
+<line x1="426" y1="306" x2="426" y2="322" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="510" y1="314" x2="496" y2="303" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="510" y1="314" x2="496" y2="314" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="510" y1="314" x2="496" y2="325" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="437.77" y="283" width="44.46" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="460" y="300" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<line x1="838" y1="314" x2="916" y2="314" stroke="#8B84FF" stroke-width="3.2" />
+<line x1="846" y1="306" x2="846" y2="322" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="930" y1="314" x2="916" y2="303" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="930" y1="314" x2="916" y2="314" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="930" y1="314" x2="916" y2="325" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="857.77" y="283" width="44.46" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="880" y="300" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<path d="M 1090 432 V 500 H 250 V 545" fill="none" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="1082" y1="438" x2="1098" y2="438" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="250" y1="560" x2="239" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="250" y1="560" x2="250" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="250" y1="560" x2="261" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1090" y1="500" x2="670" y2="500" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="670" y1="500" x2="670" y2="545" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="670" y1="560" x2="659" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="670" y1="560" x2="670" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="670" y1="560" x2="681" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1090" y1="500" x2="1090" y2="500" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="1090" y1="500" x2="1090" y2="545" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="1090" y1="560" x2="1079" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1090" y1="560" x2="1090" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1090" y1="560" x2="1101" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1090" y1="500" x2="1510" y2="500" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="1510" y1="500" x2="1510" y2="545" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="1510" y1="560" x2="1499" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1510" y1="560" x2="1510" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1510" y1="560" x2="1521" y2="546" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="1111.77" y="453" width="44.46" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="1134" y="470" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<line x1="418" y1="669" x2="496" y2="669" stroke="#8B84FF" stroke-width="3.2" stroke-dasharray="9 8"/>
+<line x1="426" y1="661" x2="426" y2="677" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="510" y1="669" x2="496" y2="658" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="510" y1="669" x2="496" y2="669" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="510" y1="669" x2="496" y2="680" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="433.36" y="638" width="53.28" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="460" y="655" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">0..N</text>
+<line x1="250" y1="787" x2="250" y2="865" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="242" y1="795" x2="258" y2="795" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="250" y1="880" x2="239" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="250" y1="880" x2="250" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="250" y1="880" x2="261" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="269.77" y="816.5" width="44.46" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="292" y="833.5" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<line x1="670" y1="787" x2="670" y2="865" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="662" y1="795" x2="678" y2="795" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="670" y1="880" x2="659" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="670" y1="880" x2="670" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="670" y1="880" x2="681" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="689.77" y="816.5" width="44.46" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="712" y="833.5" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<line x1="1090" y1="756" x2="1090" y2="865" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="1082" y1="764" x2="1098" y2="764" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="1090" y1="880" x2="1079" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1090" y1="880" x2="1090" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1090" y1="880" x2="1101" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="1109.77" y="801" width="44.46" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="1132" y="818" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<line x1="1510" y1="756" x2="1510" y2="865" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="1502" y1="764" x2="1518" y2="764" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="1510" y1="880" x2="1499" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1510" y1="880" x2="1510" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="1510" y1="880" x2="1521" y2="866" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="1529.77" y="801" width="44.46" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="1552" y="818" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<path d="M 410 726 H 460 V 1290 H 424" fill="none" stroke="#8B84FF" stroke-width="3.2"/>
+<line x1="418" y1="718" x2="418" y2="734" stroke="#8B84FF" stroke-width="3.4" stroke-linecap="round"/>
+<line x1="410" y1="1290" x2="424" y2="1279" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="410" y1="1290" x2="424" y2="1290" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<line x1="410" y1="1290" x2="424" y2="1301" stroke="#8B84FF" stroke-width="3" stroke-linecap="round"/>
+<rect x="437.77" y="1220" width="44.46" height="26" rx="7" fill="#0B091F" stroke="rgba(139,132,255,0.30)"/>
+<text x="460" y="1237" text-anchor="middle" fill="#C6C0F6" font-size="14" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<g>
+<rect x="90" y="220" width="320" height="188" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="90" y="220" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="90" y="254" width="320" height="16" fill="#221C5E"/>
+<rect x="90" y="220" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="110" y="254" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">TENANT</text>
+<text x="110" y="291.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="392" y="291.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="104" y1="301" x2="396" y2="301" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="322.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Name</text>
+<text x="392" y="322.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">string</text>
+<line x1="104" y1="332" x2="396" y2="332" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="353.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Subdomain</text>
+<text x="392" y="353.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">unique</text>
+<line x1="104" y1="363" x2="396" y2="363" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="384.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">IsActive</text>
+<text x="392" y="384.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">bool</text>
+</g>
+<g>
+<rect x="510" y="220" width="320" height="188" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="510" y="220" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="510" y="254" width="320" height="16" fill="#221C5E"/>
+<rect x="510" y="220" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="530" y="254" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">USER</text>
+<text x="530" y="291.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="812" y="291.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="524" y1="301" x2="816" y2="301" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="322.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">TenantId</text>
+<text x="812" y="322.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="524" y1="332" x2="816" y2="332" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="353.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Email</text>
+<text x="812" y="353.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">unique</text>
+<line x1="524" y1="363" x2="816" y2="363" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="384.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Role</text>
+<text x="812" y="384.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">int</text>
+</g>
+<g>
+<rect x="930" y="205" width="320" height="219" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="930" y="205" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="930" y="239" width="320" height="16" fill="#221C5E"/>
+<rect x="930" y="205" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="950" y="239" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">SUBJECT</text>
+<text x="950" y="276.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="1232" y="276.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="944" y1="286" x2="1236" y2="286" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="307.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">InstructorId</text>
+<text x="1232" y="307.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="944" y1="317" x2="1236" y2="317" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="338.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Title</text>
+<text x="1232" y="338.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">string</text>
+<line x1="944" y1="348" x2="1236" y2="348" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="369.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Price</text>
+<text x="1232" y="369.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">decimal</text>
+<line x1="944" y1="379" x2="1236" y2="379" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="400.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">IsPublished</text>
+<text x="1232" y="400.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">bool</text>
+</g>
+<g>
+<rect x="90" y="560" width="320" height="219" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="90" y="560" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="90" y="594" width="320" height="16" fill="#221C5E"/>
+<rect x="90" y="560" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="110" y="594" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">LESSON</text>
+<text x="110" y="631.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="392" y="631.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="104" y1="641" x2="396" y2="641" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="662.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">SubjectId</text>
+<text x="392" y="662.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="104" y1="672" x2="396" y2="672" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="693.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">SortOrder</text>
+<text x="392" y="693.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">int</text>
+<line x1="104" y1="703" x2="396" y2="703" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="724.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Price</text>
+<text x="392" y="724.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">decimal</text>
+<line x1="104" y1="734" x2="396" y2="734" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="755.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">IsPublished</text>
+<text x="392" y="755.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">bool</text>
+</g>
+<g>
+<rect x="510" y="560" width="320" height="219" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="510" y="560" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="510" y="594" width="320" height="16" fill="#221C5E"/>
+<rect x="510" y="560" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="530" y="594" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">QUIZ</text>
+<text x="530" y="631.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="812" y="631.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="524" y1="641" x2="816" y2="641" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="662.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">SubjectId</text>
+<text x="812" y="662.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="524" y1="672" x2="816" y2="672" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="693.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">LessonId</text>
+<text x="812" y="693.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="524" y1="703" x2="816" y2="703" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="724.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Type</text>
+<text x="812" y="724.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">enum</text>
+<line x1="524" y1="734" x2="816" y2="734" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="755.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Placement</text>
+<text x="812" y="755.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">enum</text>
+</g>
+<g>
+<rect x="930" y="560" width="320" height="188" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="930" y="560" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="930" y="594" width="320" height="16" fill="#221C5E"/>
+<rect x="930" y="560" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="950" y="594" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">ENROLLMENT</text>
+<text x="950" y="631.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="1232" y="631.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="944" y1="641" x2="1236" y2="641" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="662.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">StudentId</text>
+<text x="1232" y="662.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="944" y1="672" x2="1236" y2="672" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="693.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">SubjectId</text>
+<text x="1232" y="693.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="944" y1="703" x2="1236" y2="703" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="724.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Status</text>
+<text x="1232" y="724.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">enum</text>
+</g>
+<g>
+<rect x="1350" y="560" width="320" height="188" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="1350" y="560" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="1350" y="594" width="320" height="16" fill="#221C5E"/>
+<rect x="1350" y="560" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="1370" y="594" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">GROUP</text>
+<text x="1370" y="631.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="1652" y="631.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="1364" y1="641" x2="1656" y2="641" stroke="rgba(255,255,255,0.055)"/>
+<text x="1370" y="662.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">SubjectId</text>
+<text x="1652" y="662.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="1364" y1="672" x2="1656" y2="672" stroke="rgba(255,255,255,0.055)"/>
+<text x="1370" y="693.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">JoinCode</text>
+<text x="1652" y="693.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">8 chars</text>
+<line x1="1364" y1="703" x2="1656" y2="703" stroke="rgba(255,255,255,0.055)"/>
+<text x="1370" y="724.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">IsOpen</text>
+<text x="1652" y="724.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">bool</text>
+</g>
+<g>
+<rect x="90" y="880" width="320" height="219" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="90" y="880" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="90" y="914" width="320" height="16" fill="#221C5E"/>
+<rect x="90" y="880" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="110" y="914" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">LESSON_PROGRESS</text>
+<text x="110" y="951.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="392" y="951.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="104" y1="961" x2="396" y2="961" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="982.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">StudentId</text>
+<text x="392" y="982.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="104" y1="992" x2="396" y2="992" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="1013.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">LessonId</text>
+<text x="392" y="1013.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="104" y1="1023" x2="396" y2="1023" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="1044.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">IsCompleted</text>
+<text x="392" y="1044.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">bool</text>
+<line x1="104" y1="1054" x2="396" y2="1054" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="1075.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">ViewCount</text>
+<text x="392" y="1075.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">int</text>
+</g>
+<g>
+<rect x="510" y="880" width="320" height="188" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="510" y="880" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="510" y="914" width="320" height="16" fill="#221C5E"/>
+<rect x="510" y="880" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="530" y="914" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">SUBMISSION</text>
+<text x="530" y="951.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="812" y="951.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="524" y1="961" x2="816" y2="961" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="982.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">QuizId</text>
+<text x="812" y="982.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="524" y1="992" x2="816" y2="992" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="1013.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">StudentId</text>
+<text x="812" y="1013.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="524" y1="1023" x2="816" y2="1023" stroke="rgba(255,255,255,0.055)"/>
+<text x="530" y="1044.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Score</text>
+<text x="812" y="1044.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">decimal</text>
+</g>
+<g>
+<rect x="930" y="880" width="320" height="188" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="930" y="880" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="930" y="914" width="320" height="16" fill="#221C5E"/>
+<rect x="930" y="880" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="950" y="914" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">PAYMENT_TRANSACTION</text>
+<text x="950" y="951.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="1232" y="951.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="944" y1="961" x2="1236" y2="961" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="982.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">EnrollmentId</text>
+<text x="1232" y="982.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="944" y1="992" x2="1236" y2="992" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="1013.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Amount</text>
+<text x="1232" y="1013.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">decimal</text>
+<line x1="944" y1="1023" x2="1236" y2="1023" stroke="rgba(255,255,255,0.055)"/>
+<text x="950" y="1044.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Status</text>
+<text x="1232" y="1044.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">enum</text>
+</g>
+<g>
+<rect x="1350" y="880" width="320" height="188" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="1350" y="880" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="1350" y="914" width="320" height="16" fill="#221C5E"/>
+<rect x="1350" y="880" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="1370" y="914" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">GROUP_MEMBERSHIP</text>
+<text x="1370" y="951.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="1652" y="951.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="1364" y1="961" x2="1656" y2="961" stroke="rgba(255,255,255,0.055)"/>
+<text x="1370" y="982.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">GroupId</text>
+<text x="1652" y="982.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="1364" y1="992" x2="1656" y2="992" stroke="rgba(255,255,255,0.055)"/>
+<text x="1370" y="1013.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">StudentId</text>
+<text x="1652" y="1013.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="1364" y1="1023" x2="1656" y2="1023" stroke="rgba(255,255,255,0.055)"/>
+<text x="1370" y="1044.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">JoinedAt</text>
+<text x="1652" y="1044.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">date</text>
+</g>
+<g>
+<rect x="90" y="1180" width="320" height="219" rx="16" fill="#151138" stroke="#37307A" stroke-width="1.5"/>
+<rect x="90" y="1180" width="320" height="50" rx="16" fill="#221C5E"/>
+<rect x="90" y="1214" width="320" height="16" fill="#221C5E"/>
+<rect x="90" y="1180" width="320" height="4" rx="2" fill="#F2B84B"/>
+<text x="110" y="1214" fill="#F6F4FF" font-size="23" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.2">LESSON_PURCHASE</text>
+<text x="110" y="1251.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Id</text>
+<text x="392" y="1251.5" text-anchor="end" fill="#F2B84B" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<line x1="104" y1="1261" x2="396" y2="1261" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="1282.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">StudentId</text>
+<text x="392" y="1282.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="104" y1="1292" x2="396" y2="1292" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="1313.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">LessonId</text>
+<text x="392" y="1313.5" text-anchor="end" fill="#8B84FF" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<line x1="104" y1="1323" x2="396" y2="1323" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="1344.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Amount</text>
+<text x="392" y="1344.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">decimal</text>
+<line x1="104" y1="1354" x2="396" y2="1354" stroke="rgba(255,255,255,0.055)"/>
+<text x="110" y="1375.5" fill="#E7E4F7" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif">Status</text>
+<text x="392" y="1375.5" text-anchor="end" fill="#7D77A8" font-size="17" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">enum</text>
+</g>
+<g>
+<rect x="1770" y="520" width="540" height="880" rx="20" fill="rgba(21,17,56,0.78)" stroke="#37307A"/>
+<rect x="1770" y="520" width="540" height="4" rx="2" fill="#8B84FF"/>
+<text x="2280" y="576" fill="#F2B84B" font-size="25" font-weight="800" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">علاقات الطالب</text>
+<text x="1800" y="575" fill="#8B84FF" font-size="17" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif">StudentId</text>
+<text x="2280" y="608" fill="#A9A4CB" font-size="17" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">خمسة جداول ترتبط بمفتاح الطالب</text>
+<rect x="1800" y="638" width="480" height="38" rx="9" fill="rgba(139,132,255,0.08)" stroke="rgba(139,132,255,0.22)"/>
+<circle cx="1818" cy="657" r="4.5" fill="#8B84FF"/>
+<text x="1834" y="663" fill="#DCD8F6" font-size="18" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">ENROLLMENT</text>
+<rect x="1800" y="688" width="480" height="38" rx="9" fill="rgba(139,132,255,0.08)" stroke="rgba(139,132,255,0.22)"/>
+<circle cx="1818" cy="707" r="4.5" fill="#8B84FF"/>
+<text x="1834" y="713" fill="#DCD8F6" font-size="18" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">SUBMISSION</text>
+<rect x="1800" y="738" width="480" height="38" rx="9" fill="rgba(139,132,255,0.08)" stroke="rgba(139,132,255,0.22)"/>
+<circle cx="1818" cy="757" r="4.5" fill="#8B84FF"/>
+<text x="1834" y="763" fill="#DCD8F6" font-size="18" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">LESSON_PROGRESS</text>
+<rect x="1800" y="788" width="480" height="38" rx="9" fill="rgba(139,132,255,0.08)" stroke="rgba(139,132,255,0.22)"/>
+<circle cx="1818" cy="807" r="4.5" fill="#8B84FF"/>
+<text x="1834" y="813" fill="#DCD8F6" font-size="18" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">LESSON_PURCHASE</text>
+<rect x="1800" y="838" width="480" height="38" rx="9" fill="rgba(139,132,255,0.08)" stroke="rgba(139,132,255,0.22)"/>
+<circle cx="1818" cy="857" r="4.5" fill="#8B84FF"/>
+<text x="1834" y="863" fill="#DCD8F6" font-size="18" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">GROUP_MEMBERSHIP</text>
+<line x1="1800" y1="924" x2="2280" y2="924" stroke="rgba(255,255,255,0.10)"/>
+<text x="2280" y="960" fill="#F2B84B" font-size="24" font-weight="800" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">العزل</text>
+<text x="1800" y="959" fill="#8B84FF" font-size="15" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" letter-spacing="0.5">Multi-Tenancy</text>
+<text x="2280" y="998" fill="#DCD8F6" font-size="19" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">في كل جدول</text>
+<text x="1800" y="997" fill="#8B84FF" font-size="18" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif">TenantId</text>
+<text x="2280" y="1030" fill="#A9A4CB" font-size="18" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">فلترة تلقائية لكل استعلام</text>
+<text x="2280" y="1062" fill="#A9A4CB" font-size="18" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">حماية كاملة بين المستأجرين</text>
+<rect x="1800" y="1086" width="480" height="42" rx="10" fill="rgba(62,207,142,0.07)" stroke="rgba(62,207,142,0.28)"/>
+<circle cx="1820" cy="1107" r="5" fill="#3ECF8E"/>
+<text x="2280" y="1115" fill="#9FEBC9" font-size="18" font-weight="600" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">Global Query Filter</text>
+<line x1="1800" y1="1140" x2="2280" y2="1140" stroke="rgba(255,255,255,0.10)"/>
+<text x="2280" y="1176" fill="#A9A4CB" font-size="20" font-weight="700" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">دليل الرموز</text>
+<rect x="1800" y="1198" width="62" height="34" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+<text x="1831" y="1221" text-anchor="middle" fill="#F2B84B" font-size="17" font-weight="800" font-family="'Segoe UI', Tahoma, sans-serif">PK</text>
+<text x="2280" y="1221" fill="#DCD8F6" font-size="18" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">مفتاح أساسي</text>
+<rect x="1800" y="1240" width="62" height="34" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+<text x="1831" y="1263" text-anchor="middle" fill="#8B84FF" font-size="17" font-weight="800" font-family="'Segoe UI', Tahoma, sans-serif">FK</text>
+<text x="2280" y="1263" fill="#DCD8F6" font-size="18" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">مفتاح خارجي</text>
+<rect x="1800" y="1282" width="62" height="34" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+<text x="1831" y="1305" text-anchor="middle" fill="#8B84FF" font-size="17" font-weight="800" font-family="'Segoe UI', Tahoma, sans-serif">1:N</text>
+<text x="2280" y="1305" fill="#DCD8F6" font-size="18" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">واحد إلى متعدد</text>
+<rect x="1800" y="1324" width="62" height="34" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+<text x="1831" y="1347" text-anchor="middle" fill="#C77DFF" font-size="17" font-weight="800" font-family="'Segoe UI', Tahoma, sans-serif">0..N</text>
+<text x="2280" y="1347" fill="#DCD8F6" font-size="18" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">علاقة اختيارية</text>
+<line x1="1804" y1="1378" x2="1858" y2="1378" stroke="#8B84FF" stroke-width="3"/>
+<line x1="1804" y1="1371" x2="1804" y2="1385" stroke="#8B84FF" stroke-width="3"/>
+<line x1="1858" y1="1378" x2="1846" y2="1370" stroke="#8B84FF" stroke-width="3"/>
+<line x1="1858" y1="1378" x2="1846" y2="1378" stroke="#8B84FF" stroke-width="3"/>
+<line x1="1858" y1="1378" x2="1846" y2="1386" stroke="#8B84FF" stroke-width="3"/>
+<text x="2280" y="1384" fill="#DCD8F6" font-size="18" font-family="'Segoe UI', Tahoma, sans-serif" direction="rtl" text-anchor="start">اتجاه العلاقة</text>
+</g>
+</svg>
