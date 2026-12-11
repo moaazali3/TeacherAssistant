@@ -324,7 +324,7 @@ public class DatabaseSeeder
                 Title: "مقدمة الكيمياء العضوية وتصنيف الهيدروكربونات",
                 Description: "شرح تفصيلي للمفاهيم التأسيسية للكيمياء العضوية، الصيغ الجزيئية والبنائية وتصنيف المركبات الهيدروكربونية.",
                 Type: ContentType.Video,
-                Url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                Url: "https://www.youtube.com/watch?v=LMeB4zDrr8w",
                 Order: 1,
                 ModuleTitle: "الباب الأول: الكيمياء العضوية والكهربية",
                 AttachmentUrl: (string?)samplePdfUrl,
